@@ -289,7 +289,12 @@ export function FuelCalculatorWidget({
                         onClick={() => onUpdateField('totalKm', DEFAULT_TRIP_KM)}
                         className="text-[11px] font-semibold text-[#C4452B] dark:text-[#F07C62] hover:underline cursor-pointer"
                       >
-                        {tr(lang, 'Reset 1,475 km', '૧,૪૭૫ કિમી લાવો', '1,475 किमी रीसेट करें')}
+                        {tr(
+                          lang,
+                          `Reset ${DEFAULT_TRIP_KM.toLocaleString('en-IN')} km`,
+                          `${DEFAULT_TRIP_KM.toLocaleString('en-IN')} કિમી લાવો`,
+                          `${DEFAULT_TRIP_KM.toLocaleString('en-IN')} किमी रीसेट करें`,
+                        )}
                       </button>
                     )}
                   </div>

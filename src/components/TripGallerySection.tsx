@@ -687,7 +687,7 @@ export function TripGallerySection({
                                 ev.stopPropagation();
                                 removePendingFile(pf.id);
                               }}
-                              aria-label="Remove selected file"
+                              aria-label={tr(lang, 'Remove selected file', 'પસંદ કરેલી ફાઇલ હટાવો', 'चुनी गई फ़ाइल हटाएँ')}
                               className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white hover:bg-[#C4452B] flex items-center justify-center cursor-pointer"
                             >
                               <X className="w-3.5 h-3.5" />
@@ -1269,7 +1269,7 @@ export function TripGallerySection({
                 <a
                   href={activeLightboxItem.url}
                   download={`kutch-yatra-${activeLightboxItem.filename}`}
-                  aria-label="Download media"
+                  aria-label={tr(lang, 'Download media', 'મીડિયા ડાઉનલોડ કરો', 'मीडिया डाउनलोड करें')}
                   className="p-2 rounded-lg bg-black/60 text-white hover:bg-black/85 transition-colors"
                 >
                   <Download className="w-4 h-4" />
@@ -1277,7 +1277,7 @@ export function TripGallerySection({
                 <button
                   type="button"
                   onClick={() => onChangeLightboxItemId(null)}
-                  aria-label="Close media viewer"
+                  aria-label={tr(lang, 'Close media viewer', 'મીડિયા વ્યૂઅર બંધ કરો', 'मीडिया व्यूअर बंद करें')}
                   className="p-2 rounded-lg bg-black/60 text-white hover:bg-black/85 transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
@@ -1295,7 +1295,7 @@ export function TripGallerySection({
                           (activeLightboxIdx - 1 + filteredItems.length) % filteredItems.length;
                         onChangeLightboxItemId(filteredItems[prevIdx].id);
                       }}
-                      aria-label="Previous memory"
+                      aria-label={tr(lang, 'Previous memory', 'અગાઉની યાદ', 'पिछली याद')}
                       className="absolute left-3 z-10 p-2 rounded-full bg-black/60 text-white hover:bg-black/85 cursor-pointer"
                     >
                       <ChevronLeft className="w-5 h-5" />
@@ -1306,7 +1306,7 @@ export function TripGallerySection({
                         const nextIdx = (activeLightboxIdx + 1) % filteredItems.length;
                         onChangeLightboxItemId(filteredItems[nextIdx].id);
                       }}
-                      aria-label="Next memory"
+                      aria-label={tr(lang, 'Next memory', 'આગળની યાદ', 'अगली याद')}
                       className="absolute right-3 z-10 p-2 rounded-full bg-black/60 text-white hover:bg-black/85 cursor-pointer"
                     >
                       <ChevronRight className="w-5 h-5" />
@@ -1327,7 +1327,7 @@ export function TripGallerySection({
                   <img
                     key={activeLightboxItem.id}
                     src={activeLightboxItem.url}
-                    alt={activeLightboxItem.caption || 'Kutch trip photo'}
+                    alt={activeLightboxItem.caption || tr(lang, 'Kutch trip photo', 'કચ્છ પ્રવાસનો ફોટો', 'कच्छ यात्रा की फ़ोटो')}
                     referrerPolicy="no-referrer"
                     className="w-full max-h-[68vh] object-contain"
                   />

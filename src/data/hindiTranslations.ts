@@ -2,15 +2,15 @@
 export const HI_TRANSLATIONS: Record<string, string> = {
   // Brand & Nav
   'Kutch Yatra': 'कच्छ यात्रा',
-  'Route Map': 'रूट मैप',
-  '6-Day Plan': '6-दिवसीय योजना',
-  'Crew & Car': 'परिवार और कार',
-  'CNG & Breaks': 'CNG और ब्रेक',
+  'Route': 'रूट',
+  'Itinerary': 'यात्रा',
+  'The Crew': 'परिवार सदस्य',
+  'Fuel & Breaks': 'ईंधन और ब्रेक',
   'Checklist': 'पैकिंग लिस्ट',
 
   // Hero
-  'Family Road Journal · 19–24 December 2026 · Tata Punch CNG':
-    'पारिवारिक रोड जर्नल · 19–24 दिसंबर 2026 · टाटा पंच CNG',
+  'Family Road Journal · 19–24 December 2026':
+    'पारिवारिक रोड जर्नल · 19–24 दिसंबर 2026',
   'Ahmedabad to Ashapura Mata, Mandvi & the White Rann':
     'अहमदाबाद से आशापुरा माता, मांडवी और सफ़ेद रण',
   'Six unforgettable winter days across the shifting horizons of Kutch—from golden sunsets atop Bhujiyo Hill and sacred sea-facing darshan at Mata no Madh and Koteshwar, to the sculpted canyons of Kadiya Dhro, Mandvi’s tranquil Arabian Sea coast, the shimmering salt flats of the White Rann, and the surreal Road to Heaven leading to ancient Dholavira and Modhera Sun Temple.':
@@ -22,17 +22,17 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Dates': 'तारीखें',
   '19–24 Dec 2026': '19–24 दिसंबर 2026',
   'Total Loop': 'कुल यात्रा',
-  '~1,475 km': '~1,475 किमी',
-  'Vehicle & Boot': 'वाहन और बूट',
-  'Tata Punch CNG (210L)': 'टाटा पंच CNG (210L)',
+  '~1,490 km': '~1,490 किमी',
+  'Fuel Estimate': 'अनुमानित ईंधन',
+  '6-Day Fuel Budget': '6-दिवसीय ईंधन बजट',
   'Return Home': 'घर वापसी',
   '24 Dec · 3:30–4:30 PM': '24 दिसंबर · दोपहर 3:30–4:30 बजे',
 
   // Map Section
   'Interactive Kutch & North Gujarat Circuit Map':
     'इंटरैक्टिव कच्छ और उत्तर गुजरात सर्किट मैप',
-  'Watch your Tata Punch CNG trace all 6 days—from Ahmedabad via Halvad & Bhachau to Bhuj, the West Temple Circuit, a full Mandvi day, Dhordo White Rann, Road to Heaven & Dholavira, Radhanpur NH-27 overnight, and back home via Modhera Sun Temple.':
-    'अपनी टाटा पंच CNG को पूरे 6 दिनों के सफ़र पर चलते हुए देखें—अहमदाबाद से हलवद और भचाऊ होते हुए भुज, पश्चिम मंदिर सर्किट, मांडवी का पूरा दिन, धोरडो सफ़ेद रण, रोड टू हेवन और धोलावीरा, राधनपुर NH-27 रात्रि विश्राम, और मोढेरा सूर्य मंदिर होते हुए घर वापसी।',
+  'Trace all 6 days across Kutch & North Gujarat—from Ahmedabad via Halvad & Bhachau to Bhuj, the West Temple Circuit, a full Mandvi day, Dhordo White Rann, Road to Heaven & Dholavira, Radhanpur NH-27 overnight, and back home via Modhera Sun Temple.':
+    'अहमदाबाद से हलवद और भचाऊ होते हुए भुज, पश्चिम मंदिर सर्किट, मांडवी का पूरा दिन, धोरडो सफ़ेद रण, रोड टू हेवन और धोलावीरा, राधनपुर NH-27 रात्रि विश्राम, और मोढेरा सूर्य मंदिर होते हुए घर वापसी तक पूरे 6 दिनों का मार्ग देखें।',
   'Play Full Journey': 'पूरी यात्रा चलाएँ',
   'Pause Journey': 'यात्रा रोकें',
   'Read Full Day Timetable': 'पूरे दिन का टाइमटेबल देखें',
@@ -42,8 +42,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
 
   // Itinerary Section
   'Master 6-Day Timetable (19–24 Dec 2026)': 'मास्टर 6-दिवसीय टाइमटेबल (19–24 दिसंबर 2026)',
-  'Scan the complete accommodation & route summary below, or select any day for exact time windows, Tata Punch CNG fueling steps, driver handoffs, and elder/toddler comfort notes.':
-    'नीचे ठहरने और रूट का पूरा सारांश देखें, या किसी भी दिन को चुनकर सटीक समय, टाटा पंच CNG रिफ़िलिंग, ड्राइवर बदलाव और बुज़ुर्गों व बच्चे की सुविधा के नोट्स पढ़ें।',
+  'Scan the complete accommodation & route summary below, or select any day for exact time windows, fuel checkpoints, route handoffs, and family comfort notes.':
+    'नीचे ठहरने और रूट का पूरा सारांश देखें, या किसी भी दिन को चुनकर सटीक समय, ईंधन चेकपॉइंट, ड्राइवर बदलाव और परिवार की सुविधा के नोट्स पढ़ें।',
   'Trip Overview & Accommodation Summary': 'यात्रा और ठहरने का सारांश',
   'Date & Day': 'तारीख और दिन',
   'Route & Distance': 'रूट और दूरी',
@@ -60,9 +60,9 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Wheel:': 'ड्राइवर:',
   'You': 'आप',
   'FIL (Papa)': 'पापा (ससुरजी)',
-  'Toddler & Senior Parent Notes': 'बच्चे और माता-पिता की सुविधा नोट्स',
+  'Family Comfort Note': 'परिवार सुविधा नोट',
   'Senior Comfort Tip': 'बुज़ुर्गों के लिए आराम टिप',
-  'Driver & Fuel Action': 'ड्राइवर और ईंधन जानकारी',
+  'Route & Fuel Action': 'रूट और ईंधन जानकारी',
   'Family Booking & Personal Notes': 'पारिवारिक बुकिंग और व्यक्तिगत नोट्स',
   'Add hotel confirmation, dhaba stop, darshan notes, or phone numbers...':
     'होटल बुकिंग नंबर, ढाबा स्टॉप, दर्शन नोट्स या फ़ोन नंबर लिखें...',
@@ -77,41 +77,41 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Home Arrival': 'घर आगमन',
 
   // Crew & Car
-  'The Road-Trip Crew & Tata Punch CNG': 'रोड-ट्रिप परिवार और टाटा पंच CNG',
-  'Tap any caricature to view their travel role, seating setup, and comfort tips—plus practical Tata Punch CNG 210L boot and fueling logistics.':
-    'किसी भी कैरिकेचर पर टैप करके उनकी यात्रा भूमिका, सीटिंग व्यवस्था और आराम टिप्स देखें—साथ ही टाटा पंच CNG के 210L बूट और ईंधन योजना की जानकारी।',
+  'The Kutch Yatra Family Crew': 'कच्छ यात्रा प्रवासी परिवार',
+  'Tap any portrait to view their travel role, trip superpower, and comfort tips for the six-day journey across Kutch.':
+    'किसी भी चित्र पर टैप करके उनकी यात्रा भूमिका, ख़ासियत और 6-दिवसीय कच्छ यात्रा के लिए आराम टिप्स देखें।',
   'Trip Superpower': 'यात्रा की ख़ासियत',
-  'Road Tip': 'सफ़र टिप',
-  'Tata Punch iCNG Twin-Cylinder Logistics': 'टाटा पंच iCNG ट्विन-सिलेंडर लॉजिस्टिक्स',
-  '5-passenger comfort, 210L soft-duffel packing & Bhuj–Radhanpur dual-fuel strategy':
-    '5 यात्रियों का आराम, 210L सॉफ्ट डफ़ल पैकिंग और भुज–राधनपुर डुअल-फ़्यूल रणनीति',
-  '210L Twin-Cylinder Boot Strategy': '210L ट्विन-सिलेंडर बूट रणनीति',
-  'Pack 4 soft duffel bags instead of hard suitcases—unpack once at your confirmed 3-night Bhuj hotel!':
-    'हार्ड सूटकेस की जगह 4 सॉफ्ट डफ़ल बैग पैक करें—अपने कन्फ़र्म 3-रात के भुज होटल में एक ही बार अनपैक करें!',
+  'Travel Tip': 'सफ़र टिप',
+  'Fuel & Touring Profile': 'ईंधन और यात्रा प्रोफ़ाइल',
+  'Soft-duffel packing strategy & Bhuj–Radhanpur dual-fuel planning':
+    'सॉफ्ट डफ़ल पैकिंग रणनीति और भुज–राधनपुर डुअल-फ़्यूल योजना',
+  'Soft-Duffel Packing Strategy': 'सॉफ्ट डफ़ल पैकिंग रणनीति',
+  'Pack 4 soft duffel bags instead of bulky suitcases—unpack once at your confirmed 3-night Bhuj hotel!':
+    'भारी सूटकेस की जगह 4 सॉफ्ट डफ़ल बैग पैक करें—अपने कन्फ़र्म 3-रात के भुज होटल में एक ही बार अनपैक करें!',
   'Mandatory Dual-Fuel Checkpoint': 'अनिवार्य डुअल-फ़्यूल चेकपॉइंट',
-  'Start Day 1 with 100% CNG + 37L Petrol full; refill CNG 100% + Petrol 75%+ on Night 3 in Bhuj before White Rann & Dholavira.':
-    'दिन 1 की शुरुआत 100% CNG + 37L फुल पेट्रोल से करें; सफ़ेद रण और धोलावीरा से पहले दिन 3 की रात भुज में CNG 100% + पेट्रोल 75%+ भरवाएँ।',
+  'Start Day 1 with 100% CNG + full Petrol; refill CNG 100% + Petrol 75%+ on Night 3 in Bhuj before White Rann & Dholavira.':
+    'दिन 1 की शुरुआत 100% CNG + फुल पेट्रोल से करें; सफ़ेद रण और धोलावीरा से पहले दिन 3 की रात भुज में CNG 100% + पेट्रोल 75%+ भरवाएँ।',
   'Light-Relief Driver Split (FIL < 25%)': 'आरामदायक ड्राइवर विभाजन (पापा < 25%)',
-  'You lead ~81% of total highway driving while FIL takes only short, smooth daytime relief legs (<25% overall & every single day) so Papa stays completely fresh.':
-    'आप कुल हाईवे ड्राइविंग का ~81% संभालते हैं, जबकि पापा केवल दिन के छोटे और आसान हिस्सों (<25% कुल और हर दिन) में हल्का सहयोग करते हैं ताकि वे पूरी तरह तरोताज़ा रहें।',
-  'Cabin Tote & Senior Footwell Setup': 'केबिन टोट और बुज़ुर्गों के लिए फ़ुटवेल व्यवस्था',
-  'Keep snack tote (bananas, khakhra, UHT milk, 2L warm water) & jackets behind front seat; level footwell cushions for MIL & FIL.':
-    'स्नैक टोट (केले, खाखरा, UHT दूध, 2L गर्म पानी) और जैकेट आगे की सीट के पीछे रखें; मम्मी और पापा के लिए फ़ुटवेल कुशन बराबर रखें।',
+  'You lead the main highway stretches while Papa takes only short, smooth daytime relief legs (<25% overall & every single day) so everyone stays fresh.':
+    'आप मुख्य हाईवे ड्राइविंग सँभालते हैं, जबकि पापा केवल दिन के छोटे और आसान हिस्सों (<25% कुल और हर दिन) में हल्का सहयोग करते हैं ताकि सभी तरोताज़ा रहें।',
+  'Day-Bag & Comfort Setup': 'डे-बैग और बुज़ुर्गों की सुविधा व्यवस्था',
+  'Keep a snack tote (bananas, khakhra, warm water flask) & jackets handy along with neck pillows and cushions for MIL & FIL.':
+    'स्नैक बैग (केले, खाखरा, गुनगुने पानी का फ़्लास्क) और जैकेट साथ रखें; मम्मी और पापा के लिए नेक पिलो व कुशन तैयार रखें।',
 
   // Helpers
-  'CNG Guide, Driver Rotation & Toddler Breaks': 'CNG गाइड, ड्राइवर रोटेशन और बच्चे के ब्रेक',
-  'Track exact CNG stations from Changodar to Radhanpur & Mehsana, keep FIL strictly under 25% driving time across all 6 days, and pace toddler & elder breaks smoothly.':
-    'चांगोदर से राधनपुर और मेहसाणा तक सटीक CNG स्टेशन ट्रैक करें, पूरे 6 दिनों में पापा की ड्राइविंग 25% से कम रखें, और बच्चे व बुज़ुर्गों के ब्रेक सुकून से प्लान करें।',
+  'Fuel Guide, Driver Rotation & Rest Breaks': 'ईंधन गाइड, ड्राइवर रोटेशन और विश्राम ब्रेक',
+  'Track exact fuel stations from Changodar to Radhanpur & Mehsana, keep FIL strictly under 25% driving time across all 6 days, and pace family chai & rest breaks smoothly.':
+    'चांगोदर से राधनपुर और मेहसाणा तक सटीक ईंधन स्टेशन ट्रैक करें, पूरे 6 दिनों में पापा की ड्राइविंग 25% से कम रखें, और परिवार के चाय व विश्राम ब्रेक सुकून से प्लान करें।',
   'CNG & Fuel Zones': 'CNG और फ़्यूल ज़ोन',
   'Driver Rotation': 'ड्राइवर रोटेशन',
-  'Break Timer & Toddler': 'ब्रेक टाइमर और बच्चा',
+  'Break Timer & Activities': 'ब्रेक टाइमर और गतिविधियाँ',
   'Reliable CNG': 'विश्वसनीय CNG',
   'Mandatory Top-Up': 'अनिवार्य रिफ़िल',
   'Petrol Mode Zone': 'पेट्रोल मोड ज़ोन',
   'Find Pump on Maps': 'मैप पर पंप खोजें',
   'Live Driving Split (Tap Any Leg to Swap)': 'लाइव ड्राइविंग विभाजन (बदलने के लिए किसी भी लेग पर टैप करें)',
   'Reset Recommended Split': 'सुझाया गया विभाजन रीसेट करें',
-  'Highway Tea, Nap & Toddler Break Timer': 'हाईवे चाय, झपकी और बच्चे का ब्रेक टाइमर',
+  'Highway Tea & Rest Break Timer': 'हाईवे चाय और विश्राम ब्रेक टाइमर',
   'Use quick 30, 45, or 60-minute presets at Halvad, Sunrise Mall Bhachau, Nakhatrana, or Modhera lawns so everyone stays refreshed.':
     'हलवद, सनराइज़ मॉल भचाऊ, नखत्राणा या मोढेरा लॉन पर 30, 45 या 60 मिनट के क्विक प्रीसेट इस्तेमाल करें ताकि सभी तरोताज़ा रहें।',
   'Start Break': 'ब्रेक शुरू करें',
@@ -119,18 +119,18 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Reset': 'रीसेट',
   'All Ideas': 'सभी सुझाव',
   'Halt Stretch': 'पड़ाव स्ट्रेच',
-  'In-Car Calm': 'कार में शांति',
+  'On-the-Way Fun': 'सफ़र का आनंद',
 
   // Checklist
-  'Packing & Toddler Essentials Checklist': 'पैकिंग और बच्चे की ज़रूरी चीज़ों की लिस्ट',
-  'Check off items as you load your 4 soft duffels into the Tata Punch CNG. Everything saves locally on your device—even offline in the White Rann.':
-    'टाटा पंच CNG में अपने 4 सॉफ्ट डफ़ल बैग रखते समय चीज़ों पर टिक लगाएँ। सब कुछ आपके डिवाइस पर सेव रहता है—सफ़ेद रण में ऑफ़लाइन भी।',
-  '2yo Toddler Kit': '2 साल के बच्चे की किट',
-  'Punch CNG & Papers': 'पंच CNG और कागज़ात',
+  'Family Packing Checklist': 'पारिवारिक पैकिंग लिस्ट',
+  'Check off essentials as you pack your 4 soft duffel bags for Kutch. Everything saves locally on your device—even offline in the White Rann.':
+    'कच्छ के लिए अपने 4 सॉफ्ट डफ़ल बैग पैक करते समय ज़रूरी चीज़ों पर टिक लगाएँ। सब कुछ आपके डिवाइस पर सेव रहता है—सफ़ेद रण में ऑफ़लाइन भी।',
+  'Snacks & Day-Bag Kit': 'स्नैक्स और डे-बैग किट',
+  'Documents & Travel Kit': 'दस्तावेज़ और यात्रा किट',
   'Senior Parents Comfort': 'माता-पिता की सुविधा',
   'Rann, Beach & Temple': 'रण, बीच और मंदिर',
-  'Add your own family item (e.g., extra sippy cup)...':
-    'अपनी पारिवारिक चीज़ जोड़ें (जैसे, अतिरिक्त सिप्पी कप)...',
+  'Add your own family item (e.g., extra shawl or power bank)...':
+    'अपनी पारिवारिक चीज़ जोड़ें (जैसे, अतिरिक्त शॉल या पावर बैंक)...',
   'Add Item': 'आइटम जोड़ें',
   'Clear All Checks': 'सभी टिक हटाएँ',
   'packed': 'पैक हो गए',
@@ -138,8 +138,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   // Footer
   'Share This 19–24 Dec Master Plan with Family':
     'परिवार के साथ यह 19–24 दिसंबर मास्टर प्लान साझा करें',
-  'Copy a clean WhatsApp-ready summary of all 6 days, confirmed Bhuj stays, Radhanpur booking reminder, and CNG checkpoints.':
-    'सभी 6 दिनों, कन्फ़र्म भुज स्टे, राधनपुर बुकिंग रिमाइंडर और CNG चेकपॉइंट्स का साफ-सुथरा व्हाट्सऐप सारांश कॉपी करें।',
+  'Copy a clean WhatsApp-ready summary of all 6 days, confirmed Bhuj stays, Radhanpur booking reminder, and fuel checkpoints.':
+    'सभी 6 दिनों, कन्फ़र्म भुज स्टे, राधनपुर बुकिंग रिमाइंडर और ईंधन चेकपॉइंट्स का साफ-सुथरा व्हाट्सऐप सारांश कॉपी करें।',
   'Copy WhatsApp Summary': 'व्हाट्सऐप सारांश कॉपी करें',
   'Copied to Clipboard': 'क्लिपबोर्ड पर कॉपी हो गया',
   'Jay Ashapura Maa · Safe & Joyful Family Road Trip (19–24 Dec 2026)':
@@ -147,41 +147,41 @@ export const HI_TRANSLATIONS: Record<string, string> = {
 
   // DAY 1
   'Day 1 · 19 Dec (Sat)': 'दिन 1 · 19 दिसंबर (शनि)',
-  'Saturday, 19 December 2026 · Highway Transit + 5 Toddler Snack & Tea Breaks':
-    'शनिवार, 19 दिसंबर 2026 · हाईवे यात्रा + बच्चे के 5 स्नैक और चाय ब्रेक',
+  'Saturday, 19 December 2026 · Highway Transit + 5 Family Snack & Tea Breaks':
+    'शनिवार, 19 दिसंबर 2026 · हाईवे यात्रा + परिवार के 5 स्नैक और चाय ब्रेक',
   'Ahmedabad to Bhuj + Bhujiyo Sunset': 'अहमदाबाद से भुज + भुजियो सूर्यास्त',
-  'Five 30–45 min toddler snack & tea stops along the highway, You lead main highway with short FIL relief at Samakhiali (<25%), hotel nap & Smritivan sunset':
-    'हाईवे पर 30–45 मिनट के पाँच स्नैक और चाय ब्रेक, आप मुख्य हाईवे संभालें और समखियाली में पापा का छोटा सहयोग (<25%), होटल में झपकी व स्मृतिवन सूर्यास्त',
+  'Five 30–45 min snack & tea stops along the highway, You lead main highway with short FIL relief at Samakhiali (<25%), hotel nap & Smritivan sunset':
+    'हाईवे पर 30–45 मिनट के पाँच स्नैक और चाय ब्रेक, आप मुख्य हाईवे सँभालें और समखियाली में पापा का छोटा सहयोग (<25%), होटल में झपकी व स्मृतिवन सूर्यास्त',
   'Ahmedabad → Viramgam → Halvad Bypass → Samakhiali → Bhachau (Sunrise Mall) → Dudhai → Bhuj':
     'अहमदाबाद → वीरमगाम → हलवद बाईपास → समखियाली → भचाऊ (सनराइज़ मॉल) → दुधई → भुज',
   'Highway Transit + Bhuj Sunset & City': 'हाईवे यात्रा + भुज सूर्यास्त और शहर',
   'Bhuj (Confirmed — Night 1/3)': 'भुज (कन्फ़र्म — रात 1/3)',
-  'Start with 100% CNG + 37L Petrol full; top up CNG at Halvad Bypass (8:15 AM) and Dhaneti/Bhachau (11:45 AM).':
-    '100% CNG + 37L फुल पेट्रोल से शुरुआत करें; हलवद बाईपास (सुबह 8:15) और धनेटी/भचाऊ (सुबह 11:45) पर CNG टॉप-अप करें।',
+  'Start with 100% CNG + full Petrol; top up CNG at Halvad Bypass (8:15 AM) and Dhaneti/Bhachau (11:40 AM).':
+    '100% CNG + फुल पेट्रोल से शुरुआत करें; हलवद बाईपास (सुबह 8:15) और धनेटी/भचाऊ (सुबह 11:40) पर CNG टॉप-अप करें।',
   'Golden sunset atop Smritivan / Bhujiyo Dungar overlooking Bhuj city (battery e-carts & elevators available for elders).':
     'स्मृतिवन / भुजियो डूंगर से भुज शहर के ऊपर सुनहरा सूर्यास्त (बुज़ुर्गों के लिए बैटरी ई-कार्ट और लिफ़्ट उपलब्ध हैं)।',
-  'Pacing Day 1 with five 30–45 min snack & stretch halts ensures your 2-year-old never sits in the car longer than ~75 minutes straight before your confirmed 3-night Bhuj check-in.':
-    'दिन 1 में पाँच 30–45 मिनट के स्नैक और स्ट्रेच पड़ाव रखने से आपका 2 साल का बच्चा लगातार ~75 मिनट से ज़्यादा कार में नहीं बैठता और 3-रात के भुज चेक-इन तक खुश रहता है।',
+  'Pacing Day 1 with five 30–45 min snack & stretch halts ensures Little Star never sits in the car longer than ~75 minutes straight before your confirmed 3-night Bhuj check-in.':
+    'दिन 1 में पाँच 30–45 मिनट के स्नैक और स्ट्रेच पड़ाव रखने से लिटिल स्टार लगातार ~75 मिनट से ज़्यादा कार में नहीं बैठता और 3-रात के भुज चेक-इन तक खुश रहता है।',
   'Depart · Leg 1 (You)': 'प्रस्थान · लेग 1 (आप)',
   'Depart Ahmedabad (Sanand / Changodar Exit)': 'अहमदाबाद से प्रस्थान (साणंद / चांगोदर एग्ज़िट)',
-  'Start with 100% CNG + 37L Petrol full': '100% CNG + 37L फुल पेट्रोल से शुरुआत',
-  'Roll out quietly via Sanand / Changodar Exit while the highways are clear. You take Leg 1 while your toddler enjoys early-morning sleep.':
-    'जब हाईवे खाली हों तब साणंद / चांगोदर एग्ज़िट से आराम से निकलें। आप लेग 1 चलाएँ जबकि बच्चा सुबह की मीठी नींद ले रहा हो।',
-  'You drive (Leg 1). Start with 100% CNG + 37L Petrol full.':
-    'आप ड्राइव करें (लेग 1)। 100% CNG + 37L फुल पेट्रोल से शुरुआत करें।',
-  'Toddler sleeps peacefully through dawn; keep snack tote & jackets right behind the front seat.':
-    'बच्चा भोर में चैन से सोता है; स्नैक टोट और जैकेट आगे की सीट के ठीक पीछे रखें।',
-  '30 min Toddler Milk & Stretch Break · 65 km': '30 मिनट बच्चे का दूध और स्ट्रेच ब्रेक · 65 किमी',
-  'Toddler Break 1: Viramgam / Dasada Milk & Chai Halt':
+  'Start with 100% CNG + full Petrol': '100% CNG + फुल पेट्रोल से शुरुआत',
+  'Roll out quietly via Sanand / Changodar Exit while the highways are clear. You take Leg 1 while Little Star enjoys early-morning sleep.':
+    'जब हाईवे खाली हों तब साणंद / चांगोदर एग्ज़िट से आराम से निकलें। आप लेग 1 चलाएँ जबकि लिटिल स्टार सुबह की मीठी नींद ले रहा हो।',
+  'You drive (Leg 1). Start with 100% CNG + full Petrol.':
+    'आप ड्राइव करें (लेग 1)। 100% CNG + फुल पेट्रोल से शुरुआत करें।',
+  'Little Star sleeps peacefully through dawn; keep snack tote & jackets right behind the front seat.':
+    'लिटिल स्टार भोर में चैन से सोता है; स्नैक टोट और जैकेट आगे की सीट के ठीक पीछे रखें।',
+  '30 min Milk & Stretch Break · 65 km': '30 मिनट दूध और स्ट्रेच ब्रेक · 65 किमी',
+  'Break 1: Viramgam / Dasada Milk & Chai Halt':
     'ब्रेक 1: वीरमगाम / दसाड़ा दूध और चाय पड़ाव',
   '30-min wake-up stretch, warm milk, banana & morning ginger tea':
     '30 मिनट का मॉर्निंग स्ट्रेच, गुनगुना दूध, केला और अदरक वाली चाय',
-  'Take a gentle 30-minute highway pause as your toddler wakes up—serve warm UHT milk, banana or khakhra, change diaper, and enjoy fresh morning tea with FIL & MIL.':
-    'बच्चे के जागने पर हाईवे पर 30 मिनट का शांत पड़ाव लें—गुनगुना UHT दूध, केला या खाखरा दें, डायपर बदलें, और पापा-मम्मी के साथ ताज़ा सुबह की चाय का आनंद लें।',
+  'Take a gentle 30-minute highway pause as Little Star wakes up—serve warm UHT milk, banana or khakhra, freshen up, and enjoy fresh morning tea with FIL & MIL.':
+    'लिटिल स्टार के जागने पर हाईवे पर 30 मिनट का शांत पड़ाव लें—गुनगुना UHT दूध, केला या खाखरा दें, फ़्रेश हों, और पापा-मम्मी के साथ ताज़ा सुबह की चाय का आनंद लें।',
   'First 30-min out-of-car stretch: walk around open parking, spot morning birds & snack calmly.':
     'पहला 30 मिनट का आउट-ऑफ़-कार स्ट्रेच: खुली पार्किंग में टहलें, सुबह के पक्षी देखें और आराम से नाश्ता करें।',
   '45 min Breakfast + CNG · You Continue · 80 km': '45 मिनट नाश्ता + CNG · आप जारी रखें · 80 किमी',
-  'Toddler Break 2: Halvad Bypass Breakfast & CNG':
+  'Break 2: Halvad Bypass Breakfast & CNG':
     'ब्रेक 2: हलवद बाईपास नाश्ता और CNG',
   'CNG Top-Up at Halvad Bypass · You continue to Samakhiali (FIL rests)':
     'हलवद बाईपास पर CNG टॉप-अप · समखियाली तक आप चलाएँ (पापा आराम करें)',
@@ -189,10 +189,10 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'साफ-सुथरे और बुज़ुर्गों के अनुकूल वॉशरूम के साथ पूरे 45 मिनट गरमा-गरम नाश्ते का आनंद लें, हलवद बाईपास पर CNG भरवाएँ, और समखियाली तक का स्मूथ हाईवे आप खुद चलाएँ ताकि पापा पूरी तरह आराम कर सकें।',
   'CNG Top-Up at Halvad Bypass; You continue driving to Samakhiali (keeps FIL under 25%).':
     'हलवद बाईपास पर CNG टॉप-अप; समखियाली तक आप ड्राइव करें (पापा की ड्राइविंग 25% से कम रहती है)।',
-  'Full solid breakfast + 15-min open courtyard ball play with Grandpa before buckling back in.':
-    'भरपेट नाश्ता + वापस कार में बैठने से पहले दादाजी के साथ खुले आँगन में 15 मिनट बॉल खेल।',
-  '35 min Toddler Snack & Short FIL Relief · 90 km': '35 मिनट स्नैक और पापा का छोटा सहयोग · 90 किमी',
-  'Toddler Break 3: Maliya / Samakhiali Snack & Stretch':
+  'Full solid breakfast + 15-min open courtyard ball play with Nanaji before buckling back in.':
+    'भरपेट नाश्ता + वापस कार में बैठने से पहले नानाजी के साथ खुले आँगन में 15 मिनट बॉल खेल।',
+  '35 min Snack Break & Short FIL Relief · 90 km': '35 मिनट स्नैक और पापा का छोटा सहयोग · 90 किमी',
+  'Break 3: Maliya / Samakhiali Snack & Stretch':
     'ब्रेक 3: मालिया / समखियाली स्नैक और स्ट्रेच',
   '35-min mid-morning snack · Short 50-min FIL relief leg to Sunrise Mall':
     '35 मिनट का मिड-मॉर्निंग स्नैक · सनराइज़ मॉल तक पापा का 50 मिनट का हल्का लेग',
@@ -200,10 +200,10 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'समखियाली में 35 मिनट का आरामदायक स्नैक ब्रेक लें—मखाना, बिस्किट, ताज़ा फल और कटिंग चाय। इसके बाद पापा भचाऊ सनराइज़ मॉल तक 50 मिनट का हल्का और सुकून भरा लेग चलाएँ।',
   'Short 50-min FIL relief leg from Samakhiali to Sunrise Mall Bhachau (Day 1 FIL stays ~18%).':
     'समखियाली से सनराइज़ मॉल भचाऊ तक पापा का 50 मिनट का छोटा लेग (दिन 1 पापा ~18%)।',
-  '35-min shaded stretch & truck-spotting walk before the quick 45-min hop to Sunrise Mall.':
-    'सनराइज़ मॉल के 45 मिनट के रास्ते से पहले छाया में 35 मिनट का स्ट्रेच और ट्रक देखने की सैर।',
+  '35-min shaded stretch & truck-spotting walk before the quick 50-min hop to Sunrise Mall.':
+    'सनराइज़ मॉल के 50 मिनट के सफ़र से पहले छाया में 35 मिनट का स्ट्रेच और ट्रक देखने की सैर।',
   '50 min Lunch + CNG · Swap to You · 45 km': '50 मिनट लंच + CNG · आप सँभालें · 45 किमी',
-  'Toddler Break 4: Bhachau / Chirai (Sunrise Mall Lunch)':
+  'Break 4: Bhachau / Chirai (Sunrise Mall Lunch)':
     'ब्रेक 4: भचाऊ / चिराई (सनराइज़ मॉल लंच)',
   'Early Lunch at Honest · CNG Refill at Dhaneti / Bhachau':
     'ऑनेस्ट में अर्ली लंच · धनेटी / भचाऊ में CNG रिफ़िल',
@@ -211,13 +211,13 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'सनराइज़ मॉल के अंदर ऑनेस्ट में मॉल-ग्रेड वॉशरूम की सुविधा के साथ साफ-सुथरा पारिवारिक लंच करें, धनेटी/भचाऊ में CNG भरवाएँ, और लेग 3 के लिए स्टीयरिंग वापस आप सँभालें।',
   'CNG Refill at Dhaneti/Bhachau + Swap driver back to You (Leg 3).':
     'धनेटी/भचाऊ में CNG रिफ़िल + लेग 3 के लिए ड्राइविंग वापस आपके हाथ।',
-  'Early lunch at Honest (mall-grade washrooms) + 20-min AC mall-corridor walk for toddler.':
-    'ऑनेस्ट में अर्ली लंच (मॉल-ग्रेड वॉशरूम) + बच्चे के लिए एसी मॉल कॉरिडोर में 20 मिनट की सैर।',
+  'Early lunch at Honest (mall-grade washrooms) + 20-min AC mall-corridor walk for Little Star.':
+    'ऑनेस्ट में अर्ली लंच (मॉल-ग्रेड वॉशरूम) + लिटिल स्टार के लिए एसी मॉल कॉरिडोर में 20 मिनट की सैर।',
   '30 min Fruit & Stretch Halt · 40 km': '30 मिनट फल और स्ट्रेच पड़ाव · 40 किमी',
-  'Toddler Break 5: Dudhai / Kukma Afternoon Chai & Fruit':
+  'Break 5: Dudhai / Kukma Afternoon Chai & Fruit':
     'ब्रेक 5: दुधई / कुकमा दोपहर की चाय और फल',
-  'Final 30-min toddler snack & leg-stretch just 35 km before Bhuj':
-    'भुज से ठीक 35 किमी पहले बच्चे के लिए आखिरी 30 मिनट का स्नैक और स्ट्रेच ब्रेक',
+  'Final 30-min snack & leg-stretch just 35 km before Bhuj':
+    'भुज से ठीक 35 किमी पहले आखिरी 30 मिनट का स्नैक और स्ट्रेच ब्रेक',
   'Take one last cheerful 30-minute chai, apple/banana & stretch break near Dudhai/Kukma so everyone rolls into Bhuj calm and happy.':
     'दुधई/कुकमा के पास 30 मिनट का आखिरी खुशनुमा चाय, सेब/केला और स्ट्रेच ब्रेक लें ताकि हर कोई शांत और खुश होकर भुज पहुँचे।',
   'Quick sippy cup refill, fruit slices & 10-min walk before the final 35-min cruise to hotel.':
@@ -254,8 +254,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
 
   // DAY 2
   'Day 2 · 20 Dec (Sun)': 'दिन 2 · 20 दिसंबर (रवि)',
-  'Sunday, 20 December 2026 · West Temple Circuit + Kadiya Dhro + Toddler Breaks':
-    'रविवार, 20 दिसंबर 2026 · पश्चिम मंदिर सर्किट + कड़िया ध्रो + बच्चे के ब्रेक',
+  'Sunday, 20 December 2026 · West Temple Circuit + Kadiya Dhro + Family Breaks':
+    'रविवार, 20 दिसंबर 2026 · पश्चिम मंदिर सर्किट + कड़िया ध्रो + पारिवारिक ब्रेक',
   'Mata no Madh, Koteshwar & Kadiya Dhro': 'माता का मढ़, कोटेश्वर और कड़िया ध्रो',
   'Vankai breakfast, Nakhatrana CNG, Ashapura darshan, Dayapar snack stop, Koteshwar, Nakhatrana tea & golden-hour Kadiya Dhro canyon views':
     'वंकाई नाश्ता, नखत्राणा CNG, आशापुरा दर्शन, दयापर स्नैक स्टॉप, कोटेश्वर, नखत्राणा चाय और गोल्डन-आवर में कड़िया ध्रो घाटी के नज़ारे',
@@ -293,8 +293,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'मनकुवा / नखत्राणा में CNG 100% भरवाएँ और पश्चिम की ओर बढ़ने से पहले साफ वॉशरूम व पानी का छोटा ब्रेक लें।',
   'Full CNG Refill at Mankuwa / Nakhatrana (last CNG before Koteshwar).':
     'मनकुवा / नखत्राणा में फुल CNG रिफ़िल (कोटेश्वर से पहले आखिरी CNG)।',
-  'Clean restroom break & quick diaper check before continuing west.':
-    'पश्चिम की ओर आगे बढ़ने से पहले साफ वॉशरूम ब्रेक और डायपर चेक।',
+  'Clean restroom break & quick freshen-up before continuing west.':
+    'पश्चिम की ओर आगे बढ़ने से पहले साफ वॉशरूम और फ़्रेश ब्रेक।',
   '1 hr 20 min Darshan · Short FIL Relief': '1 घंटा 20 मिनट दर्शन · पापा का छोटा सहयोग',
   'Ashapura Mata Mandir (Mata no Madh)': 'आशापुरा माता मंदिर (माता का मढ़)',
   'Morning darshan open 5 AM–1 PM · Gate 1 Ramps & Wheelchairs':
@@ -305,13 +305,13 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'दयापर तक पापा का 40 मिनट का छोटा ड्राइव (दिन 2 पापा ~19%)। सुबह के दर्शन 5 बजे–दोपहर 1 बजे।',
   'Barrier-free ramps & wheelchairs at Gate 1 for MIL & FIL; morning crowd is much lighter.':
     'मम्मी-पापा के लिए गेट 1 पर रैंप और व्हीलचेयर उपलब्ध हैं; सुबह भीड़ काफी कम होती है।',
-  '35 min Toddler Snack & Swap to You · 42 km': '35 मिनट स्नैक और ड्राइविंग आपके हाथ · 42 किमी',
-  'Toddler Break: Dayapar Highway Snack & Juice Halt':
-    'बच्चे का ब्रेक: दयापर हाईवे स्नैक और जूस पड़ाव',
+  '35 min Snack Break & Swap to You · 42 km': '35 मिनट स्नैक और ड्राइविंग आपके हाथ · 42 किमी',
+  'Rest Break: Dayapar Highway Snack & Juice Halt':
+    'ब्रेक: दयापर हाईवे स्नैक और जूस पड़ाव',
   '35-min shaded stop · You take over to Narayan Sarovar & Koteshwar':
     '35 मिनट का छायादार पड़ाव · नारायण सरोवर और कोटेश्वर तक आप सँभालें',
-  'Pause halfway at Dayapar for a relaxed 35-minute toddler snack break (banana, UHT milk, khakhra, biscuits) and hot tea, then You take back the wheel for the final hop to Narayan Sarovar & Koteshwar.':
-    'दयापर में बीच रास्ते 35 मिनट का सुकून भरा स्नैक ब्रेक (केला, UHT दूध, खाखरा, बिस्किट) और गरम चाय लें, फिर नारायण सरोवर और कोटेश्वर के लिए ड्राइविंग आप वापस सँभालें।',
+  'Pause halfway at Dayapar for a relaxed 35-minute family snack break (banana, UHT milk, khakhra, biscuits) and hot tea, then You take back the wheel for the final hop to Narayan Sarovar & Koteshwar.':
+    'दयापर में बीच रास्ते 35 मिनट का सुकून भरा पारिवारिक स्नैक ब्रेक (केला, UHT दूध, खाखरा, बिस्किट) और गरम चाय लें, फिर नारायण सरोवर और कोटेश्वर के लिए ड्राइविंग आप वापस सँभालें।',
   'You resume driving at Dayapar to Narayan Sarovar & Koteshwar so FIL stays well below 25%.':
     'दयापर से नारायण सरोवर और कोटेश्वर तक आप ड्राइव करें ताकि पापा 25% से काफी नीचे रहें।',
   'Out-of-car stretch + fruit & milk snack keeps toddler cheerful through temple darshan.':
@@ -326,12 +326,12 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Visit sacred lake & sea-facing temple; lunch at Swaminarayan Temple bhojanalaya (or carried snacks).':
     'पावन सरोवर व समुद्र-मुखी मंदिर दर्शन; स्वामीनारायण मंदिर भोजनालय में लंच (या साथ लाए स्नैक्स)।',
   '35 min Tea, Snacks & You Drive · 128 km': '35 मिनट चाय, स्नैक्स और आपकी ड्राइव · 128 किमी',
-  'Toddler Break: Nakhatrana Return Tea & Snack Halt':
-    'बच्चे का ब्रेक: नखत्राणा वापसी चाय और स्नैक पड़ाव',
+  'Rest Break: Nakhatrana Return Tea & Snack Halt':
+    'ब्रेक: नखत्राणा वापसी चाय और स्नैक पड़ाव',
   '35-min post-nap stretch, evening snacks & optional CNG before Kadiya Dhro':
     'झपकी के बाद 35 मिनट स्ट्रेच, शाम के स्नैक्स और कड़िया ध्रो से पहले वैकल्पिक CNG',
-  'After your toddler naps in the car from Koteshwar, pause at Nakhatrana for hot tea, samosas/snacks, and a stretch before taking the short 22 km scenic detour north-east to Kadiya Dhro.':
-    'कोटेश्वर से लौटते समय बच्चे की कार-झपकी के बाद नखत्राणा में गरम चाय, समोसे/स्नैक्स और स्ट्रेच के लिए रुकें, फिर उत्तर-पूर्व में 22 किमी दूर कड़िया ध्रो के सुंदर रास्ते पर मुड़ें।',
+  'After Little Star naps in the car from Koteshwar, pause at Nakhatrana for hot tea, samosas/snacks, and a stretch before taking the short 22 km scenic detour north-east to Kadiya Dhro.':
+    'कोटेश्वर से लौटते समय लिटिल स्टार की कार-झपकी के बाद नखत्राणा में गरम चाय, समोसे/स्नैक्स और स्ट्रेच के लिए रुकें, फिर उत्तर-पूर्व में 22 किमी दूर कड़िया ध्रो के सुंदर रास्ते पर मुड़ें।',
   'You drive from Nakhatrana to Kadiya Dhro (~22 km); optional quick CNG top-up here.':
     'नखत्राणा से कड़िया ध्रो (~22 किमी) आप चलाएँ; यहाँ वैकल्पिक त्वरित CNG टॉप-अप कर सकते हैं।',
   'Post-nap snack & quick restroom break here—Kadiya Dhro is a natural canyon with minimal facilities.':
@@ -344,8 +344,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'कोटड़ा जडोदर के पास कच्छ की अद्भुत तराशी हुई घाटी को कोमल सुनहरी धूप में देखें। सुरक्षित ऊपरी व्यूपॉइंट रिम से ही गेरुआ और सुनहरे पत्थरों की लहरदार आकृतियों और नदी कुंडों का भव्य दृश्य निहारें, फिर 38 किमी वापस भुज लौटें।',
   'You drive the ~45-min return from Kadiya Dhro into Bhuj (Day 2 FIL stays ~18%).':
     'कड़िया ध्रो से भुज तक ~45 मिनट की वापसी आप ड्राइव करें (दिन 2 पापा ~18%)।',
-  'Hold your 2-year-old’s hand tightly near rocky ledges and stick to the upper rim viewpoint—skip climbing down into the steep gorge.':
-    'चट्टानी किनारों के पास 2 साल के बच्चे का हाथ मज़बूती से थामे रखें और ऊपरी रिम व्यूपॉइंट पर ही रहें—गहरी घाटी में नीचे उतरने से बचें।',
+  'Hold Little Star’s hand tightly near rocky ledges and stick to the upper rim viewpoint—skip climbing down into the steep gorge.':
+    'चट्टानी किनारों के पास लिटिल स्टार का हाथ मज़बूती से थामे रखें और ऊपरी रिम व्यूपॉइंट पर ही रहें—गहरी घाटी में नीचे उतरने से बचें।',
   'MIL & FIL can enjoy the dramatic canyon panorama right near the parking/upper rim with minimal uneven walking.':
     'मम्मी और पापा पार्किंग/ऊपरी रिम के पास से ही कम ऊबड़-खाबड़ चलने के साथ शानदार घाटी पैनोरमा का आनंद ले सकते हैं।',
   'Relaxed Evening · 38 km': 'सुकून भरी शाम · 38 किमी',
@@ -374,8 +374,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'कोड़ायपुल क्रॉसरोड (सुबह 10:00 बजे) पर CNG टॉप-अप करें और आज रात भुज में 100% CNG + 75%+ पेट्रोल भरवाएँ—कल के सफ़ेद रण लूप पर कोई CNG नहीं है!',
   'Red sandstone domes and shaded peacock lawns of Vijay Vilas Palace before nearly 3 hours at Mandvi Beach.':
     'मांडवी बीच पर लगभग 3 घंटे बिताने से पहले विजय विलास पैलेस के लाल बलुआ पत्थर के गुंबद और मोरों वाले छायादार लॉन।',
-  'With only ~2.5 hours total driving all day plus a 35-min coastal snack & beach-prep pause, Mandvi is pure vacation magic for your toddler and parents.':
-    'पूरे दिन में मात्र ~2.5 घंटे की ड्राइविंग और 35 मिनट के तटीय स्नैक ब्रेक के साथ मांडवी आपके बच्चे और माता-पिता के लिए सच्चा वेकेशन आनंद है।',
+  'With only ~2.5 hours total driving all day plus a 35-min coastal snack & beach-prep pause, Mandvi is pure vacation magic for Little Star and senior parents.':
+    'पूरे दिन में मात्र ~2.5 घंटे की ड्राइविंग और 35 मिनट के तटीय स्नैक ब्रेक के साथ मांडवी लिटिल स्टार और माता-पिता के लिए सच्चा वेकेशन आनंद है।',
   '1 hr Local Walk · You Drive': '1 घंटा लोकल वॉक · आप ड्राइव करें',
   'Aina Mahal / Prag Mahal Courtyard': 'आईना महल / प्राग महल प्रांगण',
   'Quick ground-level heritage walk in Old Bhuj': 'पुराने भुज में त्वरित ग्राउंड-लेवल हेरिटेज वॉक',
@@ -413,15 +413,15 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'पापा द्वारा 15 मिनट का आसान लोकल मांडवी हॉप (दिन 3 पापा ~11%)।',
   'Hot Gujarati thali at Geeta Dining Hall / Royal Queen + Shyamji Krishna Varma Memorial.':
     'गीता डाइनिंग हॉल / रॉयल क्वीन में गरमा-गरम गुजराती थाली + श्यामजी कृष्ण वर्मा स्मारक।',
-  '35 min Coconut Water & Toddler Snack · 3 km': '35 मिनट नारियल पानी और बच्चे का स्नैक · 3 किमी',
-  'Toddler Break: Mandvi Coastal Chai, Coconut Water & Prep':
-    'बच्चे का ब्रेक: मांडवी तटीय चाय, नारियल पानी और तैयारी',
+  '35 min Coconut Water & Beach Prep · 3 km': '35 मिनट नारियल पानी और बीच तैयारी · 3 किमी',
+  'Rest Break: Mandvi Coastal Chai, Coconut Water & Prep':
+    'ब्रेक: मांडवी तटीय चाय, नारियल पानी और तैयारी',
   '35-min shaded hydration, snack & change into beach shorts':
     '35 मिनट छाया में हाइड्रेशन, स्नैक और बीच शॉर्ट्स पहनना',
-  'Before hitting the sand, pause for 35 minutes for fresh tender coconut water, hot chai, fruit/milk snacks, sunscreen, and changing the toddler into beach shorts.':
-    'रेत पर उतरने से पहले 35 मिनट रुककर ताज़ा नारियल पानी, गरम चाय, फल/दूध का नाश्ता, सनस्क्रीन और बच्चे को बीच शॉर्ट्स पहनाने की तैयारी करें।',
-  'Full hydration + fresh diaper + beach bucket ready = zero meltdowns during sunset!':
-    'भरपूर पानी + ताज़ा डायपर + बीच बकेट तैयार = सूर्यास्त के समय कोई चिड़चिड़ापन नहीं!',
+  'Before hitting the sand, pause for 35 minutes for fresh tender coconut water, hot chai, fruit/milk snacks, sunscreen, and changing Little Star into beach shorts.':
+    'रेत पर उतरने से पहले 35 मिनट रुककर ताज़ा नारियल पानी, गरम चाय, फल/दूध का नाश्ता, सनस्क्रीन और लिटिल स्टार को बीच शॉर्ट्स पहनाने की तैयारी करें।',
+  'Full hydration + quick freshen-up + beach bucket ready = zero meltdowns during sunset!':
+    'भरपूर पानी + फ़्रेश ब्रेक + बीच बकेट तैयार = सूर्यास्त के समय कोई चिड़चिड़ापन नहीं!',
   'Nearly 3 Hours · Sunset Beach · 2 km': 'लगभग 3 घंटे · सनसेट बीच · 2 किमी',
   'Mandvi Beach Sunset (Nearly 3 Hours)': 'मांडवी बीच सूर्यास्त (लगभग 3 घंटे)',
   'Golden sand play, gentle waves & Arabian Sea sunset':
@@ -446,7 +446,7 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Tuesday, 22 December 2026 · 1 Whole Day for Kalo Dungar & White Rann':
     'मंगलवार, 22 दिसंबर 2026 · पूरा 1 दिन कालो डूंगर और सफ़ेद रण के नाम',
   'Bhujodi, Kalo Dungar & Dhordo White Rann': 'भुजोड़ी, कालो डूंगर और धोरडो सफ़ेद रण',
-  'Bhujodi craft stop, 35-min Bhirandiyara Mawa & toddler snack break, Kalo Dungar vistas, Bhunga nap & White Rann sunset + Laser Show':
+  'Bhujodi craft stop, 35-min Bhirandiyara Mawa & snack break, Kalo Dungar vistas, Bhunga nap & White Rann sunset + Laser Show':
     'भुजोड़ी हस्तशिल्प स्टॉप, 35 मिनट भिरंडियारा मावा और स्नैक ब्रेक, कालो डूंगर दृश्य, भुंगा झपकी और सफ़ेद रण सूर्यास्त + लेज़र शो',
   'Bhuj Checkout → Bhujodi → Bhirandiyara Mawa & Snack Halt → Kalo Dungar → Dhordo White Rann':
     'भुज चेकआउट → भुजोड़ी → भिरंडियारा मावा और स्नैक पड़ाव → कालो डूंगर → धोरडो सफ़ेद रण',
@@ -456,25 +456,25 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'पूरे कालो डूंगर और सफ़ेद रण लूप पर कोई CNG पंप नहीं है—रात 3 के फुल CNG + 75%+ पेट्रोल पर बेफ़िक्र चलें।',
   'Ground-floor Kutchi Bhunga mud huts glowing under twilight beside the vast Dhordo White Rann.':
     'विशाल धोरडो सफ़ेद रण के पास गोधूलि वेला में दमकती ग्राउंड-फ़्लोर कच्छी भुंगा मिट्टी की झोपड़ियाँ।',
-  'Book 1 ground-floor night at Dhordo / Bhirandiyara (Gateway to Rann / Rann Village) and enjoy a 35-min Bhirandiyara Mawa & toddler stretch pause before Kalo Dungar.':
-    'धोरडो / भिरंडियारा (गेटवे टू रण / रण विलेज) में ग्राउंड-फ़्लोर की 1 रात बुक करें और कालो डूंगर से पहले भिरंडियारा मावा व बच्चे के 35 मिनट स्ट्रेच ब्रेक का आनंद लें।',
+  'Book 1 ground-floor night at Dhordo / Bhirandiyara (Gateway to Rann / Rann Village) and enjoy a 35-min Bhirandiyara Mawa & stretch pause before Kalo Dungar.':
+    'धोरडो / भिरंडियारा (गेटवे टू रण / रण विलेज) में ग्राउंड-फ़्लोर की 1 रात बुक करें और कालो डूंगर से पहले भिरंडियारा मावा व 35 मिनट के स्ट्रेच ब्रेक का आनंद लें।',
   'Checkout + 45m Crafts · Leg 1 (You)': 'चेकआउट + 45 मिनट शिल्प · लेग 1 (आप)',
   'Bhuj Checkout + Bhujodi Village': 'भुज चेकआउट + भुजोड़ी गाँव',
-  'Load 4 soft duffels into 210L boot · Open-air weavers':
-    '210L बूट में 4 सॉफ्ट डफ़ल लोड करें · खुले आँगन के बुनकर',
-  'Check out of Bhuj, pack your 4 soft duffels neatly into the Punch’s 210L boot, and enjoy a 45-minute stroll through Bhujodi’s open-air weaver courtyards.':
-    'भुज से चेकआउट करें, अपने 4 सॉफ्ट डफ़ल बैग पंच के 210L बूट में सलीके से रखें, और भुजोड़ी के बुनकरों के खुले आँगन में 45 मिनट टहलें।',
-  'You drive (Leg 1). Load 4 soft duffels into 210L boot.':
-    'आप ड्राइव करें (लेग 1)। 210L बूट में 4 सॉफ्ट डफ़ल रखें।',
+  'Load 4 soft duffels into boot · Open-air weavers':
+    'कार के बूट में 4 सॉफ्ट डफ़ल लोड करें · खुले आँगन के बुनकर',
+  'Check out of Bhuj, pack your 4 soft duffels neatly into the car boot, and enjoy a 45-minute stroll through Bhujodi’s open-air weaver courtyards.':
+    'भुज से चेकआउट करें, अपने 4 सॉफ्ट डफ़ल बैग कार के बूट में सलीके से रखें, और भुजोड़ी के बुनकरों के खुले आँगन में 45 मिनट टहलें।',
+  'You drive (Leg 1). Load 4 soft duffels into the boot.':
+    'आप ड्राइव करें (लेग 1)। बूट में 4 सॉफ्ट डफ़ल रखें।',
   '45-min stop at Bhujodi open-air weaver courtyards; keep printed Rann permit & original Aadhaar ready.':
     'भुजोड़ी बुनकर प्रांगण में 45 मिनट का स्टॉप; प्रिंट किया हुआ रण परमिट और मूल आधार कार्ड तैयार रखें।',
-  '35 min Mawa, Tea & Toddler Break · 52 km': '35 मिनट मावा, चाय और बच्चे का ब्रेक · 52 किमी',
-  'Toddler Break: Bhirandiyara Mawa, Permit & Snack Halt':
-    'बच्चे का ब्रेक: भिरंडियारा मावा, परमिट और स्नैक पड़ाव',
-  '35-min warm Kutchi Mawa tasting, chai & toddler stretch':
-    '35 मिनट गरम कच्छी मावा स्वाद, चाय और बच्चे का स्ट्रेच',
-  'Stop at the famous Bhirandiyara crossroads to show your printed White Rann permit, taste warm fresh Kutchi Mawa, sip hot chai, and give your 2-year-old a 35-min snack & stretch break.':
-    'प्रसिद्ध भिरंडियारा चौराहे पर अपना प्रिंट किया सफ़ेद रण परमिट दिखाएँ, ताज़ा गरम कच्छी मावा चखें, गरम चाय पिएँ और अपने 2 साल के बच्चे को 35 मिनट का स्नैक व स्ट्रेच ब्रेक दें।',
+  '35 min Mawa, Tea & Snack Break · 52 km': '35 मिनट मावा, चाय और स्नैक ब्रेक · 52 किमी',
+  'Rest Break: Bhirandiyara Mawa, Permit & Snack Halt':
+    'ब्रेक: भिरंडियारा मावा, परमिट और स्नैक पड़ाव',
+  '35-min warm Kutchi Mawa tasting, chai & leg stretch':
+    '35 मिनट गरम कच्छी मावा स्वाद, चाय और स्ट्रेच ब्रेक',
+  'Stop at the famous Bhirandiyara crossroads to show your printed White Rann permit, taste warm fresh Kutchi Mawa, sip hot chai, and give Little Star a 35-min snack & stretch break.':
+    'प्रसिद्ध भिरंडियारा चौराहे पर अपना प्रिंट किया सफ़ेद रण परमिट दिखाएँ, ताज़ा गरम कच्छी मावा चखें, गरम चाय पिएँ और लिटिल स्टार को 35 मिनट का स्नैक व स्ट्रेच ब्रेक दें।',
   'Warm sweet mawa, fruit & 15-min stretch before climbing the scenic road up to Kalo Dungar!':
     'कालो डूंगर की सुंदर चढ़ाई से पहले गरम मीठा मावा, फल और 15 मिनट का स्ट्रेच!',
   '1 hr Hilltop View · 33 km': '1 घंटा शिखर दृश्य · 33 किमी',
@@ -490,8 +490,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Dhordo / Bhirandiyara Check-In & Nap': 'धोरडो / भिरंडियारा चेक-इन और झपकी',
   'Gateway to Rann / Rann Village · Ground-floor Bhunga':
     'गेटवे टू रण / रण विलेज · ग्राउंड-फ़्लोर भुंगा',
-  'Check into your ground-floor Kutchi Bhunga resort, savor a hot Kutchi thali lunch, and let your 2-year-old and senior parents nap peacefully before sunset.':
-    'अपने ग्राउंड-फ़्लोर कच्छी भुंगा रिज़ॉर्ट में चेक-इन करें, गरमा-गरम कच्छी थाली लंच का स्वाद लें, और सूर्यास्त से पहले बच्चे व माता-पिता को चैन की झपकी लेने दें।',
+  'Check into your ground-floor Kutchi Bhunga resort, savor a hot Kutchi thali lunch, and let Little Star and senior parents nap peacefully before sunset.':
+    'अपने ग्राउंड-फ़्लोर कच्छी भुंगा रिज़ॉर्ट में चेक-इन करें, गरमा-गरम कच्छी थाली लंच का स्वाद लें, और सूर्यास्त से पहले लिटिल स्टार व माता-पिता को चैन की झपकी लेने दें।',
   'Swap driver to FIL for afternoon local drive.':
     'दोपहर की छोटी लोकल ड्राइव के लिए पापा स्टीयरिंग सँभालें।',
   'Check into ground-floor bhunga resort (Gateway to Rann / Rann Village); hot thali lunch + toddler nap.':
@@ -516,8 +516,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
 
   // DAY 5
   'Day 5 · 23 Dec (Wed)': 'दिन 5 · 23 दिसंबर (बुध)',
-  'Wednesday, 23 December 2026 · Road to Heaven + Dholavira + 3 Toddler Breaks → Radhanpur':
-    'बुधवार, 23 दिसंबर 2026 · रोड टू हेवन + धोलावीरा + बच्चे के 3 ब्रेक → राधनपुर',
+  'Wednesday, 23 December 2026 · Road to Heaven + Dholavira + 3 Rest Breaks → Radhanpur':
+    'बुधवार, 23 दिसंबर 2026 · रोड टू हेवन + धोलावीरा + 3 विश्राम ब्रेक → राधनपुर',
   'Road to Heaven, Dholavira & Radhanpur NH-27': 'रोड टू हेवन, धोलावीरा और राधनपुर NH-27',
   '35-min Road to Heaven flamingo snack pause, focused 105-min Dholavira tour, 45-min Rapar break & 30-min Santalpur chai halt to Radhanpur':
     'रोड टू हेवन पर 35 मिनट फ़्लेमिंगो स्नैक ब्रेक, 105 मिनट धोलावीरा दर्शन, रापर में 45 मिनट ब्रेक और सांतलपुर चाय पड़ाव होते हुए राधनपुर',
@@ -529,58 +529,58 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'रोड टू हेवन और धोलावीरा में पेट्रोल मोड पर चलें जब तक साबरमती / BPCL राधनपुर (भुज के बाद पहला CNG पंप—100% भरवाएँ!) न आ जाए।',
   'Focused 105-minute visit to Dholavira’s flat AC Archaeological Museum and East Reservoir / Citadel photo walk.':
     'धोलावीरा के समतल एसी पुरातत्व संग्रहालय और ईस्ट रिज़रवॉयर / सिटाडेल फ़ोटो वॉक का 105 मिनट का केंद्रित भ्रमण।',
-  'Three spaced 30–45 min toddler snack breaks (Road to Heaven viewpoint, Rapar City Corner/Zorko, and Santalpur NH-27) keep the 285 km desert-to-highway drive completely smooth.':
+  'Three spaced 30–45 min snack breaks (Road to Heaven viewpoint, Rapar City Corner/Zorko, and Santalpur NH-27) keep the 285 km desert-to-highway drive completely smooth.':
     'तीन सुव्यवस्थित 30–45 मिनट के स्नैक ब्रेक (रोड टू हेवन व्यूपॉइंट, रापर सिटी कॉर्नर/ज़ोर्को और सांतलपुर NH-27) 285 किमी के रेगिस्तान-से-हाईवे सफ़र को बेहद आसान बना देते हैं।',
   'Scenic Causeway Drive · Leg 1 (You)': 'सुंदर कॉज़वे ड्राइव · लेग 1 (आप)',
-  'Dhordo → Road to Heaven Causeway (30 km)': 'धोरडो → रोड टू हेवन कॉज़वे (30 किमी)',
+  'Dhordo → Road to Heaven Causeway (75 km · 30 km on water)': 'धोरडो → रोड टू हेवन कॉज़वे (75 किमी · 30 किमी जलमार्ग पर)',
   'Petrol mode once CNG finishes · Morning salt-lake reflections':
     'CNG समाप्त होने पर पेट्रोल मोड · सुबह की नमक-झील की परछाइयाँ',
-  'Glide straight across the breathtaking 30 km white-salt causeway to Khadir Bet island while the morning light is crisp and gentle.':
-    'सुबह की स्वच्छ और कोमल धूप में सफ़ेद नमक के अद्भुत 30 किमी लंबे कॉज़वे से होते हुए सीधे खदीर बेट द्वीप की ओर बढ़ें।',
+  'Drive 75 km from Dhordo and glide straight across the breathtaking 30 km white-salt causeway to Khadir Bet island while morning light is crisp and gentle.':
+    'धोरडो से 75 किमी चलें और सुबह की कोमल धूप में सफ़ेद नमक के अद्भुत 30 किमी लंबे कॉज़वे से होते हुए सीधे खदीर बेट द्वीप की ओर बढ़ें।',
   'You drive (Leg 1) in Petrol mode once CNG finishes.':
     'CNG समाप्त होने पर पेट्रोल मोड में आप ड्राइव करें (लेग 1)।',
   'Scenic morning drive across the white salt lake; spot flamingos right from the car window!':
     'सफ़ेद नमक की झील के बीच सुबह की अद्भुत ड्राइव; कार की खिड़की से ही गुलाबी फ़्लेमिंगो देखें!',
-  '35 min Flamingo & Toddler Snack Break · 20 km': '35 मिनट फ़्लेमिंगो और स्नैक ब्रेक · 20 किमी',
-  'Toddler Break 1: Road to Heaven Viewpoint Snack & Photos':
+  '35 min Flamingo & Snack Break · 20 km': '35 मिनट फ़्लेमिंगो और स्नैक ब्रेक · 20 किमी',
+  'Break 1: Road to Heaven Viewpoint Snack & Photos':
     'ब्रेक 1: रोड टू हेवन व्यूपॉइंट स्नैक और फ़ोटो',
   '35-min safe pull-out for warm milk, bananas & family photos':
     'गुनगुने दूध, केले और पारिवारिक फ़ोटो के लिए 35 मिनट का सुरक्षित पड़ाव',
-  'Pull safely off at the wide Road to Heaven viewing bay for a 35-minute mid-morning toddler snack break (milk, bananas, khakhra), stretch legs, and capture iconic family portraits beside the shimmering white salt pools.':
-    'रोड टू हेवन के चौड़े व्यूइंग बे पर सुरक्षित रुकें—बच्चे को 35 मिनट का स्नैक ब्रेक (दूध, केले, खाखरा) दें, पैरों को आराम दें और चमकते सफ़ेद नमक के तालों के पास यादगार पारिवारिक तस्वीरें लें।',
-  'Hold hands away from passing highway traffic; toddlers adore watching pink flamingos & salt reflections!':
-    'गुज़रते ट्रैफ़िक से दूर रहकर हाथ थामे रखें; बच्चों को गुलाबी फ़्लेमिंगो और नमक की चमक देखना बेहद पसंद आता है!',
+  'Pull safely off at the wide Road to Heaven viewing bay for a 35-minute mid-morning snack break (milk, bananas, khakhra), stretch legs, and capture iconic family portraits beside the shimmering white salt pools.':
+    'रोड टू हेवन के चौड़े व्यूइंग बे पर सुरक्षित रुकें—35 मिनट का स्नैक ब्रेक (दूध, केले, खाखरा) लें, पैरों को आराम दें और चमकते सफ़ेद नमक के तालों के पास यादगार पारिवारिक तस्वीरें लें।',
+  'Hold hands away from passing highway traffic; Little Star will love watching pink flamingos & salt reflections!':
+    'गुज़रते ट्रैफ़िक से दूर रहकर हाथ थामे रखें; लिटिल स्टार को गुलाबी फ़्लेमिंगो और नमक की चमक देखना बेहद पसंद आएगा!',
   '105 min Focused Visit · 15 km': '105 मिनट केंद्रित भ्रमण · 15 किमी',
   'Focused Dholavira Visit (105 Mins)': 'धोलावीरा का केंद्रित भ्रमण (105 मिनट)',
   'Museum open 9 AM–5 PM · Skip rocky 2.5-hr circuit':
     'संग्रहालय सुबह 9–शाम 5 बजे खुला · 2.5 घंटे का पथरीला चक्कर छोड़ें',
-  'Smart elder-and-toddler pacing: spend 35 mins inside the cool, flat AC Archaeological Museum, then 30 mins for a crisp Citadel & East Reservoir photo walk.':
-    'बुज़ुर्गों और बच्चे के लिए स्मार्ट गति: ठंडे व समतल एसी पुरातत्व संग्रहालय में 35 मिनट बिताएँ, फिर सिटाडेल और ईस्ट रिज़रवॉयर पर 30 मिनट का संक्षिप्त फ़ोटो वॉक।',
+  'Smart family pacing: spend 45 mins inside the cool, flat AC Archaeological Museum, then 60 mins for an unhurried Citadel & East Reservoir photo walk.':
+    'परिवार के लिए स्मार्ट गति: ठंडे व समतल एसी पुरातत्व संग्रहालय में 45 मिनट बिताएँ, फिर सिटाडेल और ईस्ट रिज़रवॉयर पर 60 मिनट का आरामदायक फ़ोटो वॉक।',
   'Parked at Dholavira entrance (Museum open 9 AM–5 PM).':
     'धोलावीरा प्रवेश पर पार्क (संग्रहालय सुबह 9–शाम 5 बजे)।',
-  '35 mins in flat AC Archaeological Museum + 30 mins quick Citadel/East Reservoir photo walk (skip rocky 2.5-hr circuit).':
-    'समतल एसी संग्रहालय में 35 मिनट + सिटाडेल/ईस्ट रिज़रवॉयर पर 30 मिनट फ़ोटो वॉक (2.5 घंटे का पथरीला रास्ता छोड़ें)।',
-  '45 min Toddler Lunch/Snack · You Continue · 90 km': '45 मिनट लंच/स्नैक · आप जारी रखें · 90 किमी',
-  'Toddler Break 2: Rapar (City Corner / Zorko)': 'ब्रेक 2: रापर (सिटी कॉर्नर / ज़ोर्को)',
+  '45 mins in flat AC Archaeological Museum + 60 mins easy Citadel/East Reservoir photo walk (skip rocky 2.5-hr circuit).':
+    'समतल एसी संग्रहालय में 45 मिनट + सिटाडेल/ईस्ट रिज़रवॉयर पर 60 मिनट फ़ोटो वॉक (2.5 घंटे का पथरीला रास्ता छोड़ें)।',
+  '45 min Lunch & Break · You Continue · 90 km': '45 मिनट लंच व ब्रेक · आप जारी रखें · 90 किमी',
+  'Break 2: Rapar (City Corner / Zorko)': 'ब्रेक 2: रापर (सिटी कॉर्नर / ज़ोर्को)',
   'Use smooth Adesar–Rapar tarmac (skip Vauva shortcut) · You drive to Santalpur':
     'स्मूथ आदेसर–रापर सड़क लें (वाउवा शॉर्टकट छोड़ें) · सांतलपुर तक आप चलाएँ',
-  'Exit Khadir Bet via smooth Adesar–Rapar tarmac and take a generous 45-minute tea, hot snacks/lunch, toddler stretch & restroom break at City Corner or Zorko in Rapar. You continue to Santalpur so FIL saves energy for the brief NH-27 finish.':
+  'Exit Khadir Bet via smooth Adesar–Rapar tarmac and take a generous 45-minute tea, hot snacks/lunch, stretch & restroom break at City Corner or Zorko in Rapar. You continue to Santalpur so FIL saves energy for the brief NH-27 finish.':
     'स्मूथ आदेसर–रापर सड़क से खदीर बेट से निकलें और रापर में सिटी कॉर्नर या ज़ोर्को पर 45 मिनट चाय, गरम स्नैक्स/लंच, स्ट्रेच व वॉशरूम ब्रेक लें। सांतलपुर तक आप ही ड्राइव करें ताकि पापा NH-27 के छोटे हिस्से के लिए तरोताज़ा रहें।',
   'You continue to Santalpur on smooth Adesar–Rapar tarmac (skip Vauva shortcut) so FIL stays <25%.':
     'स्मूथ आदेसर–रापर सड़क से सांतलपुर तक आप ड्राइव करें (वाउवा शॉर्टकट छोड़ें) ताकि पापा 25% से कम रहें।',
-  '45-min relaxed meal/snacks, diaper check & indoor walking before NH-27 cruise.':
-    'NH-27 सफ़र से पहले 45 मिनट का आरामदायक भोजन/स्नैक्स, डायपर चेक और इंडोर सैर।',
+  '45-min relaxed meal/snacks, quick freshen-up & indoor walking before NH-27 cruise.':
+    'NH-27 सफ़र से पहले 45 मिनट का आरामदायक भोजन/स्नैक्स, फ़्रेश ब्रेक और इंडोर सैर।',
   '30 min NH-27 Tea & Short FIL Relief · 48 km': '30 मिनट NH-27 चाय और पापा का छोटा सहयोग · 48 किमी',
-  'Toddler Break 3: Santalpur / Adesar Highway Tea & Fruit':
+  'Break 3: Santalpur / Adesar Highway Tea & Fruit':
     'ब्रेक 3: सांतलपुर / आदेसर हाईवे चाय और फल',
   '30-min afternoon snack · Short 35-min FIL relief into Radhanpur':
     '30 मिनट दोपहर का स्नैक · राधनपुर तक पापा का 35 मिनट का हल्का लेग',
-  'Pause halfway along NH-27 near Santalpur for a quick 30-minute cutting chai, biscuits/fruit snack, and toddler leg-stretch, then hand the wheel to FIL for the smooth, straight 35-minute final glide into Radhanpur.':
-    'NH-27 पर सांतलपुर के पास 30 मिनट कटिंग चाय, बिस्किट/फल और बच्चे के स्ट्रेच के लिए रुकें, फिर राधनपुर तक के सीधे और स्मूथ 35 मिनट के आखिरी हिस्से के लिए स्टीयरिंग पापा को दें।',
+  'Pause halfway along NH-27 near Santalpur for a quick 30-minute cutting chai, biscuits/fruit snack, and leg-stretch, then hand the wheel to FIL for the smooth, straight 35-minute final glide into Radhanpur.':
+    'NH-27 पर सांतलपुर के पास 30 मिनट कटिंग चाय, बिस्किट/फल और स्ट्रेच के लिए रुकें, फिर राधनपुर तक के सीधे और स्मूथ 35 मिनट के आखिरी हिस्से के लिए स्टीयरिंग पापा को दें।',
   'Short 35-min FIL relief on smooth NH-27 into Radhanpur (Day 5 FIL stays ~21%).':
     'स्मूथ NH-27 पर राधनपुर तक पापा का 35 मिनट का छोटा लेग (दिन 5 पापा ~21%)।',
-  'Short 30-min stretch breaks up the afternoon drive & keeps toddler cheerful for hotel check-in.':
-    '30 मिनट का छोटा स्ट्रेच दोपहर के सफ़र को आसान बनाता है और होटल चेक-इन तक बच्चे को खुश रखता है।',
+  'Short 30-min stretch breaks up the afternoon drive & keeps everyone cheerful for hotel check-in.':
+    '30 मिनट का छोटा स्ट्रेच दोपहर के सफ़र को आसान बनाता है और होटल चेक-इन तक सभी को खुश रखता है।',
   'FULL CNG Refill · 37 km': 'फुल CNG रिफ़िल · 37 किमी',
   'Radhanpur (NH-27) — FULL CNG Refill': 'राधनपुर (NH-27) — फुल CNG रिफ़िल',
   'Sabarmati / BPCL Radhanpur — First CNG pump since Bhuj!':
@@ -628,8 +628,8 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'आप ड्राइव करें (लेग 1)। राधनपुर से 100% CNG के साथ शुरुआत।',
   'Relaxed morning—no early alarm for toddler or elders!':
     'सुकून भरी सुबह—बच्चे या बुज़ुर्गों के लिए कोई सुबह का अलार्म नहीं!',
-  '30 min Toddler Snack & Tea Halt · 45 km': '30 मिनट स्नैक और चाय पड़ाव · 45 किमी',
-  'Toddler Break 1: Sami / Harij Highway Chai & Snacks':
+  '30 min Snack & Tea Halt · 45 km': '30 मिनट स्नैक और चाय पड़ाव · 45 किमी',
+  'Break 1: Sami / Harij Highway Chai & Snacks':
     'ब्रेक 1: समी / हारिज हाईवे चाय और स्नैक्स',
   '30-min mid-morning fruit, milk & stretch stop before Modhera':
     'मोढेरा से पहले 30 मिनट का मिड-मॉर्निंग फल, दूध और स्ट्रेच स्टॉप',
@@ -658,7 +658,7 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Clean family highway dining before entering Ahmedabad traffic.':
     'अहमदाबाद ट्रैफ़िक में प्रवेश करने से पहले साफ-सुथरा पारिवारिक हाईवे भोजन।',
   '35 min Ice-Cream & Final FIL Stretch · 42 km': '35 मिनट आइसक्रीम और पापा का अंतिम लेग · 42 किमी',
-  'Toddler Break 2: Kalol / Chhatral Ice-Cream & Chai Halt':
+  'Break 2: Kalol / Chhatral Ice-Cream & Chai Halt':
     'ब्रेक 2: कलोल / छत्राल आइसक्रीम और चाय पड़ाव',
   '35-min celebratory treat · FIL takes easy 40-min final run home':
     '35 मिनट की सेलिब्रेशन ट्रीट · घर तक पापा का आसान 40 मिनट का अंतिम लेग',
@@ -666,12 +666,12 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'लगभग पूरी हो चुकी यात्रा का जश्न कलोल/छत्राल के पास 35 मिनट की आइसक्रीम, चाय और स्ट्रेच के साथ मनाएँ, फिर अहमदाबाद घर तक का 40 मिनट का अंतिम लेग पापा चलाएँ।',
   'FIL takes the relaxed 40-min final leg home from Kalol (Day 6 FIL stays ~24%).':
     'कलोल से घर तक पापा 40 मिनट का आरामदायक अंतिम लेग चलाएँ (दिन 6 पापा ~24%)।',
-  'Celebratory ice-cream cup + final diaper check so the last 30–40 min into Ahmedabad is smooth!':
-    'सेलिब्रेशन आइसक्रीम कप + अंतिम डायपर चेक ताकि अहमदाबाद के आखिरी 30–40 मिनट बिल्कुल सुकून से बीतें!',
+  'Celebratory ice-cream cup + final freshen-up so the last 30–40 min into Ahmedabad is smooth!':
+    'सेलिब्रेशन आइसक्रीम कप + अंतिम फ़्रेश ब्रेक ताकि अहमदाबाद के आखिरी 30–40 मिनट बिल्कुल सुकून से बीतें!',
   'Trip Complete · 28 km': 'यात्रा संपन्न · 28 किमी',
   'Arrive Home in Ahmedabad (via Kalol / SG Highway)':
     'अहमदाबाद घर आगमन (कलोल / SG हाईवे से)',
-  '6 Days · ~1,475 km · Completely Refreshed!': '6 दिन · ~1,475 किमी · पूरी तरह तरोताज़ा!',
+  '6 Days · ~1,490 km · Completely Refreshed!': '6 दिन · ~1,490 किमी · पूरी तरह तरोताज़ा!',
   'Arrive back home in Ahmedabad comfortably in the afternoon/early evening via Kalol & SG Highway—full hearts, zero burnout, and priceless family memories.':
     'कलोल और SG हाईवे से दोपहर/शाम तक आराम से अहमदाबाद घर पहुँचें—भरे दिल, बिना किसी थकान और अनमोल पारिवारिक यादों के साथ।',
   'Trip Complete via Kalol / SG Highway.': 'कलोल / SG हाईवे से यात्रा संपन्न।',
@@ -681,7 +681,7 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   // CREW MEMBERS
   'You (Primary Driver)': 'आप (मुख्य ड्राइवर)',
   'Highway, Rann & Road to Heaven Lead': 'हाईवे, रण और रोड टू हेवन लीड',
-  'Driver Seat · Primary Lead': 'ड्राइवर सीट · मुख्य लीड',
+  'Primary Navigator': 'मुख्य नेविगेटर',
   'Leads the scenic highways, coastal stretches, and Road to Heaven causeway':
     'सुंदर हाईवे, तटीय मार्गों और रोड टू हेवन कॉज़वे के मुख्य चालक',
   'Steady highway navigator who keeps every scenic sunrise, golden-hour viewpoint, and smooth Road to Heaven cruise right on rhythm':
@@ -690,60 +690,60 @@ export const HI_TRANSLATIONS: Record<string, string> = {
     'दिन 5 को स्मूथ आदेसर–रापर सड़क का उपयोग करें (ख़राब वाउवा शॉर्टकट छोड़ें) और ऑफ़लाइन कच्छ मैप्स डाउनलोड रखें।',
 
   'Papa (FIL)': 'पापा (ससुरजी)',
-  'Co-Pilot & Relaxed Road Cruiser': 'को-पायलट और आरामदायक रोड क्रूज़र',
-  'Front Co-Pilot Seat': 'आगे की को-पायलट सीट',
-  'Enjoys front-row Kutch views as co-pilot with occasional short daytime drives':
-    'को-पायलट के रूप में आगे की सीट से कच्छ के नज़ारों का आनंद और कभी-कभार दिन की छोटी ड्राइव',
-  'Best front-seat co-pilot and road-trip storyteller—spotting great highway tea stops, sharing Gujarat heritage tales, and keeping spirits high':
-    'सबसे बेहतरीन फ्रंट-सीट को-पायलट और रोड-ट्रिप किस्सागो—बढ़िया हाईवे चाय स्टॉप ढूँढ़ना, गुजरात की विरासत की कहानियाँ सुनाना और सबका उत्साह बढ़ाए रखना',
-  'Keep leveled footwell cushions & lumbar pillow ready in front/rear seats; skip steep climbs via Smritivan e-carts.':
-    'आगे/पीछे की सीटों में बराबर फ़ुटवेल कुशन और लंबर तकिया रखें; स्मृतिवन ई-कार्ट से सीधी चढ़ाई से बचें।',
+  'Co-Pilot & Relaxed Road Cruiser': 'को-पायलट और आरामदायक सह-यात्री',
+  'Co-Pilot & Storyteller': 'को-पायलट और किस्सागो',
+  'Enjoys sweeping Kutch views as co-pilot with occasional short daytime drives':
+    'को-पायलट के रूप में कच्छ के भव्य नज़ारों का आनंद और कभी-कभार दिन की छोटी ड्राइव',
+  'Best co-pilot and road-trip storyteller—spotting great highway tea stops, sharing Gujarat heritage tales, and keeping spirits high':
+    'सबसे बेहतरीन को-पायलट और रोड-ट्रिप किस्सागो—बढ़िया हाईवे चाय स्टॉप ढूँढ़ना, गुजरात की विरासत की कहानियाँ सुनाना और सबका उत्साह बढ़ाए रखना',
+  'Keep lumbar pillow & comfort cushions handy for long highway days; use Smritivan battery e-carts instead of uphill walks.':
+    'लंबे हाईवे दिनों के लिए लंबर तकिया और आरामदायक कुशन साथ रखें; स्मृतिवन में चढ़ाई की जगह बैटरी ई-कार्ट लें।',
+
+  'Little Star': 'नन्हा सितारा (लिटिल स्टार)',
+  'Chief Joy Officer & Nature Spotter': 'ख़ुशियों की ख़ज़ाना और प्रकृति प्रेमी',
+  'Window View Explorer': 'खिड़की का नज़ारा देखने वाली',
+  'Spots peacocks at Vijay Vilas, builds Mandvi sandcastles & waves at flamingos':
+    'विजय विलास में मोर देखती है, मांडवी में रेत के महल बनाती है और फ़्लेमिंगो को हेलो कहती है',
+  'Instant mood-lifter with contagious giggles—lighting up Mandvi Beach sandcastles, peacock-spotting at Vijay Vilas, and flamingo watching on the Rann':
+    'खिलखिलाती हँसी से पल भर में सबका मूड ख़ुश कर देती है—मांडवी बीच के रेत के महल, विजय विलास के मोर और रण में फ़्लेमिंगो देखकर सफ़र में जान डाल देती है',
+  '90-min afternoon hotel/bhunga rests on Day 1 & Day 4 keep evening sunset & Laser Show smiles effortless!':
+    'दिन 1 और दिन 4 पर होटल/भुंगा में 90 मिनट का दोपहर का आराम शाम के सूर्यास्त और लेज़र शो की मुस्कान बनाए रखता है!',
 
   'My Wife': 'मेरी पत्नी',
-  'Chief Trip Planner & Cabin Tote Commander': 'मुख्य ट्रिप प्लानर और केबिन टोट कमांडर',
-  'Rear Center/Side · Toddler HQ': 'पीछे बीच/साइड · बच्चे का मुख्यालय',
-  'Snack tote behind front seat, Bhujodi shopping & photo director':
-    'आगे की सीट के पीछे स्नैक टोट, भुजोड़ी शॉपिंग और फ़ोटो डायरेक्टर',
+  'Chief Trip Planner & Photo Director': 'मुख्य ट्रिप प्लानर और फ़ोटो डायरेक्टर',
+  'Itinerary & Photography': 'योजना और फ़ोटोग्राफ़ी',
+  'Curates highway snacks, Bhujodi handicraft finds & golden-hour portraits':
+    'हाईवे स्नैक्स, भुजोड़ी हस्तशिल्प खरीदारी और सुनहरे पल के चित्र सँवारती हैं',
   'Master of family comfort, candid sunset photography, and Bhujodi handicraft finds—turning every stop into a cherished memory':
     'पारिवारिक आराम, कैंडिड सूर्यास्त फ़ोटोग्राफ़ी और भुजोड़ी हस्तशिल्प की पारखी—हर पड़ाव को एक अनमोल याद बना देती हैं',
-  'Keep printed White Rann permit & original Aadhaar cards zipped inside the front glovebox/tote for Day 4.':
-    'दिन 4 के लिए प्रिंट किया सफ़ेद रण परमिट और मूल आधार कार्ड आगे के ग्लवबॉक्स/टोट में ज़िप करके रखें।',
-
-  '2-Year-Old Champ': '2 साल का चैंपियन',
-  'Chief Energy Officer (Hyperactive!)': 'चीफ़ एनर्जी ऑफ़िसर (सुपर एक्टिव!)',
-  'Rear Safe Zone · Window View': 'पीछे सुरक्षित ज़ोन · खिड़की का नज़ारा',
-  'Sleeps early legs, spots peacocks at Vijay Vilas & flamingos on Road to Heaven':
-    'सुबह के लेग में सोता है, विजय विलास में मोर और रोड टू हेवन पर फ़्लेमिंगो देखता है',
-  'Instant mood-lifter with contagious giggles—lighting up Mandvi Beach sandcastles, peacock-spotting at Vijay Vilas, and flamingo watching on the Rann':
-    'खिलखिलाती हँसी से पल भर में सबका मूड ख़ुश करने वाला—मांडवी बीच के रेत के महल, विजय विलास के मोर और रण में फ़्लेमिंगो देखते हुए सफ़र में जान डाल देता है',
-  '90-min afternoon hotel/bhunga naps on Day 1 & Day 4 keep evening sunset & Laser Show smiles effortless!':
-    'दिन 1 और दिन 4 पर होटल/भुंगा में 90 मिनट की दोपहर की झपकी शाम के सूर्यास्त और लेज़र शो की मुस्कान को आसान बना देती है!',
+  'Keep printed White Rann permit & original Aadhaar cards zipped inside an easy-reach travel folder for Day 4.':
+    'दिन 4 के लिए प्रिंट किया सफ़ेद रण परमिट और मूल आधार कार्ड आसानी से मिलने वाले ट्रैवल फ़ोल्डर में ज़िप करके रखें।',
 
   'Mummy (MIL)': 'मम्मी (सासुमाँ)',
   'Spiritual Guide & Storyteller': 'आध्यात्मिक मार्गदर्शक और कथावाचक',
-  'Rear Window / Front Rotation': 'पीछे खिड़की / आगे रोटेशन',
-  'Swaminarayan & Ashapura darshan, bhojanalaya prasad & beach chairs':
-    'स्वामीनारायण और आशापुरा दर्शन, भोजनालय प्रसाद और बीच कुर्सियाँ',
+  'Heart of the Journey': 'यात्रा की आत्मीयता',
+  'Swaminarayan & Ashapura darshan, bhojanalaya prasad & breezy Mandvi evenings':
+    'स्वामीनारायण और आशापुरा दर्शन, भोजनालय प्रसाद व मांडवी की सुहानी शामें',
   'Heart and warmth of the journey—bringing devotion at Maa Ashapura & Koteshwar darshan, family blessings, and homemade snack magic':
     'इस यात्रा का हृदय और अपनापन—माँ आशापुरा व कोटेश्वर दर्शन में श्रद्धा, परिवार के लिए आशीर्वाद और घर के बने स्वादिष्ट नाश्ते का जादू',
-  'Level footwell cushions in the rear seat for the Day 2 Narayan Sarovar return and Day 5 Rapar highway cruise.':
-    'दिन 2 की नारायण सरोवर वापसी और दिन 5 के रापर हाईवे सफ़र के लिए पिछली सीट पर फ़ुटवेल कुशन बराबर रखें।',
+  'Pack comfortable neck pillows and light shawls for the Day 2 West Kutch temple loop and breezy White Rann evenings.':
+    'दिन 2 की पश्चिम कच्छ मंदिर यात्रा और हवादार सफ़ेद रण की शाम के लिए आरामदायक नेक पिलो और हल्की शॉल पैक करें।',
 
   // CNG STATIONS
   'Ahmedabad (Sanand / Changodar Exit)': 'अहमदाबाद (साणंद / चांगोदर एग्ज़िट)',
   'Day 1 Start (05:30 AM)': 'दिन 1 प्रस्थान (सुबह 05:30)',
-  '0 km · 100% CNG + 37L Petrol': '0 किमी · 100% CNG + 37L पेट्रोल',
-  'Start Day 1 with 100% CNG + full 37L Petrol tank so you never worry on remote Kutch roads.':
-    'दिन 1 की शुरुआत 100% CNG + फुल 37L पेट्रोल टैंक से करें ताकि कच्छ की दूरदराज़ सड़कों पर कोई चिंता न रहे।',
+  '0 km · 100% CNG + Full Petrol': '0 किमी · 100% CNG + फुल पेट्रोल',
+  'Start Day 1 with 100% CNG + full Petrol tank so you never worry on remote Kutch roads.':
+    'दिन 1 की शुरुआत 100% CNG + फुल पेट्रोल टैंक से करें ताकि कच्छ की दूरदराज़ सड़कों पर कोई चिंता न रहे।',
 
   'Halvad Bypass CNG': 'हलवद बाईपास CNG',
-  'Day 1 Halt 1 (08:00–08:45 AM)': 'दिन 1 पड़ाव 1 (सुबह 08:00–08:45)',
+  'Day 1 Halt 2 (08:15–09:00 AM)': 'दिन 1 पड़ाव 2 (सुबह 08:15–09:00)',
   '145 km · Top-Up + Breakfast': '145 किमी · टॉप-अप + नाश्ता',
   'Sync your 45-min hot breakfast & clean restroom halt with CNG top-up while You continue to Samakhiali.':
     '45 मिनट के गरम नाश्ते और साफ वॉशरूम पड़ाव के साथ ही CNG टॉप-अप करें, फिर समखियाली तक आप ड्राइव करें।',
 
   'Dhaneti / Bhachau CNG (near Sunrise Mall)': 'धनेटी / भचाऊ CNG (सनराइज़ मॉल के पास)',
-  'Day 1 Halt 2 (11:30 AM–12:15 PM)': 'दिन 1 पड़ाव 2 (सुबह 11:30–दोपहर 12:15)',
+  'Day 1 Halt 4 (11:40 AM–12:30 PM)': 'दिन 1 पड़ाव 4 (सुबह 11:40–दोपहर 12:30)',
   '280 km · Lunch + Swap to You': '280 किमी · लंच + आप ड्राइव करें',
   'Early lunch at Honest (Sunrise Mall Chirai) + CNG refill at Dhaneti/Bhachau before entering Bhuj.':
     'भुज प्रवेश से पहले ऑनेस्ट (सनराइज़ मॉल चिराई) में अर्ली लंच + धनेटी/भचाऊ में CNG रिफ़िल।',
@@ -771,82 +771,81 @@ export const HI_TRANSLATIONS: Record<string, string> = {
   'Day 4 & Day 5 Morning (~345 km until Radhanpur)':
     'दिन 4 और दिन 5 सुबह (राधनपुर तक ~345 किमी)',
   'Zero CNG · Petrol Mode Ready': 'कोई CNG नहीं · पेट्रोल मोड तैयार',
-  'Bhuj CNG covers Kalo Dungar & Dhordo; Tata Punch switches seamlessly to Petrol mode across Road to Heaven, Dholavira & Rapar.':
-    'भुज का CNG कालो डूंगर और धोरडो तक चलता है; रोड टू हेवन, धोलावीरा और रापर में टाटा पंच सहजता से पेट्रोल मोड पर शिफ्ट हो जाती है।',
+  'Bhuj CNG covers Kalo Dungar & Dhordo; switch seamlessly to Petrol mode across Road to Heaven, Dholavira & Rapar.':
+    'भुज का CNG कालो डूंगर और धोरडो तक चलता है; रोड टू हेवन, धोलावीरा और रापर में वाहन सहजता से पेट्रोल मोड पर चलता है।',
 
   'Sabarmati / BPCL Radhanpur (NH-27) & Mehsana':
     'साबरमती / BPCL राधनपुर (NH-27) और मेहसाणा',
-  'Day 5 Evening (4:30 PM) & Day 6 Return': 'दिन 5 शाम (4:30 बजे) और दिन 6 वापसी',
+  'Day 5 Evening (4:45 PM) & Day 6 Return': 'दिन 5 शाम (4:45 बजे) और दिन 6 वापसी',
   'First CNG since Bhuj · 100% Fill': 'भुज के बाद पहला CNG · 100% रिफ़िल',
   'Fill 100% CNG immediately upon reaching Radhanpur on Day 5; easily powers Day 6 via Modhera to Ahmedabad (optional Mehsana top-up).':
     'दिन 5 को राधनपुर पहुँचते ही 100% CNG भरवाएँ; यह दिन 6 को मोढेरा होते हुए अहमदाबाद तक आसानी से चलती है (मेहसाणा में वैकल्पिक टॉप-अप)।',
 
-  // TODDLER ACTIVITIES
-  'Mall Walk & Highway Vehicle Spotting': 'मॉल वॉक और हाईवे वाहन देखना',
+  // TODDLER / FAMILY ACTIVITIES
+  'Courtyard Walk & Highway Chai Stretch': 'खुले प्रांगण में सैर और हाईवे चाय ब्रेक',
   '20 min': '20 मिनट',
-  'At Halvad Bypass and Sunrise Mall (Bhachau), let your 2-year-old walk safely through cool corridors or open courtyards counting trucks and colorful cars.':
-    'हलवद बाईपास और सनराइज़ मॉल (भचाऊ) पर अपने 2 साल के बच्चे को ठंडे कॉरिडोर या खुले आँगन में सुरक्षित टहलते हुए ट्रक और रंग-बिरंगी कारें गिनने दें।',
+  'At Halvad Bypass and Sunrise Mall (Bhachau), take a brisk walk through shaded corridors or open courtyards over hot ginger tea and fresh snacks.':
+    'हलवद बाईपास और सनराइज़ मॉल (भचाऊ) में गरम अदरक चाय और ताज़े स्नैक्स के साथ छायादार कॉरिडोर या खुले आँगन में हल्की सैर करें।',
   'Day 1 Halvad & Sunrise Mall': 'दिन 1 हलवद और सनराइज़ मॉल',
 
   'Peacock Spotting at Vijay Vilas & Modhera Lawns':
     'विजय विलास और मोढेरा लॉन में मोर देखना',
   '30–45 min': '30–45 मिनट',
-  'Skip steep stairs and let your toddler sprint across the shaded palace lawns at Vijay Vilas (Day 3) and lush Surya Kund lawns at Modhera (Day 6)!':
-    'सीधी सीढ़ियाँ छोड़ें और बच्चे को विजय विलास (दिन 3) के छायादार पैलेस लॉन और मोढेरा (दिन 6) के हरे-भरे सूर्य कुंड लॉन में दौड़ने दें!',
+  'Skip steep stairs and stroll across the shaded palace lawns at Vijay Vilas (Day 3) and lush Surya Kund lawns at Modhera (Day 6) spotting peacocks and sandstone carvings.':
+    'सीधी सीढ़ियाँ छोड़ें और विजय विलास (दिन 3) के छायादार पैलेस लॉन व मोढेरा (दिन 6) के हरे-भरे सूर्य कुंड लॉन में मोर देखते व शिल्पकला निहारते हुए टहलें।',
   'Day 3 & Day 6': 'दिन 3 और दिन 6',
 
-  '3-Hour Mandvi Beach Sandcastles & White Rann Salt':
-    'मांडवी बीच पर 3 घंटे रेत के महल और सफ़ेद रण नमक',
+  'Mandvi Beach Sandcastles & White Rann Walks':
+    'मांडवी बीच पर रेत के महल और सफ़ेद रण की सैर',
   '45+ min': '45+ मिनट',
-  'Pack a mini sand bucket & scoop for nearly 3 hours on Mandvi Beach while MIL & FIL relax in beach chairs, plus safe car-free walking at Dhordo White Rann.':
-    'मांडवी बीच पर लगभग 3 घंटे के लिए मिनी सैंड बकेट और स्कूप पैक करें जबकि मम्मी-पापा बीच कुर्सियों पर आराम करें, साथ ही धोरडो सफ़ेद रण में सुरक्षित कार-मुक्त सैर।',
+  'Spend nearly 3 relaxed hours on Mandvi Beach enjoying the sea breeze and beach chairs, plus an unhurried evening walk across the peaceful Dhordo White Rann salt flats.':
+    'मांडवी बीच पर समुद्री हवा और बीच कुर्सियों के साथ लगभग 3 सुकून भरे घंटे बिताएँ, साथ ही शांत धोरडो सफ़ेद रण के मैदानों में इत्मीनान से टहलें।',
   'Day 3 & Day 4': 'दिन 3 और दिन 4',
 
   'Flamingo Spotting on Road to Heaven': 'रोड टू हेवन पर फ़्लेमिंगो देखना',
   '30 min': '30 मिनट',
-  'On Day 5 morning, point out pink flamingos wading in the shallow salt pools right outside the Punch windows along the 30 km causeway!':
-    'दिन 5 की सुबह 30 किमी लंबे कॉज़वे के किनारे पंच की खिड़कियों के ठीक बाहर उथले नमक के तालों में टहलते गुलाबी फ़्लेमिंगो दिखाएँ!',
+  'On Day 5 morning, spot flocks of pink flamingos wading in the shallow salt pools on both sides of the surreal 30 km causeway!':
+    'दिन 5 की सुबह 30 किमी लंबे अद्भुत कॉज़वे के दोनों ओर उथले नमक के तालों में टहलते गुलाबी फ़्लेमिंगो के झुंड देखें!',
   'Day 5 Morning': 'दिन 5 सुबह',
 
-  'Reusable Window Clings & Surprise Toy Pouch':
-    'रियूज़ेबल विंडो क्लिंग्स और सरप्राइज़ टॉय पाउच',
+  'Family Antakshari & Kutch Trivia': 'पारिवारिक अंताक्षरी और कच्छ प्रश्नोत्तरी',
   '25 min': '25 मिनट',
-  'Keep gel window stickers, magnetic doodle pad, and 3 small surprise toys tucked inside the cabin tote behind the front seat for long stretches.':
-    'लंबे रास्तों के लिए जेल विंडो स्टिकर, मैग्नेटिक डूडल पैड और 3 छोटे सरप्राइज़ खिलौने आगे की सीट के पीछे केबिन टोट में रखें।',
+  'Turn long open highway stretches into lively memories with classic Bollywood & Gujarati Antakshari and fun trivia about Kutch forts, textiles, and Harappan Dholavira.':
+    'लंबे खुले हाईवे सफ़र को क्लासिक बॉलीवुड और गुजराती अंताक्षरी तथा कच्छ के क़िलों, वस्त्रकला और हड़प्पा धोलावीरा की मज़ेदार बातों से यादगार बनाएँ।',
   'Day 1, 2 & 5': 'दिन 1, 2 और 5',
 
-  'Offline Gujarati Rhymes & Afternoon Nap Sync':
-    'ऑफ़लाइन बालगीत और दोपहर की झपकी का तालमेल',
+  'Offline Kutchi Folk Playlist & Quiet Rest':
+    'ऑफ़लाइन कच्छी लोकगीत प्लेलिस्ट और शांत विश्राम',
   '60–90 min': '60–90 मिनट',
-  'Download lullabies & rhymes offline before leaving Ahmedabad—perfect for the Day 2 Nakhatrana return nap and Day 5 Rapar–Radhanpur stretch.':
-    'अहमदाबाद से निकलने से पहले लोरियाँ और बालगीत ऑफ़लाइन डाउनलोड कर लें—दिन 2 की नखत्राणा वापसी झपकी और दिन 5 के रापर–राधनपुर रास्ते के लिए बेहतरीन।',
+  'Download soothing Kutchi folk songs and devotional bhajans offline before leaving Ahmedabad—ideal for the Day 2 return and Day 5 Rapar–Radhanpur stretch.':
+    'अहमदाबाद से निकलने से पहले मधुर कच्छी लोकगीत और भजन ऑफ़लाइन डाउनलोड कर लें—दिन 2 की वापसी और दिन 5 के रापर–राधनपुर रास्ते के लिए बेहतरीन।',
   'Day 2 & Day 5': 'दिन 2 और दिन 5',
 
   // INITIAL CHECKLIST
-  'Cabin snack tote (behind front seat): bananas, khakhra, UHT milk packs & 2L warm water thermos':
-    'केबिन स्नैक टोट (आगे की सीट के पीछे): केले, खाखरा, UHT दूध पैक और 2L गुनगुने पानी का थर्मस',
-  'Diapers (6 days + 8 extras), wet wipes, rash cream & disposable bags':
-    'डायपर (6 दिन + 8 अतिरिक्त), वेट वाइप्स, रैश क्रीम और डिस्पोज़ेबल बैग',
-  'Compact foldable stroller + baby carrier (for Mata no Madh & Dholavira museum/citadel)':
-    'कॉम्पैक्ट फ़ोल्डेबल स्ट्रोलर + बेबी कैरियर (माता का मढ़ और धोलावीरा संग्रहालय/सिटाडेल के लिए)',
-  'Mandvi beach sand bucket/scoop, window cling stickers, foam ball & magnetic doodle pad':
-    'मांडवी बीच सैंड बकेट/स्कूप, विंडो क्लिंग स्टिकर, फ़ोम बॉल और मैग्नेटिक डूडल पैड',
-  'Pediatric first-aid: paracetamol drops, ORS sachets, nasal drops & mosquito patches':
-    'बच्चे की फ़र्स्ट-एड: पैरासिटामोल ड्रॉप्स, ORS पैकेट, नेज़ल ड्रॉप्स और मच्छर पैच',
+  'Easy-reach snack tote: bananas, khakhra, dry fruits, biscuits & 2L warm water thermos':
+    'हाथों-हाथ मिलने वाला स्नैक टोट: केले, खाखरा, ड्राई फ्रूट्स, बिस्किट और 2L गुनगुने पानी का थर्मस',
+  'Wet wipes, tissues, hand sanitizer & reusable travel waste pouches':
+    'वेट वाइप्स, टिश्यू, हैंड सैनिटाइज़र और रियूज़ेबल ट्रैवल वेस्ट पाउच',
+  'Lightweight daypack for temple visits, Dholavira museum & evening Rann walks':
+    'मंदिर दर्शन, धोलावीरा संग्रहालय और शाम की रण सैर के लिए हल्का डे-पैक',
+  'Mandvi beach essentials: mat, sunglasses, camera power bank & extra water bottles':
+    'मांडवी बीच की ज़रूरी चीज़ें: चटाई, धूप का चश्मा, कैमरा पावर बैंक और अतिरिक्त पानी की बोतलें',
+  'Compact family first-aid pouch: basic fever/headache tablets, ORS sachets, band-aids & mosquito repellent':
+    'कॉम्पैक्ट पारिवारिक फ़र्स्ट-एड पाउच: बुखार/सिरदर्द की दवा, ORS पैकेट, बैंड-एड और मच्छर रोधी क्रीम',
   'Warm winter jackets, woolen caps & socks (essential for Dhordo White Rann Laser Show!)':
     'गरम विंटर जैकेट, ऊनी टोपी और मोज़े (धोरडो सफ़ेद रण लेज़र शो के लिए अत्यंत ज़रूरी!)',
-  '4 soft duffel bags (fits Tata Punch 210L twin-cylinder boot cleanly—no hard suitcases!)':
-    '4 सॉफ्ट डफ़ल बैग (टाटा पंच के 210L ट्विन-सिलेंडर बूट में आसानी से फ़िट—हार्ड सूटकेस नहीं!)',
-  'Printed White Rann permit + original Aadhaar cards for all 4 adults (checked on Day 4)':
-    'प्रिंट किया हुआ सफ़ेद रण परमिट + सभी 4 वयस्कों के मूल आधार कार्ड (दिन 4 पर जाँच होती है)',
+  '4 soft duffel bags for easy packing—unpack once at your confirmed 3-night Bhuj hotel!':
+    'आसान पैकिंग के लिए 4 सॉफ्ट डफ़ल बैग—अपने कन्फ़र्म 3-रात के भुज होटल में एक ही बार अनपैक करें!',
+  'Printed White Rann permit + original Aadhaar cards for all travelers (checked on Day 4)':
+    'प्रिंट किया हुआ सफ़ेद रण परमिट + सभी यात्रियों के मूल आधार कार्ड (दिन 4 पर जाँच होती है)',
   'Hotel bookings confirmed: Bhuj (19–22 Dec), Dhordo/Bhirandiyara (22 Dec) & Radhanpur NH-27 (23 Dec)':
     'होटल बुकिंग कन्फ़र्म: भुज (19–22 दिसंबर), धोरडो/भिरंडियारा (22 दिसंबर) और राधनपुर NH-27 (23 दिसंबर)',
-  'FASTag recharged (₹1,500+ balance), Driving Licenses (You & FIL) & spare tire pressure check':
-    'फ़ास्टैग रिचार्ज (₹1,500+ बैलेंस), ड्राइविंग लाइसेंस (आप और पापा) और स्पेयर टायर प्रेशर जाँच',
+  'FASTag recharged (₹1,500+ balance), Driving Licenses (You & FIL) & emergency toolkit check':
+    'फ़ास्टैग रिचार्ज (₹1,500+ बैलेंस), ड्राइविंग लाइसेंस (आप और पापा) व इमरजेंसी टूलकिट जाँच',
   'Free offline maps (Organic Maps / OsmAnd) downloaded for Kutch & North Gujarat + dual fast USB charger':
     'कच्छ और उत्तर गुजरात के मुफ़्त ऑफ़लाइन मैप (Organic Maps / OsmAnd) डाउनलोड + डुअल फ़ास्ट USB चार्जर',
-  'Leveled rear footwell cushions + 2 neck pillows for MIL & FIL comfort on 6.5-hr days':
-    '6.5 घंटे के दिनों में मम्मी-पापा के आराम के लिए पिछली सीट के बराबर फ़ुटवेल कुशन + 2 नेक पिलो',
+  'Comfort travel cushions + 2 neck pillows for MIL & FIL comfort on long highway stretches':
+    'लंबे हाईवे सफ़र में मम्मी-पापा के आराम के लिए ट्रैवल कुशन + 2 नेक पिलो',
   'FIL & MIL daily prescription medicines (+2 extra buffer days) & knee/back relief balm':
     'पापा और मम्मी की नियमित दवाइयाँ (+2 अतिरिक्त दिन) व घुटने/कमर दर्द का बाम',
   'Easy slip-on walking shoes (for Vankai, Mata no Madh, 72 Jinalaya, Swaminarayan & Modhera)':

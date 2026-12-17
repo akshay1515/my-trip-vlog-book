@@ -63,7 +63,7 @@ export interface FuelCalcResults {
 }
 
 const STORAGE_KEY = 'kutch_yatra_fuel_calc_v1';
-export const DEFAULT_TRIP_KM = TRIP_DAYS.reduce((sum, d) => sum + d.totalKm, 0); // 1,475 km
+export const DEFAULT_TRIP_KM = TRIP_DAYS.reduce((sum, d) => sum + d.totalKm, 0); // 1,490 km
 
 export const CITY_PRICE_PRESETS: CityPricePreset[] = [
   {

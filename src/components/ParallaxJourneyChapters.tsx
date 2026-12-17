@@ -62,6 +62,9 @@ export function ParallaxJourneyChapters({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-white/12 mb-8">
           <div className="max-w-2xl">
+            <p className="text-xs font-medium tracking-wide text-[#FAF8F4]/60 mb-1.5">
+              {tr(lang, '04. Visual Chapters', '૦૪. પ્રવાસ ઝલક', '04. दृश्य अध्याय')}
+            </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF8F4]">
               {tr(
                 lang,

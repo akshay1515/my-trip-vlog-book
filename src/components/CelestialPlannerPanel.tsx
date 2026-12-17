@@ -251,6 +251,7 @@ export function CelestialPlannerPanel({
                   size="sm"
                   showGlow={active || isWhiteRannNight}
                   pulseGlow={active || isWhiteRannNight}
+                  lang={lang}
                 />
                 <span className="font-mono-num tabular-nums text-sm font-semibold text-[#F9E5B4]">
                   {night.illuminationPct}%
@@ -361,6 +362,7 @@ export function CelestialPlannerPanel({
               isWaxing={report.isWaxing}
               size="lg"
               pulseGlow
+              lang={lang}
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-xs text-indigo-200/90 font-medium">

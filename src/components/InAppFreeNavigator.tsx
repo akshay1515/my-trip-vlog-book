@@ -1620,7 +1620,7 @@ export function InAppFreeNavigator({
                         disabled={activeStepIdx <= 0}
                         onClick={() => handleSelectStep(Math.max(0, activeStepIdx - 1))}
                         className="p-0.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-35 cursor-pointer"
-                        aria-label="Previous step"
+                        aria-label={tr(lang, 'Previous step', 'અગાઉનું પગલું', 'पिछला चरण')}
                       >
                         <ArrowLeft className="w-3 h-3" />
                       </button>
@@ -1638,7 +1638,7 @@ export function InAppFreeNavigator({
                           )
                         }
                         className="p-0.5 rounded bg-white/10 hover:bg-white/20 disabled:opacity-35 cursor-pointer"
-                        aria-label="Next step"
+                        aria-label={tr(lang, 'Next step', 'આગળનું પગલું', 'अगला चरण')}
                       >
                         <ArrowRight className="w-3 h-3" />
                       </button>

@@ -72,7 +72,7 @@ const STORY_SCENES: StoryScene[] = [
     titleGu: 'મંદિર દર્શન',
     subtitleHi: 'आज मैं पीला चनिया-चोली पहनकर नानी-मम्मा के साथ आशापुरा माता के दर्शन करूँगी! कितनी प्यारी लग रही हूँ ना?',
     subtitleEn: 'Wearing my yellow chaniya choli with Nani & Mamma for Ashapura Mata darshan! Don’t I look cute?',
-    subtitleGu: 'આજે હું પીળી ચણિયા-ચોળી પહેરી નાની-મમ્મા સાથે આશાપુરા માતાના દર્શન કરીશ! કેટલી પ્યારી લાગું છું ને?',
+    subtitleGu: 'આજે હું પીળી ચણિયા-ચોળી પહેરી નાની-મમ્મી સાથે આશાપુરા માતાના દર્શન કરીશ! કેટલી પ્યારી લાગું છું ને?',
     coStars: ['mil', 'wife'],
     accent: '#C4452B',
     effect: 'sparkles',
@@ -86,7 +86,7 @@ const STORY_SCENES: StoryScene[] = [
     titleGu: 'માંડવી બીચ',
     subtitleHi: 'वाओ! ये है मांडवी बीच! रेत के महल बनाऊँगी, लहरों के साथ दौड़ूँगी! और मम्मा, मेरी क्यूट फोटो खींचना, ठीक है?',
     subtitleEn: 'Wow! Mandvi Beach! I’ll build sandcastles, race the waves—and Mamma, click my cute photos, okay?',
-    subtitleGu: 'વાઉ! આ છે માંડવી બીચ! રેતીના મહેલ બનાવીશ, મોજાં સાથે દોડીશ! મમ્મા, મારા ક્યુટ ફોટા પાડજે હોં?',
+    subtitleGu: 'વાઉ! આ છે માંડવી બીચ! રેતીના મહેલ બનાવીશ, મોજાં સાથે દોડીશ! મમ્મી, મારા ક્યુટ ફોટા પાડજે હોં?',
     coStars: ['wife'],
     accent: '#1D3557',
     effect: 'sparkles',
@@ -426,12 +426,12 @@ function drawMiniTataPunch(
   drawRoundedRect(ctx, 0, -15, 13, 8, 2);
   ctx.fill();
 
-  // Headlight & iCNG badge
+  // Headlight & Kutch Trip badge
   ctx.fillStyle = '#FEF08A';
   ctx.fillRect(28, -2, 5, 5);
   ctx.fillStyle = '#2E634D';
-  ctx.font = 'bold 8px "IBM Plex Mono", monospace';
-  ctx.fillText('iCNG', -10, 6);
+  ctx.font = 'bold 7.5px "IBM Plex Mono", monospace';
+  ctx.fillText('YATRA', -13, 6);
 
   // Spinning wheels
   const wheelSpin = isPlaying ? tSec * 10 : 0;
@@ -728,7 +728,7 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
         const dlUrl = URL.createObjectURL(videoBlob);
         const link = document.createElement('a');
         link.href = dlUrl;
-        link.download = 'kutch-yatra-toddler-10scene-story.webm';
+        link.download = 'kutch-yatra-10scene-family-film.webm';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -737,7 +737,7 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
         setExportStatus(
           tr(
             lang,
-            'Saved kutch-yatra-toddler-10scene-story.webm!',
+            'Saved kutch-yatra-10scene-family-film.webm!',
             'વિડિયો ફાઇલ સેવ થઈ ગઈ છે!',
             'वीडियो फ़ाइल सेव हो गई है!',
           ),
@@ -1001,10 +1001,10 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
         if (showCaptions) {
           const boxX = 234;
           const boxW = CANVAS_W - 280;
-          const boxY = CANVAS_H - 196;
+          const boxY = CANVAS_H - 210;
 
           ctx.save();
-          drawRoundedRect(ctx, boxX, boxY, boxW, 118, 18);
+          drawRoundedRect(ctx, boxX, boxY, boxW, 134, 18);
           ctx.fillStyle = 'rgba(20, 17, 14, 0.8)';
           ctx.fill();
           ctx.strokeStyle = 'rgba(250, 248, 244, 0.16)';
@@ -1013,21 +1013,24 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
 
           ctx.textAlign = 'left';
           ctx.fillStyle = '#FAF8F4';
-          ctx.font = '700 24px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
+          ctx.font = '700 23px "Noto Sans Devanagari", "Plus Jakarta Sans", sans-serif';
           const hiLines = wrapCanvasText(ctx, scene.subtitleHi, boxW - 44).slice(0, 2);
           hiLines.forEach((line, i) => {
-            ctx.fillText(line, boxX + 22, boxY + 38 + i * 31);
+            ctx.fillText(line, boxX + 22, boxY + 34 + i * 29);
           });
 
           const secondaryText = lang === 'gu' ? scene.subtitleGu : scene.subtitleEn;
           ctx.fillStyle = '#F2C97D';
-          ctx.font = '500 15.5px "Plus Jakarta Sans", "Noto Sans Gujarati", sans-serif';
-          const secLines = wrapCanvasText(ctx, secondaryText, boxW - 44).slice(0, 1);
-          ctx.fillText(secLines[0] ?? secondaryText, boxX + 22, boxY + 102);
+          ctx.font = '500 15px "Plus Jakarta Sans", "Noto Sans Gujarati", sans-serif';
+          const secLines = wrapCanvasText(ctx, secondaryText, boxW - 44).slice(0, 2);
+          const secStartY = boxY + (hiLines.length > 1 ? 92 : 68);
+          secLines.forEach((line, i) => {
+            ctx.fillText(line, boxX + 22, secStartY + i * 21);
+          });
           ctx.restore();
         }
 
-        // 8. Animated Tata Punch CNG Highway Progress Bar
+        // 8. Animated Highway Progress Bar
         const trackX = 240;
         const trackW = CANVAS_W - 292;
         const trackY = CANVAS_H - 44;
@@ -1082,6 +1085,9 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div className="max-w-2xl">
+            <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
+              {tr(lang, '01. Family Story Film', '૦૧. પરિવાર પ્રવાસ મૂવી', '01. पारिवारिक यात्रा फ़िल्म')}
+            </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
               {tr(
                 lang,

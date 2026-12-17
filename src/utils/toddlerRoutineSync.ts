@@ -260,9 +260,9 @@ export function analyzeDayToddlerSync(
       hi: `${idealNapDepartStr} तक निकलें — कार में झपकी सेट`,
     };
     idealDepartureDetail = {
-      en: `Starting this ~${driveDur}-min leg around ${idealNapDepartStr} lets your toddler nap smoothly through ${napWindowLabel} on the road to ${legName}.`,
-      gu: `${idealNapDepartStr} આસપાસ આ ~${driveDur} મિનિટની ડ્રાઇવ શરૂ કરવાથી બાળક ${napWindowLabel} દરમિયાન કારમાં શાંતિથી સૂઈ જશે (${legName}).`,
-      hi: `${idealNapDepartStr} के आसपास यह ~${driveDur} मिनट की ड्राइव शुरू करने से बच्चा ${napWindowLabel} के दौरान कार में आराम से सो जाएगा (${legName})।`,
+      en: `Starting this ~${driveDur}-min leg around ${idealNapDepartStr} lets Little Star nap smoothly through ${napWindowLabel} on the road to ${legName}.`,
+      gu: `${idealNapDepartStr} આસપાસ આ ~${driveDur} મિનિટની ડ્રાઇવ શરૂ કરવાથી નાનો સિતારો ${napWindowLabel} દરમિયાન કારમાં શાંતિથી સૂઈ જશે (${legName}).`,
+      hi: `${idealNapDepartStr} के आसपास यह ~${driveDur} मिनट की ड्राइव शुरू करने से नन्ही सितारा ${napWindowLabel} के दौरान कार में आराम से सो जाएगी (${legName})।`,
     };
   } else if (napStop) {
     status = 'adjust';

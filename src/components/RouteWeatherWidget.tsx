@@ -702,6 +702,9 @@ export function RouteWeatherWidget({
         {/* Clean Editorial Section Header & Controls */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-xl">
+            <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
+              {tr(lang, '03. Climate & Sky', '૦૩. હવામાન અને આકાશ', '03. मौसम और आकाश')}
+            </p>
             <h2
               id="weather-heading"
               className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6] text-balance"

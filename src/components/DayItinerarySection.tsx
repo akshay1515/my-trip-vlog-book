@@ -351,7 +351,7 @@ export function DayItinerarySection({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-              {tr(lang, '02. Six-Day Journal', '૦૨. ૬-દિવસનો પ્રવાસ', '02. छह दिन की यात्रा डायरी')}
+              {tr(lang, '05. Six-Day Journal', '૦૫. ૬-દિવસનો પ્રવાસ', '05. छह दिन की यात्रा डायरी')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
               {t(UI_COPY.itinerary.heading, lang)}
@@ -446,7 +446,7 @@ export function DayItinerarySection({
               {t(UI_COPY.itinerary.overviewTitle, lang)}
             </h3>
             <span className="font-mono-num text-xs text-[#847A6D] dark:text-[#9A9083]">
-              19–24 Dec 2026 · ~1,475 km
+              {tr(lang, '19–24 Dec 2026 · ~1,490 km', '૧૯–૨૪ ડિસે. ૨૦૨૬ · ~૧,૪૯૦ કિમી', '19–24 दिसं 2026 · ~1,490 किमी')}
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -753,7 +753,7 @@ export function DayItinerarySection({
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-semibold text-[#9A5810] dark:text-[#F4B972]">
                     <Baby className="w-4 h-4" />
-                    <span>{tr(lang, 'Toddler Routine', 'બાળકનું રૂટિન', 'बच्चे का रूटीन')}</span>
+                    <span>{tr(lang, 'Child & Nap Routine', 'નાના સિતારાનું રૂટિન', 'नन्हे सितारे का रूटीन')}</span>
                   </span>
                   {toddlerRoutine.enabled ? (
                     <>
@@ -1675,7 +1675,7 @@ export function DayItinerarySection({
               <button
                 type="button"
                 onClick={() => setLightboxDay(null)}
-                aria-label="Close photo viewer"
+                aria-label={tr(lang, 'Close photo viewer', 'ફોટો બંધ કરો', 'फ़ोटो व्यूअर बंद करें')}
                 className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-black/60 text-white hover:bg-black/85 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />

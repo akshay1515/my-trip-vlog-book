@@ -399,7 +399,7 @@ export function RoadTripHelpersSection({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-6">
             <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-              {tr(lang, '05. Road-Trip Command', '૦૫. રોડ-ટ્રિપ સુવિધાઓ', '05. रोड-ट्रिप कमांड')}
+              {tr(lang, '08. Road-Trip Command', '૦૮. રોડ-ટ્રિપ સુવિધાઓ', '08. रोड-ट्रिप कमांड')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
               {t(UI_COPY.helpers.heading, lang)}
@@ -865,7 +865,7 @@ export function RoadTripHelpersSection({
                     {t(UI_COPY.helpers.timerTitle, lang)}
                   </h3>
                 </div>
-                <CaricatureAvatar role="toddler" size={60} animate variant="sticker" showCornerBadge tilt={-4} />
+                <CaricatureAvatar role="toddler" lang={lang} size={60} animate variant="sticker" showCornerBadge tilt={-4} />
               </div>
               <p className="mt-2 text-sm text-[#5E564C] dark:text-[#B5AA9B] leading-relaxed">
                 {t(UI_COPY.helpers.timerDesc, lang)}

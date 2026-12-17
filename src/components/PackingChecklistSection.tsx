@@ -60,7 +60,7 @@ export function PackingChecklistSection({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-6">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-              {tr(lang, '06. Packing Readiness', '૦૬. પેકિંગ તૈયારી', '06. पैकिंग तैयारी')}
+              {tr(lang, '09. Packing Readiness', '૦૯. પેકિંગ તૈયારી', '09. पैकिंग तैयारी')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
               {t(UI_COPY.checklist.heading, lang)}

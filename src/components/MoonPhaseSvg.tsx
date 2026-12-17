@@ -1,5 +1,7 @@
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { tr } from '../data/tripData';
+import type { Lang } from '../types/trip';
 
 interface MoonPhaseSvgProps {
   illuminationPct: number;
@@ -8,6 +10,7 @@ interface MoonPhaseSvgProps {
   className?: string;
   showGlow?: boolean;
   pulseGlow?: boolean;
+  lang?: Lang;
 }
 
 const SIZE_CLASSES: Record<NonNullable<MoonPhaseSvgProps['size']>, string> = {
@@ -24,6 +27,7 @@ export function MoonPhaseSvg({
   className = '',
   showGlow = true,
   pulseGlow = false,
+  lang = 'en',
 }: MoonPhaseSvgProps) {
   const glowId = useId();
   const prefersReducedMotion = useReducedMotion();
@@ -58,7 +62,12 @@ export function MoonPhaseSvg({
       viewBox="0 0 56 56"
       className={`relative ${SIZE_CLASSES[size]} shrink-0 ${shouldPulse ? '' : className}`.trim()}
       role="img"
-      aria-label={`${clampedPct}% moon illumination`}
+      aria-label={tr(
+        lang,
+        `${clampedPct}% moon illumination`,
+        `${clampedPct}% ચંદ્ર પ્રકાશ`,
+        `${clampedPct}% चंद्र प्रकाश`,
+      )}
     >
       {showGlow && (
         <defs>

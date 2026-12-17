@@ -71,9 +71,9 @@ const RANN_UTSAV_SHOWS: RannUtsavShowItem[] = [
       hi: 'बन्नी के मांगणियार व लंघा कलाकारों द्वारा अलगोज़ा, रावणहत्था और कच्छी लोकगीतों की सूर्यास्त प्रस्तुति।',
     },
     familyTip: {
-      en: 'Wind chill drops fast after 5:45 PM—put woolen caps and warm jackets on your toddler and parents before walking out.',
-      gu: '૫:૪૫ PM પછી ઠંડો પવન વધે છે—બાળક અને વડીલોને ગરમ જેકેટ અને ટોપી પહેરાવીને જ અંદર જાઓ.',
-      hi: '5:45 PM के बाद ठंडी हवा तेज़ होती है—बच्चे व बुजुर्गों को ऊनी टोपी और जैकेट पहनाकर ही बाहर जाएँ।',
+      en: 'Wind chill drops fast after 5:45 PM—put woolen caps and warm jackets on Little Star and senior parents before walking out.',
+      gu: '૫:૪૫ PM પછી ઠંડો પવન વધે છે—નાના સિતારા અને વડીલોને ગરમ જેકેટ અને ટોપી પહેરાવીને જ અંદર જાઓ.',
+      hi: '5:45 PM के बाद ठंडी हवा तेज़ होती है—नन्ही सितारा व बुजुर्गों को ऊनी टोपी और जैकेट पहनाकर ही बाहर जाएँ।',
     },
     mapsQuery: 'White Rann of Kutch, Dhordo, Gujarat',
   },
@@ -135,9 +135,9 @@ const RANN_UTSAV_SHOWS: RannUtsavShowItem[] = [
       hi: 'पारंपरिक काँच-कढ़ाई वेशभूषा में कच्छी डांडिया रास, गरबी और ऊर्जावान सिद्दी धमाल ढोल नृत्य।',
     },
     familyTip: {
-      en: 'Sit 5–6 rows back from the dhol speakers so your 2-year-old enjoys the colorful spinning dances without harsh drum volume.',
-      gu: 'ઢોલના સ્પીકરથી ૫–૬ હરોળ પાછળ બેસો જેથી ૨ વર્ષનું બાળક અવાજથી ગભરાયા વિના રંગબેરંગી નૃત્ય માણે.',
-      hi: 'ढोल स्पीकर से 5–6 पंक्ति पीछे बैठें ताकि आपका 2-वर्षीय बच्चा तेज़ आवाज़ के बिना रंगारंग नृत्य का आनंद ले सके।',
+      en: 'Sit 5–6 rows back from the dhol speakers so Little Star enjoys the colorful spinning dances without harsh drum volume.',
+      gu: 'ઢોલના સ્પીકરથી ૫–૬ હરોળ પાછળ બેસો જેથી નાનો સિતારો અવાજથી ગભરાયા વિના રંગબેરંગી નૃત્ય માણે.',
+      hi: 'ढोल स्पीकर से 5–6 पंक्ति पीछे बैठें ताकि नन्ही सितारा तेज़ आवाज़ के बिना रंगारंग नृत्य का आनंद ले सके।',
     },
     mapsQuery: 'Rann Utsav Haat Bazaar, Dhordo, Gujarat',
   },
@@ -158,7 +158,7 @@ const RANN_UTSAV_SHOWS: RannUtsavShowItem[] = [
     },
     venue: {
       en: 'Dhordo / Bhirandiyara Bhunga Resort Courtyard',
-      gu: 'ધોરડો / ભિરંડિયારા ભૂંગા રિસોર્ટ આંગણું',
+      gu: 'ધોરડો / ભીરંડિયારા ભૂંગા રિસોર્ટ આંગણું',
       hi: 'धोरडो / भिरंडियारा भुंगा रिज़ॉर्ट आँगन',
     },
     performers: {

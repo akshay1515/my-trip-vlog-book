@@ -273,10 +273,15 @@ export function FuelCalculatorCard({
                 {[
                   {
                     km: DEFAULT_TRIP_KM,
-                    label: tr(lang, '1,475 km (Planned Loop)', '૧,૪૭૫ કિમી (રૂટ)', '1,475 किमी (नियोजित रूट)'),
+                    label: tr(
+                      lang,
+                      `${DEFAULT_TRIP_KM.toLocaleString('en-IN')} km (Planned Loop)`,
+                      `${DEFAULT_TRIP_KM.toLocaleString('en-IN')} કિમી (રૂટ)`,
+                      `${DEFAULT_TRIP_KM.toLocaleString('en-IN')} किमी (नियोजित रूट)`,
+                    ),
                   },
-                  { km: DEFAULT_TRIP_KM + 125, label: '+125 km (1,600 km)' },
-                  { km: DEFAULT_TRIP_KM + 275, label: '+275 km (1,750 km)' },
+                  { km: 1600, label: '+110 km (1,600 km)' },
+                  { km: 1750, label: '+260 km (1,750 km)' },
                 ].map((opt) => (
                   <button
                     key={opt.km}
@@ -320,7 +325,7 @@ export function FuelCalculatorCard({
                     {[
                       { val: 22, label: tr(lang, 'Full AC (22)', 'AC લોડ (22)', 'फुल AC (22)') },
                       { val: 24, label: tr(lang, 'Highway (24)', 'હાઇવે (24)', 'हाईवे (24)') },
-                      { val: 27, label: 'ARAI (27)' },
+                      { val: 27, label: tr(lang, 'ARAI (27)', 'કંપની માન્ય (27)', 'कंपनी मान्य (27)') },
                     ].map((preset) => (
                       <button
                         key={preset.val}
@@ -368,7 +373,7 @@ export function FuelCalculatorCard({
                     {[
                       { val: 15.5, label: tr(lang, 'Loaded (15.5)', 'લોડ (15.5)', 'लोड (15.5)') },
                       { val: 17.5, label: tr(lang, 'Highway (17.5)', 'હાઇવે (17.5)', 'हाईवे (17.5)') },
-                      { val: 20, label: 'Eco (20)' },
+                      { val: 20, label: tr(lang, 'Eco (20)', 'ઇકો (20)', 'इको (20)') },
                     ].map((preset) => (
                       <button
                         key={preset.val}
@@ -480,7 +485,7 @@ export function FuelCalculatorCard({
               </div>
               <div>
                 <dt className="text-[11px] text-[#847A6D] dark:text-[#9A9083]">
-                  {tr(lang, 'Per Adult (4)', 'પ્રતિ વ્યક્તિ', 'प्रति वयस्क (4)')}
+                  {tr(lang, 'Per Adult (4)', 'પ્રતિ વયસ્ક (4)', 'प्रति वयस्क (4)')}
                 </dt>
                 <dd className="mt-0.5 font-mono-num tabular-nums text-base sm:text-lg font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
                   {formatINR(calc.perAdultCost)}
@@ -559,9 +564,9 @@ export function FuelCalculatorCard({
                     <p className="text-[#4B5A53] dark:text-[#B5AA9B] mt-0.5">
                       {tr(
                         lang,
-                        `Petrol-only estimate: ${formatINR(calc.fullPetrolCost)}. One full 37L tank easily covers White Rann & Dholavira.`,
-                        `માત્ર પેટ્રોલ ખર્ચ: ${formatINR(calc.fullPetrolCost)}. એક ફૂલ ૩૭L ટેન્ક સફેદ રણ અને ધોળાવીરા માટે પૂરતી છે.`,
-                        `केवल पेट्रोल अनुमान: ${formatINR(calc.fullPetrolCost)}। एक फुल 37L टैंक सफ़ेद रण और धोलावीरा आसानी से कवर कर लेता है।`,
+                        `Petrol-only estimate: ${formatINR(calc.fullPetrolCost)}. One full ${vehicle.tankCapacity}L tank easily covers White Rann & Dholavira.`,
+                        `માત્ર પેટ્રોલ ખર્ચ: ${formatINR(calc.fullPetrolCost)}. એક ફૂલ ${vehicle.tankCapacity}L ટેન્ક સફેદ રણ અને ધોળાવીરા માટે પૂરતી છે.`,
+                        `केवल पेट्रोल अनुमान: ${formatINR(calc.fullPetrolCost)}। एक फुल ${vehicle.tankCapacity}L टैंक सफ़ेद रण और धोलावीरा आसानी से कवर कर लेता है।`,
                       )}
                     </p>
                   </>

@@ -163,7 +163,7 @@ function EateryActionRow({
           </span>
           <span aria-hidden="true">·</span>
           <span className="font-mono-num tabular-nums font-medium text-[#463F37] dark:text-[#D5CCC0]">
-            {eatery.priceHint}
+            {eatery.priceHint.replace('/ pack', tr(lang, '/ pack', '/ પેક', '/ पैक'))}
           </span>
         </div>
       </div>
@@ -304,7 +304,7 @@ export function KutchiCuisineSection({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#E4DBCB] dark:border-[#302A24]">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-wide text-[#6B6257] dark:text-[#9A9083]">
-              {tr(lang, '03. Kutchi Culinary Trail', '૦૩. કચ્છી સ્વાદ યાત્રા', '03. कच्छी स्वाद यात्रा')}
+              {tr(lang, '06. Kutchi Culinary Trail', '૦૬. કચ્છી સ્વાદ યાત્રા', '06. कच्छी स्वाद यात्रा')}
             </p>
             <h2
               id="cuisine-heading"
@@ -732,7 +732,7 @@ export function KutchiCuisineSection({
                               <span>{t(eatery.timing, lang)}</span>
                               <span aria-hidden="true">·</span>
                               <span className="font-mono-num tabular-nums font-medium text-[#463F37] dark:text-[#D5CCC0]">
-                                {eatery.priceHint}
+                                {eatery.priceHint.replace('/ pack', tr(lang, '/ pack', '/ પેક', '/ पैक'))}
                               </span>
                             </div>
                           </div>

@@ -606,7 +606,7 @@ export default function App() {
 
           {/* Zone 2: Clean Primary Navigation (4 top links + More dropdown) */}
           <nav
-            aria-label="Primary navigation"
+            aria-label={tr(lang, 'Primary navigation', 'મુખ્ય નેવિગેશન', 'मुख्य नेविगेशन')}
             className="hidden md:flex items-center gap-7 text-sm font-medium text-[#5E564C] dark:text-[#B5AA9B]"
           >
             <button
@@ -614,14 +614,14 @@ export default function App() {
               onClick={() => navigateToHomeSection('route')}
               className="hover:text-[#1D3557] dark:hover:text-[#F4EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {tr(lang, 'Route', 'રૂટ', 'रूट')}
+              {t(UI_COPY.nav.route, lang)}
             </button>
             <button
               type="button"
               onClick={() => navigateToHomeSection('itinerary')}
               className="hover:text-[#1D3557] dark:hover:text-[#F4EFE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {tr(lang, 'Itinerary', 'પ્રવાસ', 'यात्रा')}
+              {t(UI_COPY.nav.itinerary, lang)}
             </button>
             <button
               type="button"
@@ -736,7 +736,7 @@ export default function App() {
         {/* Mobile Navigation Drawer */}
         {mobileNavOpen && (
           <nav
-            aria-label="Mobile navigation"
+            aria-label={tr(lang, 'Mobile navigation', 'મોબાઇલ નેવિગેશન', 'मोबाइल नेविगेशन')}
             className="md:hidden border-t border-[#E4DBCB] dark:border-[#302A24] bg-[#FAF8F4] dark:bg-[#161412] px-4 py-4 shadow-[0_12px_28px_rgba(29,26,23,0.08)] dark:shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
           >
             <div className="grid grid-cols-2 gap-1.5 text-sm font-medium text-[#1D3557] dark:text-[#88B4EB]">
@@ -745,14 +745,14 @@ export default function App() {
                 onClick={() => navigateToHomeSection('route')}
                 className="text-left px-3 py-2.5 rounded-lg hover:bg-[#EFEAE0] dark:hover:bg-[#25201B] transition-colors cursor-pointer"
               >
-                {tr(lang, 'Route', 'રૂટ', 'रूट')}
+                {t(UI_COPY.nav.route, lang)}
               </button>
               <button
                 type="button"
                 onClick={() => navigateToHomeSection('itinerary')}
                 className="text-left px-3 py-2.5 rounded-lg hover:bg-[#EFEAE0] dark:hover:bg-[#25201B] transition-colors cursor-pointer"
               >
-                {tr(lang, 'Itinerary', 'પ્રવાસ', 'यात्रा')}
+                {t(UI_COPY.nav.itinerary, lang)}
               </button>
               <button
                 type="button"
@@ -1273,12 +1273,12 @@ export default function App() {
             <div className="p-6 space-y-4">
               {isDevPreviewHost() && (
                 <div className="rounded-xl border border-[#ECD5AC] dark:border-[#4D3B1D] bg-[#FDF5E7] dark:bg-[#2B2112] px-4 py-3 text-xs text-[#7D470C] dark:text-[#F4C983] leading-relaxed">
-                  <strong>{tr(lang, 'Why a direct link gives 403:', 'લિંક પર 403 કેમ આવે છે:', 'लिंक पर 403 क्यों आता है:')}</strong>{' '}
+                  <strong>{tr(lang, 'Best way for family phones:', 'પરિવારના ફોન માટે શ્રેષ્ઠ રીત:', 'परिवार के फ़ोन के लिए आसान तरीका:')}</strong>{' '}
                   {tr(
                     lang,
-                    'The preview address (ais-dev-…) is private to your workspace login. To share the live web link on WhatsApp, publish/deploy the app first, OR download the offline HTML guide below—it opens on any phone without login or internet!',
-                    'આ પ્રિવ્યૂ લિંક (ais-dev-…) ફક્ત તમારા લૉગિન માટે છે. વ્હોટ્સએપ પર લાઇવ લિંક મોકલવા માટે પહેલા એપ Publish કરો, અથવા નીચેથી ઓફલાઇન HTML ફાઇલ ડાઉનલોડ કરીને મોકલો—તે કોઈપણ ફોનમાં સીધી ખૂલશે!',
-                    'यह प्रीव्यू लिंक (ais-dev-…) केवल आपके लॉगिन के लिए है। व्हाट्सऐप पर लाइव लिंक भेजने के लिए पहले ऐप Publish करें, या नीचे से ऑफ़लाइन HTML गाइड डाउनलोड करके भेजें—वह बिना लॉगिन किसी भी फ़ोन में खुलेगा!',
+                    'This private draft link is tied to your current sign-in. For Nani & Nanaji’s phone, tap “Download Offline HTML Guide” below and send that file on WhatsApp—it opens in one tap with large text and works without internet across Kutch!',
+                    'આ ખાનગી ડ્રાફ્ટ લિંક ફક્ત તમારા હાલના લૉગિન પૂરતી છે. નાની-નાનાજીના ફોન માટે નીચે “ઓફલાઇન HTML ગાઇડ ડાઉનલોડ કરો” પર ટૅપ કરી વ્હોટ્સએપ પર ફાઇલ મોકલો—તે કોઈપણ ફોનમાં ઇન્ટરનેટ વગર સીધી ખૂલશે!',
+                    'यह निजी ड्राफ़्ट लिंक केवल आपके वर्तमान लॉगिन के लिए है। नाना-नानी के फ़ोन के लिए नीचे “ऑफ़लाइन HTML गाइड डाउनलोड करें” दबाकर व्हाट्सऐप पर फ़ाइल भेजें—यह बिना इंटरनेट किसी भी फ़ोन में तुरंत खुल जाएगी!',
                   )}
                 </div>
               )}
@@ -1329,9 +1329,9 @@ export default function App() {
                         ? tr(lang, 'Shared Link Copied!', 'શેર લિંક કોપી થઈ!', 'शेयर लिंक कॉपी हुआ!')
                         : tr(
                             lang,
-                            'Copy Shared App Link (Requires Published App)',
-                            'શેર્ડ એપ લિંક કોપી કરો (Publish પછી કામ કરશે)',
-                            'शेयर्ड ऐप लिंक कॉपी करें (Publish के बाद चलेगा)',
+                            'Copy Family Web Link',
+                            'ફેમિલી વેબ લિંક કોપી કરો',
+                            'फ़ैमिली वेब लिंक कॉपी करें',
                           )}
                     </span>
                   </button>

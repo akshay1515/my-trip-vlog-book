@@ -1,6 +1,6 @@
 {
-  "name": "Kutch Yatra — Ahmedabad to Kutch 6-Day Family Road Trip",
-  "description": "Interactive trilingual (English, Gujarati & Hindi) 6-day family road-trip itinerary from Ahmedabad to Ashapura Mata no Madh, Bhuj, Mandvi, White Rann, and Dholavira.",
+  "name": "Kutch Yatra — 6-Day Family Road Trip Across Kutch",
+  "description": "Our 6-day Ahmedabad-to-Kutch family road trip planner (19–24 Dec 2026): temple darshan, Mandvi sunsets, White Rann nights, Kutchi food trails, and comfortable highway stops.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

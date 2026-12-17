@@ -208,9 +208,9 @@ export function getDefaultTemplatePattern(
     case 'safe-arrival':
       return tr(
         lang,
-        'Kutch Yatra · Safe Arrival (Day {day})\nReached safely: {stop} ({temp})\nNext halt: {next}\nEst. ETA: {eta}\nAll safe and comfortable with toddler & grandparents.',
-        'કચ્છ યાત્રા · સુરક્ષિત આગમન (દિવસ {day})\nસુરક્ષિત પહોંચ્યા: {stop} ({temp})\nઆગળનો પડાવ: {next}\nઅંદાજિત સમય: {eta}\nબાળક અને વડીલો સાથે બધું આરામદાયક અને સુરક્ષિત છે.',
-        'कच्छ यात्रा · सुरक्षित आगमन (दिन {day})\nसुरक्षित पहुँच गए: {stop} ({temp})\nअगला पड़ाव: {next}\nअनुमानित पहुँच: {eta}\nबच्चे और दादा-नाना के साथ सब आरामदायक व सुरक्षित है।',
+        'Kutch Yatra · Safe Arrival (Day {day})\nReached safely: {stop} ({temp})\nNext halt: {next}\nEst. ETA: {eta}\nAll safe and comfortable with Nani, Nanaji & Little Star.',
+        'કચ્છ યાત્રા · સુરક્ષિત આગમન (દિવસ {day})\nસુરક્ષિત પહોંચ્યા: {stop} ({temp})\nઆગળનો પડાવ: {next}\nઅંદાજિત સમય: {eta}\nનાની, નાનાજી અને નાના સિતારા સાથે બધું આરામદાયક અને સુરક્ષિત છે.',
+        'कच्छ यात्रा · सुरक्षित आगमन (दिन {day})\nसुरक्षित पहुँच गए: {stop} ({temp})\nअगला पड़ाव: {next}\nअनुमानित पहुँच: {eta}\nनाना, नानी और नन्हे सितारे के साथ सब आरामदायक व सुरक्षित है।',
       );
     case 'sightseeing-stop':
       return tr(
@@ -421,7 +421,7 @@ export function formatFamilyCheckInMessage(
   if (includeDriver && ctx.activeDriver) {
     const driverName =
       ctx.activeDriver === 'me'
-        ? tr(msgLang, 'Akshay (Me)', 'અક્ષય (હું)', 'अक्षय (मैं)')
+        ? tr(msgLang, 'Me (Driver 1)', 'હું (ડ્રાઇવર ૧)', 'मैं (ड्राइवर 1)')
         : tr(msgLang, 'Nanaji (FIL)', 'નાનાજી', 'नानाजी');
     extraLines.push(
       `${tr(msgLang, 'At the wheel', 'ડ્રાઇવિંગ', 'ड्राइविंग')}: ${driverName}`,

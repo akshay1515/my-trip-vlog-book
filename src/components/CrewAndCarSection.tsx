@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Check, Expand, Fuel, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { CREW_MEMBERS, IMAGES, UI_COPY, t, tr } from '../data/tripData';
-import { FUEL_TYPE_LABELS, VEHICLE_PRESETS } from '../data/vehiclePresets';
+import {
+  FUEL_TYPE_LABELS,
+  getLocalizedLuggageNote,
+  getLocalizedVehicleName,
+  VEHICLE_PRESETS,
+} from '../data/vehiclePresets';
 import type { CrewRoleId, Lang, VehicleFuelType, VehicleProfile } from '../types/trip';
 import { CaricatureAvatar } from './Caricatures';
 
@@ -58,7 +63,7 @@ export function CrewAndCarSection({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-6">
           <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-            {tr(lang, '04. The Travelers', '૦૪. મુસાફરો', '04. यात्री')}
+            {tr(lang, '07. The Travelers', '૦૭. મુસાફરો', '07. यात्री')}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
             {t(UI_COPY.crew.heading, lang)}
@@ -324,7 +329,7 @@ export function CrewAndCarSection({
                       }`}
                     >
                       {isActive && <Check className="w-3.5 h-3.5" />}
-                      <span>{preset.name}</span>
+                      <span>{getLocalizedVehicleName(preset, lang)}</span>
                     </button>
                   );
                 })}
@@ -539,7 +544,7 @@ export function CrewAndCarSection({
                     {tr(lang, 'Luggage & Family Packing Strategy', 'સામાન અને પેકિંગ પ્લાન', 'सामान और पैकिंग रणनीति')}
                   </dt>
                   <dd className="mt-1 text-sm text-[#3E3832] dark:text-[#D5CCC0] leading-relaxed">
-                    {activeVehicle.luggageNote || t(UI_COPY.crew.carSubtitle, lang)}
+                    {getLocalizedLuggageNote(activeVehicle, lang) || t(UI_COPY.crew.carSubtitle, lang)}
                   </dd>
                 </div>
               </dl>
@@ -569,14 +574,19 @@ export function CrewAndCarSection({
               <button
                 type="button"
                 onClick={() => setLightboxOpen(false)}
-                aria-label="Close portrait viewer"
+                aria-label={tr(lang, 'Close portrait viewer', 'ચિત્ર વ્યૂઅર બંધ કરો', 'पोर्ट्रेट व्यूअर बंद करें')}
                 className="absolute top-4 right-4 z-10 p-2 rounded-lg bg-black/60 text-white hover:bg-black/85 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
               <img
                 src={IMAGES.familyCaricatureBanner}
-                alt="Full family Kutch journey portrait illustration"
+                alt={tr(
+                  lang,
+                  'Full family Kutch journey portrait illustration',
+                  'કચ્છ યાત્રાના સંપૂર્ણ પરિવારનું ચિત્ર',
+                  'कच्छ यात्रा के पूरे परिवार का चित्रण',
+                )}
                 referrerPolicy="no-referrer"
                 className="w-full max-h-[80vh] object-contain bg-black"
               />

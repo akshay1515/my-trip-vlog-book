@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Camera, Coffee, Disc, Heart, Sparkles } from 'lucide-react';
-import { CARICATURE_IMAGES } from '../data/tripData';
-import type { CrewRoleId } from '../types/trip';
+import { CARICATURE_IMAGES, tr } from '../data/tripData';
+import type { CrewRoleId, Lang, LocalizedText } from '../types/trip';
 
 interface CaricatureProps {
   role: CrewRoleId;
+  lang?: Lang;
   size?: number;
   animate?: boolean;
   variant?: 'avatar' | 'sticker';
@@ -16,37 +17,57 @@ interface CaricatureProps {
 
 const ROLE_THEME: Record<
   CrewRoleId,
-  { border: string; bg: string; badgeBg: string; label: string }
+  { border: string; bg: string; badgeBg: string; label: LocalizedText }
 > = {
   me: {
     border: '#1D3557',
     bg: '#EAEFF5',
     badgeBg: '#1D3557',
-    label: 'Driver 1 (Me) family caricature',
+    label: {
+      en: 'Driver 1 (Me) family portrait',
+      gu: 'મુખ્ય ડ્રાઇવર (હું) પરિવાર ચિત્ર',
+      hi: 'मुख्य ड्राइवर (मैं) परिवार चित्र',
+    },
   },
   wife: {
     border: '#C4452B',
     bg: '#FBECE8',
     badgeBg: '#C4452B',
-    label: 'Wife family caricature',
+    label: {
+      en: 'Wife family portrait',
+      gu: 'મારી પત્ની પરિવાર ચિત્ર',
+      hi: 'मेरी पत्नी परिवार चित्र',
+    },
   },
   toddler: {
     border: '#C97D20',
     bg: '#FDF3DF',
     badgeBg: '#C97D20',
-    label: 'Youngest explorer family caricature',
+    label: {
+      en: 'Little Star family portrait',
+      gu: 'નાના સિતારાનું પરિવાર ચિત્ર',
+      hi: 'नन्हा सितारा परिवार चित्र',
+    },
   },
   fil: {
     border: '#2E634D',
     bg: '#EAF2EE',
     badgeBg: '#2E634D',
-    label: 'Father-in-law (Driver 2) family caricature',
+    label: {
+      en: 'Father-in-law (Driver 2) family portrait',
+      gu: 'પપ્પા (સસરાજી) પરિવાર ચિત્ર',
+      hi: 'पापा (ससुरजी) परिवार चित्र',
+    },
   },
   mil: {
     border: '#7C4D3B',
     bg: '#F4EDE8',
     badgeBg: '#7C4D3B',
-    label: 'Mother-in-law family caricature',
+    label: {
+      en: 'Mother-in-law family portrait',
+      gu: 'મમ્મી (સાસુમા) પરિવાર ચિત્ર',
+      hi: 'मम्मी (सासुमाँ) परिवार चित्र',
+    },
   },
 };
 
@@ -61,6 +82,7 @@ function RoleCornerIcon({ role }: { role: CrewRoleId }) {
 
 export function CaricatureAvatar({
   role,
+  lang = 'en',
   size = 84,
   animate = true,
   variant = 'avatar',
@@ -72,6 +94,7 @@ export function CaricatureAvatar({
   const isToddler = role === 'toddler';
   const isSticker = variant === 'sticker';
   const theme = ROLE_THEME[role];
+  const roleLabel = tr(lang, theme.label.en, theme.label.gu, theme.label.hi ?? theme.label.en);
   const imgSrc = CARICATURE_IMAGES[role];
 
   useEffect(() => {
@@ -118,7 +141,7 @@ export function CaricatureAvatar({
           <img
             key={imgSrc}
             src={imgSrc}
-            alt={theme.label}
+            alt={roleLabel}
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
             className="w-full h-full object-cover object-top select-none"
@@ -131,7 +154,7 @@ export function CaricatureAvatar({
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             role="img"
-            aria-label={theme.label}
+            aria-label={roleLabel}
           >
             {role === 'me' && (
               <>
@@ -306,6 +329,7 @@ interface TataPunchProps {
   isDriving?: boolean;
   facingLeft?: boolean;
   showRoad?: boolean;
+  lang?: Lang;
 }
 
 export function TataPunchCaricature({
@@ -313,6 +337,7 @@ export function TataPunchCaricature({
   isDriving = false,
   facingLeft = false,
   showRoad = false,
+  lang = 'en',
 }: TataPunchProps) {
   const height = Math.round(width * 0.56);
 
@@ -330,7 +355,7 @@ export function TataPunchCaricature({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
-        aria-label="Tata Punch CNG family car caricature"
+        aria-label={tr(lang, 'Family road-trip car illustration', 'પરિવાર રોડ-ટ્રિપ કાર ચિત્ર', 'पारिवारिक रोड-ट्रिप कार चित्र')}
       >
         {/* Optional animated Kutch highway road dashes */}
         {showRoad && (

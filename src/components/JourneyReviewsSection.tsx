@@ -68,7 +68,13 @@ const VERDICT_LABELS: Record<ReviewVerdict, { en: string; gu: string; hi: string
   skip: { en: 'Skip / Caution', gu: 'ટાળી શકાય', hi: 'छोड़ सकते हैं / सावधानी', tone: 'text-[#C4452B] dark:text-[#F07C62]' },
 };
 
-const AUTHOR_PRESETS = ['Me (Driver 1)', 'Wife', 'FIL (Driver 2)', 'MIL', 'Family Crew'];
+const AUTHOR_PRESETS: Array<{ value: string; en: string; gu: string; hi: string }> = [
+  { value: 'Me (Driver 1)', en: 'Me (Driver 1)', gu: 'હું (ડ્રાઇવર ૧)', hi: 'मैं (ड्राइवर 1)' },
+  { value: 'Wife', en: 'Wife', gu: 'પત્ની', hi: 'पत्नी' },
+  { value: 'FIL (Driver 2)', en: 'FIL (Driver 2)', gu: 'પપ્પા (ડ્રાઇવર ૨)', hi: 'पापा (ड्राइवर 2)' },
+  { value: 'MIL', en: 'MIL', gu: 'મમ્મી (સાસુમા)', hi: 'मम्मी (सासुमाँ)' },
+  { value: 'Family Crew', en: 'Family Crew', gu: 'સંપૂર્ણ પરિવાર', hi: 'पूरा परिवार' },
+];
 
 export function JourneyReviewsSection({
   lang,
@@ -93,7 +99,7 @@ export function JourneyReviewsSection({
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [rating, setRating] = useState(5);
-  const [author, setAuthor] = useState(AUTHOR_PRESETS[0]);
+  const [author, setAuthor] = useState(AUTHOR_PRESETS[0].value);
   const [verdict, setVerdict] = useState<ReviewVerdict>('must_do');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -353,7 +359,7 @@ export function JourneyReviewsSection({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-              {tr(lang, '07. Post-Trip Journal', '૦૭. પ્રવાસ પૂર્ણ થયા પછી', '07. यात्रा के बाद की डायरी')}
+              {tr(lang, '10. Post-Trip Journal', '૧૦. પ્રવાસ પૂર્ણ થયા પછી', '10. यात्रा के बाद की डायरी')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
               {tr(
@@ -633,7 +639,12 @@ export function JourneyReviewsSection({
                           key={star}
                           type="button"
                           onClick={() => onUpdateJourneySummary({ overallRating: star })}
-                          aria-label={`Rate trip ${star} out of 5`}
+                          aria-label={tr(
+                            lang,
+                            `Rate trip ${star} out of 5`,
+                            `પ્રવાસને ૫ માંથી ${star} સ્ટાર આપો`,
+                            `यात्रा को 5 में से ${star} स्टार दें`,
+                          )}
                           className="p-1 cursor-pointer transition-transform hover:scale-110"
                         >
                           <Star
@@ -1116,9 +1127,9 @@ export function JourneyReviewsSection({
                       onChange={(e) => setAuthor(e.target.value)}
                       className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
                     >
-                      {AUTHOR_PRESETS.map((name) => (
-                        <option key={name} value={name}>
-                          {name}
+                      {AUTHOR_PRESETS.map((preset) => (
+                        <option key={preset.value} value={preset.value}>
+                          {tr(lang, preset.en, preset.gu, preset.hi)}
                         </option>
                       ))}
                     </select>
@@ -1135,7 +1146,7 @@ export function JourneyReviewsSection({
                           type="button"
                           onClick={() => setRating(star)}
                           className="p-1 cursor-pointer"
-                          aria-label={`${star} stars`}
+                          aria-label={tr(lang, `${star} stars`, `${star} સ્ટાર`, `${star} स्टार`)}
                         >
                           <Star
                             className={`w-4 h-4 ${

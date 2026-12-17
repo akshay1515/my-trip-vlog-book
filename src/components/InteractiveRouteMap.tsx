@@ -92,7 +92,7 @@ export function InteractiveRouteMap({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
           <div className="max-w-xl">
             <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-              {tr(lang, '01. Route Atlas', '૦૧. પ્રવાસ નકશો', '01. रूट एटलस')}
+              {tr(lang, '02. Route Atlas', '૦૨. પ્રવાસ નકશો', '02. रूट एटलस')}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
               {t(UI_COPY.map.heading, lang)}
@@ -204,7 +204,12 @@ export function InteractiveRouteMap({
                 viewBox="0 0 840 430"
                 className="w-full h-full select-none"
                 role="img"
-                aria-label="Interactive Kutch 6-day road trip map"
+                aria-label={tr(
+                  lang,
+                  'Interactive Kutch 6-day road trip map',
+                  'ઇન્ટરેક્ટિવ કચ્છ ૬-દિવસનો પ્રવાસ નકશો',
+                  'इंटरैक्टिव कच्छ 6-दिवसीय रोड ट्रिप मैप',
+                )}
               >
                 <defs>
                   <pattern id="saltPattern" width="14" height="14" patternUnits="userSpaceOnUse">

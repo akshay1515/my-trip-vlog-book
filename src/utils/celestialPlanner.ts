@@ -36,7 +36,7 @@ export const CELESTIAL_VIEWPOINTS: CelestialViewpoint[] = [
     lat: 23.9277,
     lon: 69.8117,
     name: {
-      en: 'Kala Dungar (Black Hill)',
+      en: 'Kalo Dungar (Black Hill)',
       gu: 'કાળો ડુંગર',
       hi: 'काला डूंगर (ब्लैक हिल)',
     },
@@ -58,9 +58,9 @@ export const CELESTIAL_VIEWPOINTS: CelestialViewpoint[] = [
       hi: 'मांडवी विंडमिल बीच',
     },
     highlightNote: {
-      en: 'Soft coastal haze creates warm orange reflections on wet sand; pleasant for toddler & grandparents.',
-      gu: 'ભીની રેતી પર સુનેરી પ્રતિબિંબ—બાળક અને વડીલો માટે સાંજે ચાલવા ઉત્તમ દરિયાકિનારો.',
-      hi: 'गीली रेत पर सुनहरी परछाईं—बच्चे और बड़ों के साथ शाम की सैर के लिए सुहावना तट।',
+      en: 'Soft coastal haze creates warm orange reflections on wet sand; pleasant for Little Star & grandparents.',
+      gu: 'ભીની રેતી પર સુનેરી પ્રતિબિંબ—નાના સિતારા અને વડીલો માટે સાંજે ચાલવા ઉત્તમ દરિયાકિનારો.',
+      hi: 'गीली रेत पर सुनहरी परछाईं—नन्हे सितारे और बड़ों के साथ शाम की सैर के लिए सुहावना तट।',
     },
   },
   {
@@ -143,9 +143,9 @@ export const CELESTIAL_VIEWPOINTS: CelestialViewpoint[] = [
       hi: 'अहमदाबाद',
     },
     highlightNote: {
-      en: 'Early pre-dawn rollout around 06:00 catches crisp morning light past Viramgam.',
-      gu: 'વહેલી સવારે ૦૬:૦૦ વાગ્યે નીકળવાથી વિરમગામ તરફ સુખદ પ્રભાતનો પ્રકાશ મળે છે.',
-      hi: 'सुबह 06:00 बजे निकलने पर विरमगाम के पास ताज़ी भोर की रोशनी मिलती है।',
+      en: 'Early pre-dawn rollout around 05:30 AM catches crisp morning light past Viramgam.',
+      gu: 'વહેલી સવારે ૦૫:૩૦ વાગ્યે નીકળવાથી વિરમગામ તરફ સુખદ પ્રભાતનો પ્રકાશ મળે છે.',
+      hi: 'सुबह 05:30 बजे निकलने पर विरमगाम के पास ताज़ी भोर की रोशनी मिलती है।',
     },
   },
 ];

@@ -1555,6 +1555,7 @@ export function WeatherDesignCockpit({
                       isWaxing={whiteRannDay4Moon.isWaxing}
                       size="sm"
                       pulseGlow
+                      lang={lang}
                     />
                     <span className="relative inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                       <span className="inline-flex items-center gap-1 font-medium text-indigo-100">
