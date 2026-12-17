@@ -1,0 +1,91 @@
+import type { VehicleFuelType, VehicleProfile } from '../types/trip';
+
+export const DEFAULT_VEHICLE_PROFILE: VehicleProfile = {
+  id: 'dual-fuel-cng',
+  name: 'CNG + Petrol (Dual Fuel)',
+  fuelType: 'cng_petrol',
+  seats: 5,
+  bootLiters: 210,
+  cngMileage: 24.0,
+  liquidMileage: 17.5,
+  usableCngKg: 8.5,
+  tankCapacity: 37,
+  defaultCngSharePct: 75,
+  luggageNote: 'Pack 3–4 soft duffel bags + an easy-reach snack & water tote for smooth 6-day touring.',
+};
+
+export const VEHICLE_PRESETS: VehicleProfile[] = [
+  DEFAULT_VEHICLE_PROFILE,
+  {
+    id: 'dual-fuel-touring',
+    name: 'CNG + Petrol (Extended Range)',
+    fuelType: 'cng_petrol',
+    seats: 7,
+    bootLiters: 550,
+    cngMileage: 23.5,
+    liquidMileage: 16.5,
+    usableCngKg: 9.5,
+    tankCapacity: 45,
+    defaultCngSharePct: 75,
+    luggageNote: 'Extra luggage capacity for long desert runs and spacious family comfort across all 6 days.',
+  },
+  {
+    id: 'diesel-touring',
+    name: 'Diesel (Long Range)',
+    fuelType: 'diesel',
+    seats: 7,
+    bootLiters: 300,
+    cngMileage: 0,
+    liquidMileage: 14.5,
+    usableCngKg: 0,
+    tankCapacity: 55,
+    defaultCngSharePct: 0,
+    luggageNote: 'Long highway range (~750+ km/tank) with effortless cruising on White Rann & Dholavira runs.',
+  },
+  {
+    id: 'petrol-standard',
+    name: 'Petrol (Highway Profile)',
+    fuelType: 'petrol',
+    seats: 5,
+    bootLiters: 382,
+    cngMileage: 0,
+    liquidMileage: 17.0,
+    usableCngKg: 0,
+    tankCapacity: 44,
+    defaultCngSharePct: 0,
+    luggageNote: 'Simple single-fuel refueling across Gujarat highways and remote Kutch corridors.',
+  },
+  {
+    id: 'diesel-suv-touring',
+    name: 'Diesel (High Capacity Tank)',
+    fuelType: 'diesel',
+    seats: 7,
+    bootLiters: 460,
+    cngMileage: 0,
+    liquidMileage: 15.0,
+    usableCngKg: 0,
+    tankCapacity: 60,
+    defaultCngSharePct: 0,
+    luggageNote: 'Generous 60L fuel reserve makes Dholavira & desert highway stretches completely stress-free.',
+  },
+  {
+    id: 'electric-ev',
+    name: 'Electric (45 kWh EV)',
+    fuelType: 'ev',
+    seats: 5,
+    bootLiters: 350,
+    cngMileage: 0,
+    liquidMileage: 7.5, // km per kWh
+    usableCngKg: 0,
+    tankCapacity: 45, // kWh battery
+    defaultCngSharePct: 0,
+    luggageNote: 'Plan DC fast-charge halts at Halvad, Bhuj & Radhanpur; carry a 15A portable charger for stays.',
+  },
+];
+
+export const FUEL_TYPE_LABELS: Record<VehicleFuelType, { en: string; gu: string; hi: string }> = {
+  cng_petrol: { en: 'CNG + Petrol', gu: 'CNG + પેટ્રોલ', hi: 'CNG + पेट्रोल' },
+  petrol: { en: 'Petrol', gu: 'પેટ્રોલ', hi: 'पेट्रोल' },
+  diesel: { en: 'Diesel', gu: 'ડીઝલ', hi: 'डीज़ल' },
+  ev: { en: 'Electric (EV)', gu: 'ઇલેક્ટ્રિક (EV)', hi: 'इलेक्ट्रिक (EV)' },
+};

@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #FAF8F4;
+  --bg-paper: #FFFFFF;
+  --bg-surface: #F2ECE1;
+  --border-hairline: #E4DBCB;
+  --ink-primary: #1D1A17;
+  --ink-secondary: #5E564C;
+  --ink-muted: #847A6D;
+  --accent-indigo: #1D3557;
+  --accent-sindoor: #C4452B;
+  --accent-marigold: #C97D20;
+  --accent-sage: #2E634D;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #12100E;
+  --bg-paper: #1B1815;
+  --bg-surface: #231F1B;
+  --border-hairline: #302A24;
+  --ink-primary: #F4EFE6;
+  --ink-secondary: #C5BBB0;
+  --ink-muted: #9A9083;
+  --accent-indigo: #88B4EB;
+  --accent-sindoor: #F07C62;
+  --accent-marigold: #F4B972;
+  --accent-sage: #6EC29E;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: "Plus Jakarta Sans", "Noto Sans Gujarati", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+html[lang="gu"] {
+  font-family: "Noto Sans Gujarati", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+html[lang="hi"] {
+  font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-display {
+  font-family: "Fraunces", "Noto Serif Gujarati", "Noto Serif Devanagari", Georgia, serif;
+  text-wrap: balance;
+}
+
+html[lang="gu"] .font-display {
+  font-family: "Noto Serif Gujarati", "Fraunces", Georgia, serif;
+  line-height: 1.28;
+}
+
+html[lang="hi"] .font-display {
+  font-family: "Noto Serif Devanagari", "Fraunces", Georgia, serif;
+  line-height: 1.28;
+}
+
+.font-mono-num {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Ajrakh geometric hairline pattern for editorial section dividers */
+.ajrakh-divider {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(29, 53, 87, 0.22) 0px,
+    rgba(29, 53, 87, 0.22) 6px,
+    transparent 6px,
+    transparent 10px,
+    rgba(196, 69, 43, 0.35) 10px,
+    rgba(196, 69, 43, 0.35) 12px,
+    transparent 12px,
+    transparent 18px
+  );
+  height: 2px;
+}
+
+.dark .ajrakh-divider {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(136, 180, 235, 0.28) 0px,
+    rgba(136, 180, 235, 0.28) 6px,
+    transparent 6px,
+    transparent 10px,
+    rgba(240, 124, 98, 0.38) 10px,
+    rgba(240, 124, 98, 0.38) 12px,
+    transparent 12px,
+    transparent 18px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
