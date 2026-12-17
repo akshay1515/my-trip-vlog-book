@@ -14,7 +14,7 @@ export const MEMORIES_JSON_PATH = path.resolve(DATA_DIR, 'trip_memories.json');
 export const OWM_QUOTA_PATH = path.resolve(DATA_DIR, 'owm_daily_quota.json');
 
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
-export const SERVER_PORT = 3000;
+export const SERVER_PORT = Number(process.env.PORT) || 3000;
 
 export const OWM_DAILY_CALL_LIMIT = 700;
 export const OWM_CACHE_TTL_MS = 30 * 60 * 1000;

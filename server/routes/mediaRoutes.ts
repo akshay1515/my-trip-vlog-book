@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { getVoiceoverBuffer } from '../infrastructure/voiceoverGateway';
-import { getWeatherSnapshot } from '../infrastructure/weatherGateway';
+import { getVoiceoverBuffer } from '../infrastructure/voiceoverGateway.ts';
+import { getWeatherSnapshot } from '../infrastructure/weatherGateway.ts';
 
 export function createMediaRouter(): Router {
   const router = Router();

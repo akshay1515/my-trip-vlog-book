@@ -6,12 +6,12 @@ import {
   OWM_DAILY_CALL_LIMIT,
   OWM_QUOTA_PATH,
   WEATHER_STOPS,
-} from '../config/constants';
+} from '../config/constants.ts';
 import {
   buildOpenMeteoMultiStopUrl,
   mapOpenMeteoStopsResponse,
-} from '../../src/domain/weather/openMeteoMapper';
-import type { StopWeatherSnapshot } from '../../src/data/weatherStopsData';
+} from '../../src/domain/weather/openMeteoMapper.ts';
+import type { StopWeatherSnapshot } from '../../src/data/weatherStopsData.ts';
 
 interface OwmDailyQuota {
   date: string;

@@ -9,7 +9,7 @@ import {
   SAFE_STOP_KINDS,
   SAFE_WEATHER_TRIGGERS,
   TIME_24_RE,
-} from '../config/constants';
+} from '../config/constants.ts';
 import type {
   StopKind,
   StoredChecklistItem,
@@ -18,7 +18,7 @@ import type {
   StoredTripConfig,
   StoredVehicleProfile,
   StoredWeatherLogSnapshot,
-} from './types';
+} from './types.ts';
 
 export function sanitizeText(value: unknown, maxLen: number): string {
   if (typeof value !== 'string') return '';

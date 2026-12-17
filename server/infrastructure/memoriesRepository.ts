@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { MEMORIES_JSON_PATH, UPLOADS_DIR } from '../config/constants';
+import { MEMORIES_JSON_PATH, UPLOADS_DIR } from '../config/constants.ts';
 import {
   defaultToddlerRoutine,
   defaultTripConfig,
@@ -7,8 +7,8 @@ import {
   sanitizeDayNotes,
   sanitizeDriverMap,
   sanitizeToddlerRoutine,
-} from '../domain/validators';
-import type { StoredTripConfig, TripMemoriesStore } from '../domain/types';
+} from '../domain/validators.ts';
+import type { StoredTripConfig, TripMemoriesStore } from '../domain/types.ts';
 
 export function ensureDataDirs(): void {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });

@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { GoogleGenAI } from '@google/genai';
-import { CACHE_DIR, CACHE_WAV_PATH } from '../config/constants';
-import { TODDLER_HINDI_STORY_SCRIPT, VOICEOVER_STYLE } from '../domain/storyScript';
+import { CACHE_DIR, CACHE_WAV_PATH } from '../config/constants.ts';
+import { TODDLER_HINDI_STORY_SCRIPT, VOICEOVER_STYLE } from '../domain/storyScript.ts';
 
 let ttsAiClient: GoogleGenAI | null = null;
 let cachedWavBuffer: Buffer | null = null;

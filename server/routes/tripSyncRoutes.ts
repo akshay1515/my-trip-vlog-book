@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { Router } from 'express';
-import { SAFE_STOP_KINDS, UUID_RE } from '../config/constants';
+import { SAFE_STOP_KINDS, UUID_RE } from '../config/constants.ts';
 import {
   applyTripConfigPatch,
   clampRounded,
@@ -12,9 +12,9 @@ import {
   sanitizeDriverMap,
   sanitizeReviewInput,
   sanitizeText,
-} from '../domain/validators';
-import type { StoredCustomStop, StoredReviewItem, StoredTripConfig } from '../domain/types';
-import { readMemoriesStore, writeMemoriesStore } from '../infrastructure/memoriesRepository';
+} from '../domain/validators.ts';
+import type { StoredCustomStop, StoredReviewItem, StoredTripConfig } from '../domain/types.ts';
+import { readMemoriesStore, writeMemoriesStore } from '../infrastructure/memoriesRepository.ts';
 
 export function createTripSyncRouter(): Router {
   const router = Router();

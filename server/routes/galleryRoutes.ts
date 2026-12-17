@@ -9,19 +9,19 @@ import {
   SAFE_FILENAME_RE,
   UPLOADS_DIR,
   UUID_RE,
-} from '../config/constants';
+} from '../config/constants.ts';
 import {
   isSafeId,
   isValidDayNumber,
   sanitizeText,
   verifyMediaMagicBytes,
-} from '../domain/validators';
-import type { StoredGalleryItem } from '../domain/types';
+} from '../domain/validators.ts';
+import type { StoredGalleryItem } from '../domain/types.ts';
 import {
   ensureDataDirs,
   readMemoriesStore,
   writeMemoriesStore,
-} from '../infrastructure/memoriesRepository';
+} from '../infrastructure/memoriesRepository.ts';
 
 export function createGalleryRouter(): Router {
   const router = Router();

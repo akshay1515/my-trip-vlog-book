@@ -1,4 +1,4 @@
-import type { StopWeatherSnapshot } from '../../data/weatherStopsData';
+import type { StopWeatherSnapshot } from '../../data/weatherStopsData.ts';
 
 export interface WeatherCoordinateTarget {
   readonly id: string;

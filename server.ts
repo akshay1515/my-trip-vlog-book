@@ -2,15 +2,19 @@ import 'dotenv/config';
 import express from 'express';
 import http from 'http';
 import path from 'path';
-import { ROOT_DIR, SERVER_PORT } from './server/config/constants';
-import { ensureDataDirs } from './server/infrastructure/memoriesRepository';
-import { createGalleryRouter } from './server/routes/galleryRoutes';
-import { createMediaRouter } from './server/routes/mediaRoutes';
-import { createTripSyncRouter } from './server/routes/tripSyncRoutes';
+import { ROOT_DIR, SERVER_PORT } from './server/config/constants.ts';
+import { ensureDataDirs } from './server/infrastructure/memoriesRepository.ts';
+import { createGalleryRouter } from './server/routes/galleryRoutes.ts';
+import { createMediaRouter } from './server/routes/mediaRoutes.ts';
+import { createTripSyncRouter } from './server/routes/tripSyncRoutes.ts';
 
 async function startServer(): Promise<void> {
   const app = express();
-  ensureDataDirs();
+  try {
+    ensureDataDirs();
+  } catch (err) {
+    console.warn('Could not pre-create local data directories (continuing startup):', err);
+  }
 
   app.use(express.json({ limit: '1mb' }));
   app.use(createMediaRouter());
