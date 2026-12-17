@@ -1,7 +1,6 @@
-export interface LatLngPoint {
-  lat: number;
-  lng: number;
-}
+import type { LatLngPoint } from '../types/navigation';
+
+export type { LatLngPoint };
 
 /**
  * Instant, offline-ready geographic coordinates for all 6-day Kutch Yatra stops,

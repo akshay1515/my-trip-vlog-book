@@ -1,4 +1,5 @@
 import { t, tr } from '../data/tripData';
+import { readLocalJson, writeLocalJson } from '../infrastructure/storage/localJsonStorage';
 import {
   WEATHER_ROUTE_STOPS,
   type RouteWeatherResponse,
@@ -175,29 +176,19 @@ function resolveLiveStopTemp(
 }
 
 export function loadCustomCheckInTemplates(): CustomTemplateStore {
-  try {
-    const raw = window.localStorage.getItem(CUSTOM_TEMPLATES_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return {};
-    const clean: CustomTemplateStore = {};
-    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
-      if (typeof v === 'string' && v.trim()) {
-        clean[k as keyof CustomTemplateStore] = v;
-      }
+  const parsed = readLocalJson<unknown>(CUSTOM_TEMPLATES_STORAGE_KEY, {});
+  if (!parsed || typeof parsed !== 'object') return {};
+  const clean: CustomTemplateStore = {};
+  for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+    if (typeof v === 'string' && v.trim()) {
+      clean[k as keyof CustomTemplateStore] = v;
     }
-    return clean;
-  } catch {
-    return {};
   }
+  return clean;
 }
 
 export function saveCustomCheckInTemplates(store: CustomTemplateStore): void {
-  try {
-    window.localStorage.setItem(CUSTOM_TEMPLATES_STORAGE_KEY, JSON.stringify(store));
-  } catch {
-    // Ignore storage quota / privacy mode errors
-  }
+  writeLocalJson(CUSTOM_TEMPLATES_STORAGE_KEY, store);
 }
 
 export function getDefaultTemplatePattern(

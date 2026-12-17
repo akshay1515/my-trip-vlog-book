@@ -17,6 +17,7 @@ import {
   type KutchiEatery,
 } from '../data/kutchiCuisineData';
 import { t, tr } from '../data/tripData';
+import { usePersistedState } from '../infrastructure/storage/usePersistedState';
 import type { InAppNavTarget } from '../types/navigation';
 import type { Lang } from '../types/trip';
 
@@ -30,18 +31,10 @@ type CulinaryViewMode = 'dishes' | 'schedule';
 
 const TASTED_STORAGE_KEY = 'kutch_yatra_tasted_v1';
 
-function readInitialTasted(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(TASTED_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter((item): item is string => typeof item === 'string')
-      : [];
-  } catch {
-    return [];
-  }
+function normalizeStringArray(stored: string[]): string[] {
+  return Array.isArray(stored)
+    ? stored.filter((item): item is string => typeof item === 'string')
+    : [];
 }
 
 interface DishPhotoProps {
@@ -216,15 +209,11 @@ export function KutchiCuisineSection({
   const [activeZone, setActiveZone] = useState<CuisineRouteZone>('all');
   const [viewMode, setViewMode] = useState<CulinaryViewMode>('dishes');
   const [selectedDishId, setSelectedDishId] = useState<string>(KUTCHI_DELICACIES[0].id);
-  const [tastedIds, setTastedIds] = useState<string[]>(readInitialTasted);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(TASTED_STORAGE_KEY, JSON.stringify(tastedIds));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [tastedIds]);
+  const [tastedIds, setTastedIds] = usePersistedState<string[]>(
+    TASTED_STORAGE_KEY,
+    [],
+    normalizeStringArray,
+  );
 
   const toggleTasted = (id: string) => {
     setTastedIds((prev) =>

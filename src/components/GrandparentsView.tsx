@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { UI_COPY, buildFullDayOsmUrl, buildOpenStreetMapUrl, t, tr } from '../data/tripData';
 import { WEATHER_ROUTE_STOPS, type RouteWeatherResponse } from '../data/weatherStopsData';
+import { fetchRouteWeatherWithFallback } from '../infrastructure/api/weatherGateway';
 import { downloadGrandparentsOfflineHtml, getShareableGrandparentsUrl } from '../utils/shareUrl';
 import { LanguageDropdown } from './LanguageDropdown';
 import { ThemeToggle } from './ThemeToggle';
@@ -130,9 +131,8 @@ export function GrandparentsView({
   // Fetch light weather summary for the 6 day destinations
   useEffect(() => {
     let active = true;
-    fetch('/api/weather?provider=auto')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload: RouteWeatherResponse | null) => {
+    fetchRouteWeatherWithFallback({ provider: 'auto', directDays: 7 })
+      .then((payload: RouteWeatherResponse) => {
         if (!active || !payload?.stops) return;
         const map: Record<string, DayWeatherBrief> = {};
         for (const [id, st] of Object.entries(payload.stops)) {

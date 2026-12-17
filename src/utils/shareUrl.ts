@@ -1,4 +1,5 @@
 import { t, tr } from '../data/tripData';
+import { downloadTextFile } from '../infrastructure/browser/fileDownload';
 import type { CrossedStopRecord, DriverId, Lang, ToddlerRoutineConfig, TripDay, VehicleProfile } from '../types/trip';
 import { formatMinutes12h, parse24hMinutes } from './toddlerRoutineSync';
 
@@ -180,13 +181,9 @@ export function downloadGrandparentsOfflineHtml(params: {
 </body>
 </html>`;
 
-  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `kutch-yatra-grandparents-guide-${lang}.html`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadTextFile(
+    html,
+    `kutch-yatra-grandparents-guide-${lang}.html`,
+    'text/html;charset=utf-8',
+  );
 }

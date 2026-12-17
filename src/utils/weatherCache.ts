@@ -1,4 +1,5 @@
 import type { RouteWeatherResponse } from '../data/weatherStopsData';
+import { readLocalJson, writeLocalJson } from '../infrastructure/storage/localJsonStorage';
 
 const WEATHER_CACHE_STORAGE_KEY = 'kutch_yatra_weather_cache_v1';
 
@@ -22,21 +23,8 @@ function isValidWeatherPayload(value: unknown): value is RouteWeatherResponse {
   );
 }
 
-function readStore(): WeatherCacheStore {
-  if (typeof window === 'undefined') return {};
-  try {
-    const raw = window.localStorage.getItem(WEATHER_CACHE_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== 'object') return {};
-    return parsed as WeatherCacheStore;
-  } catch {
-    return {};
-  }
-}
-
 export function readWeatherCache(): CachedWeatherEntry | null {
-  const store = readStore();
+  const store = readLocalJson<WeatherCacheStore>(WEATHER_CACHE_STORAGE_KEY, {});
   if (store.latest && isValidWeatherPayload(store.latest.payload)) {
     return store.latest;
   }
@@ -53,11 +41,6 @@ export function writeWeatherCache(
     savedAt: new Date().toISOString(),
     payload,
   };
-  try {
-    const nextStore: WeatherCacheStore = { latest: entry };
-    window.localStorage.setItem(WEATHER_CACHE_STORAGE_KEY, JSON.stringify(nextStore));
-    return entry;
-  } catch {
-    return entry;
-  }
+  writeLocalJson(WEATHER_CACHE_STORAGE_KEY, { latest: entry } satisfies WeatherCacheStore);
+  return entry;
 }

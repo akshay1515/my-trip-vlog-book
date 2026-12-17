@@ -1,3 +1,8 @@
+export interface LatLngPoint {
+  lat: number;
+  lng: number;
+}
+
 export type InAppNavMode = 'point' | 'day';
 export type NearbyPitStopCategory = 'gas_station' | 'restaurant' | 'medical' | 'atm';
 

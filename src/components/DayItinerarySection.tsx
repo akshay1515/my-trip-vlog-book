@@ -1,37 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowDown,
-  ArrowUp,
   Baby,
-  Camera,
   Check,
   CheckCircle2,
-  Circle,
   Clock,
-  Coffee,
-  Edit3,
   Expand,
-  Eye,
-  EyeOff,
-  Film,
   Flag,
   Fuel,
-  ImagePlus,
   MapPin,
-  Moon,
   Navigation,
   Play,
   Plus,
-  Repeat,
   RotateCcw,
   SlidersHorizontal,
   Thermometer,
-  Trash2,
-  Utensils,
   X,
 } from 'lucide-react';
-import { UI_COPY, buildOpenStreetMapUrl, t, tr } from '../data/tripData';
+import { UI_COPY, t, tr } from '../data/tripData';
 import type { InAppNavTarget } from '../types/navigation';
 import type {
   CrossedStopRecord,
@@ -41,25 +27,21 @@ import type {
   GalleryMediaItem,
   JourneyStatus,
   Lang,
-  StopKind,
   StopScheduleOverride,
   ToddlerRoutineConfig,
   TripDay,
   TripStop,
 } from '../types/trip';
 import type { AddCustomStopInput } from '../hooks/useTripStorage';
-import {
-  analyzeDayToddlerSync,
-  formatMinutes12h,
-  parse24hMinutes,
-} from '../utils/toddlerRoutineSync';
-import { CaricatureAvatar } from './Caricatures';
+import { analyzeDayToddlerSync } from '../utils/toddlerRoutineSync';
 import {
   ParallaxImage,
-  ParallaxStopCard,
   ParallaxTimelineTrack,
 } from './ParallaxLayer';
 import { RannUtsavScheduleWidget } from './RannUtsavScheduleWidget';
+import { ItineraryOverviewTable } from './itinerary/ItineraryOverviewTable';
+import { DayCustomizersPanel } from './itinerary/DayCustomizersPanel';
+import { StopTimelineCard } from './itinerary/StopTimelineCard';
 
 interface DayItinerarySectionProps {
   lang: Lang;
@@ -92,16 +74,6 @@ interface DayItinerarySectionProps {
   onResetToddlerRoutine: () => void;
   onNavigateInApp: (target: InAppNavTarget) => void;
 }
-
-const STOP_KIND_OPTIONS: StopKind[] = [
-  'departure',
-  'break',
-  'sightseeing',
-  'temple',
-  'cng',
-  'stay',
-  'arrival',
-];
 
 export function DayItinerarySection({
   lang,
@@ -139,7 +111,6 @@ export function DayItinerarySection({
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [editingDayPanel, setEditingDayPanel] = useState(false);
   const [addingStopPanel, setAddingStopPanel] = useState(false);
-  const [editingStopId, setEditingStopId] = useState<string | null>(null);
   const [editingRoutinePanel, setEditingRoutinePanel] = useState(false);
   const [showOverviewTable, setShowOverviewTable] = useState(false);
   const [recentlyAddedStopId, setRecentlyAddedStopId] = useState<string | null>(null);
@@ -150,20 +121,6 @@ export function DayItinerarySection({
   const [dayStayDraft, setDayStayDraft] = useState('');
   const [dayStayStatusDraft, setDayStayStatusDraft] = useState<'confirmed' | 'book' | 'home'>('confirmed');
   const [dayKmDraft, setDayKmDraft] = useState('');
-
-  // Add stop form state
-  const [newStopTitle, setNewStopTitle] = useState('');
-  const [newStopTime, setNewStopTime] = useState('');
-  const [newStopKind, setNewStopKind] = useState<StopKind>('sightseeing');
-  const [newStopNote, setNewStopNote] = useState('');
-  const [addingStopBusy, setAddingStopBusy] = useState(false);
-
-  // Inline stop edit draft state
-  const [stopTimeDraft, setStopTimeDraft] = useState('');
-  const [stopTitleDraft, setStopTitleDraft] = useState('');
-  const [stopSubtitleDraft, setStopSubtitleDraft] = useState('');
-  const [stopDurationDraft, setStopDurationDraft] = useState('');
-  const [stopKindDraft, setStopKindDraft] = useState<StopKind>('sightseeing');
 
   const activeDay = tripDays.find((d) => d.dayNumber === selectedDay) ?? tripDays[0];
   const hiddenStopsForActiveDay = hiddenStopsByDay[activeDay.dayNumber] ?? [];
@@ -199,55 +156,14 @@ export function DayItinerarySection({
     return () => window.clearTimeout(timeout);
   }, [recentlyAddedStopId]);
 
-  const handleCreateStop = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newStopTitle.trim().length < 2) return;
-    setAddingStopBusy(true);
-    try {
-      const created = (await onAddCustomStop({
-        dayNumber: activeDay.dayNumber,
-        title: newStopTitle.trim(),
-        time: newStopTime.trim() || 'Flexible',
-        kind: newStopKind,
-        note: newStopNote.trim(),
-      })) as CustomTripStop | undefined;
-      setNewStopTitle('');
-      setNewStopTime('');
-      setNewStopNote('');
-      setAddingStopPanel(false);
-      if (created?.id) {
-        setRecentlyAddedStopId(created.id);
-        window.setTimeout(() => {
-          document.getElementById(`stop-${created.id}`)?.scrollIntoView({
-            behavior: prefersReducedMotion ? 'auto' : 'smooth',
-            block: 'center',
-          });
-        }, 140);
-      }
-    } finally {
-      setAddingStopBusy(false);
-    }
-  };
-
-  const startEditingStop = (stop: TripStop) => {
-    setEditingStopId(stop.id);
-    setStopTimeDraft(stop.time);
-    setStopTitleDraft(t(stop.title, lang));
-    setStopSubtitleDraft(t(stop.subtitle, lang));
-    setStopDurationDraft(t(stop.durationLabel, lang));
-    setStopKindDraft(stop.kind);
-  };
-
-  const handleSaveStopEdit = (e: React.FormEvent, stopId: string) => {
-    e.preventDefault();
-    onUpdateStopOverride(stopId, {
-      time: stopTimeDraft.trim() || undefined,
-      title: stopTitleDraft.trim() || undefined,
-      subtitle: stopSubtitleDraft.trim(),
-      durationLabel: stopDurationDraft.trim() || undefined,
-      kind: stopKindDraft,
-    });
-    setEditingStopId(null);
+  const handleStopAdded = (stopId: string) => {
+    setRecentlyAddedStopId(stopId);
+    window.setTimeout(() => {
+      document.getElementById(`stop-${stopId}`)?.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'center',
+      });
+    }, 140);
   };
 
   useEffect(() => {
@@ -327,22 +243,6 @@ export function DayItinerarySection({
     if (hrs === 0) return `${rem}m`;
     if (rem === 0) return `${hrs}h`;
     return `${hrs}h ${rem}m`;
-  };
-
-  const formatCrossedTime = (iso: string) => {
-    try {
-      return new Date(iso).toLocaleDateString(
-        lang === 'gu' ? 'gu-IN' : lang === 'hi' ? 'hi-IN' : 'en-IN',
-        {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        },
-      );
-    } catch {
-      return '';
-    }
   };
 
   return (
@@ -440,112 +340,14 @@ export function DayItinerarySection({
 
         {/* Collapsible Master Trip Overview & Accommodation Summary Table */}
         {showOverviewTable && (
-        <div className="mb-6 bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] overflow-hidden">
-          <div className="px-5 py-3 border-b border-[#EFE8DA] dark:border-[#302A24] flex items-center justify-between gap-4">
-            <h3 className="font-display text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-              {t(UI_COPY.itinerary.overviewTitle, lang)}
-            </h3>
-            <span className="font-mono-num text-xs text-[#847A6D] dark:text-[#9A9083]">
-              {tr(lang, '19–24 Dec 2026 · ~1,490 km', '૧૯–૨૪ ડિસે. ૨૦૨૬ · ~૧,૪૯૦ કિમી', '19–24 दिसं 2026 · ~1,490 किमी')}
-            </span>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse min-w-[760px]">
-              <thead>
-                <tr className="border-b border-[#EFE8DA] dark:border-[#302A24] text-[11px] font-semibold text-[#847A6D] dark:text-[#9A9083] bg-[#FAF8F4] dark:bg-[#231F1B]">
-                  <th className="py-2.5 px-4">{t(UI_COPY.itinerary.overviewCols.dateDay, lang)}</th>
-                  <th className="py-2.5 px-4">{t(UI_COPY.itinerary.overviewCols.route, lang)}</th>
-                  <th className="py-2.5 px-4">{t(UI_COPY.itinerary.overviewCols.drive, lang)}</th>
-                  <th className="py-2.5 px-4">{t(UI_COPY.itinerary.overviewCols.focus, lang)}</th>
-                  <th className="py-2.5 px-4">{tr(lang, 'Crossed', 'પૂર્ણ', 'पूर्ण')}</th>
-                  <th className="py-2.5 px-4">{t(UI_COPY.itinerary.overviewCols.stay, lang)}</th>
-                  <th className="py-2.5 px-4 text-right">{tr(lang, 'Full Route', 'પૂરો રૂટ', 'पूरा रूट')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#EFE8DA] dark:divide-[#302A24] text-xs sm:text-[13px]">
-                {tripDays.map((day) => {
-                  const isSelected = day.dayNumber === selectedDay;
-                  const crossedCount = day.stops.filter((s) => Boolean(crossedStops[s.id])).length;
-                  const allDone = day.stops.length > 0 && crossedCount === day.stops.length;
-                  const stayColor =
-                    day.stayStatus === 'confirmed'
-                      ? 'text-[#2E634D] dark:text-[#6EC29E]'
-                      : day.stayStatus === 'book'
-                        ? 'text-[#C4452B] dark:text-[#F07C62]'
-                        : 'text-[#1D3557] dark:text-[#88B4EB]';
-
-                  return (
-                    <tr
-                      key={day.dayNumber}
-                      onClick={() => onSelectDay(day.dayNumber)}
-                      className={`cursor-pointer transition-colors ${
-                        isSelected
-                          ? 'bg-[#F5EFE4] dark:bg-[#2A241E]'
-                          : 'hover:bg-[#FAF8F4] dark:hover:bg-[#231F1B]'
-                      }`}
-                    >
-                      <td className="py-3 px-4 font-semibold text-[#1D3557] dark:text-[#88B4EB] whitespace-nowrap font-mono-num">
-                        {t(day.dateShort, lang)}
-                      </td>
-                      <td className="py-3 px-4 text-[#3E3832] dark:text-[#D5CCC0]">
-                        <span>{t(day.routeSummary, lang)}</span>
-                        <span className="ml-1.5 font-mono-num text-[#847A6D] dark:text-[#9A9083] whitespace-nowrap">
-                          (~{day.totalKm} km)
-                        </span>
-                      </td>
-                      <td className="py-3 px-4 font-mono-num text-[#5E564C] dark:text-[#B5AA9B] whitespace-nowrap">
-                        ~{day.pureDriveHours} hrs
-                      </td>
-                      <td className="py-3 px-4 font-medium text-[#1D1A17] dark:text-[#F4EFE6] whitespace-nowrap">
-                        {t(day.focusLabel, lang)}
-                      </td>
-                      <td className="py-3 px-4 font-mono-num whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center gap-1 font-semibold ${
-                            allDone
-                              ? 'text-[#2E634D] dark:text-[#6EC29E]'
-                              : crossedCount > 0
-                                ? 'text-[#C97D20] dark:text-[#F4B972]'
-                                : 'text-[#847A6D] dark:text-[#9A9083]'
-                          }`}
-                        >
-                          {allDone && <CheckCircle2 className="w-3.5 h-3.5" />}
-                          {crossedCount}/{day.stops.length}
-                        </span>
-                      </td>
-                      <td className={`py-3 px-4 font-semibold whitespace-nowrap ${stayColor}`}>
-                        {t(day.stayBase, lang)}
-                      </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onNavigateInApp({
-                              mode: 'day',
-                              dayNumber: day.dayNumber,
-                              nonce: Date.now(),
-                            });
-                          }}
-                          title={tr(
-                            lang,
-                            `Navigate all ${day.stops.length} stops of Day ${day.dayNumber} inside the app`,
-                            `દિવસ ${day.dayNumber} ના તમામ ${day.stops.length} સ્થળો એપની અંદર નેવિગેટ કરો`,
-                            `दिन ${day.dayNumber} के सभी ${day.stops.length} स्थान ऐप के अंदर नेविगेट करें`,
-                          )}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] hover:bg-[#1D3557] dark:hover:bg-[#2A4D7D] hover:text-[#FAF8F4] hover:border-[#1D3557] dark:hover:border-[#2A4D7D] text-[#1D3557] dark:text-[#9BC0EE] text-xs font-semibold transition-colors cursor-pointer"
-                        >
-                          <Navigation className="w-3 h-3" />
-                          <span>{tr(lang, 'Navigate', 'નેવિગેટ', 'नेविगेट')}</span>
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+          <ItineraryOverviewTable
+            lang={lang}
+            tripDays={tripDays}
+            selectedDay={selectedDay}
+            crossedStops={crossedStops}
+            onSelectDay={onSelectDay}
+            onNavigateInApp={onNavigateInApp}
+          />
         )}
 
         {/* Clean Segmented Day Selector */}
@@ -850,7 +652,6 @@ export function DayItinerarySection({
                     onClick={() => {
                       onResetDaySchedule(activeDay.dayNumber);
                       setEditingDayPanel(false);
-                      setEditingStopId(null);
                     }}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E4DBCB] dark:border-[#3A332B] text-xs font-medium text-[#5E564C] dark:text-[#B5AA9B] hover:text-[#1D1A17] dark:hover:text-[#F4EFE6] hover:bg-[#FAF8F4] dark:hover:bg-[#231F1B] transition-colors whitespace-nowrap cursor-pointer"
                   >
@@ -860,762 +661,60 @@ export function DayItinerarySection({
                 </div>
               </div>
 
-              {/* Inline Add Stop Form */}
-              {addingStopPanel && (
-                <form
-                  onSubmit={handleCreateStop}
-                  className="pt-4 border-t border-[#EFE8DA] dark:border-[#302A24] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
-                >
-                  <div className="sm:col-span-4">
-                    <label htmlFor="new-stop-title" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Place / Stop Name', 'સ્થળનું નામ', 'स्थान / स्टॉप का नाम')}
-                    </label>
-                    <input
-                      id="new-stop-title"
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={newStopTitle}
-                      onChange={(e) => setNewStopTitle(e.target.value)}
-                      placeholder={tr(lang, 'e.g. Bhujodi Craft Village', 'દા.ત. ભુજોડી હસ્તકલા ગામ', 'उदा. भुजोड़ी हस्तकला गाँव')}
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="new-stop-time" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Time', 'સમય', 'समय')}
-                    </label>
-                    <input
-                      id="new-stop-time"
-                      type="text"
-                      maxLength={32}
-                      value={newStopTime}
-                      onChange={(e) => setNewStopTime(e.target.value)}
-                      placeholder="4:00 PM"
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="new-stop-kind" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Type', 'પ્રકાર', 'प्रकार')}
-                    </label>
-                    <select
-                      id="new-stop-kind"
-                      value={newStopKind}
-                      onChange={(e) => setNewStopKind(e.target.value as StopKind)}
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    >
-                      {STOP_KIND_OPTIONS.map((k) => (
-                        <option key={k} value={k}>
-                          {t(UI_COPY.itinerary.stopTypes[k], lang)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="new-stop-note" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Quick Note', 'નોંધ', 'संक्षिप्त नोट')}
-                    </label>
-                    <input
-                      id="new-stop-note"
-                      type="text"
-                      maxLength={200}
-                      value={newStopNote}
-                      onChange={(e) => setNewStopNote(e.target.value)}
-                      placeholder={tr(lang, 'Optional note', 'વૈકલ્પિક', 'वैकल्पिक')}
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <button
-                      type="submit"
-                      disabled={addingStopBusy}
-                      className="w-full px-3 py-2 rounded-lg bg-[#2E634D] text-white text-xs font-semibold hover:bg-[#234E3C] disabled:opacity-50 transition-colors cursor-pointer"
-                    >
-                      {addingStopBusy ? '...' : tr(lang, 'Save Stop', 'ઉમેરો', 'स्थान सहेजें')}
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Inline Day Metadata & Overnight Stay Editor */}
-              {editingDayPanel && (
-                <form
-                  onSubmit={handleSaveDayOverride}
-                  className="pt-4 border-t border-[#EFE8DA] dark:border-[#302A24] grid grid-cols-1 sm:grid-cols-12 gap-3 items-end"
-                >
-                  <div className="sm:col-span-2">
-                    <label htmlFor="edit-day-date" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Date Label', 'તારીખ', 'तिथि')}
-                    </label>
-                    <input
-                      id="edit-day-date"
-                      type="text"
-                      maxLength={40}
-                      value={dayDateDraft}
-                      onChange={(e) => setDayDateDraft(e.target.value)}
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <label htmlFor="edit-day-title" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Day Title', 'દિવસ શીર્ષક', 'दिन का शीर्षक')}
-                    </label>
-                    <input
-                      id="edit-day-title"
-                      type="text"
-                      maxLength={120}
-                      value={dayTitleDraft}
-                      onChange={(e) => setDayTitleDraft(e.target.value)}
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    />
-                  </div>
-                  <div className="sm:col-span-3">
-                    <label htmlFor="edit-day-stay" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Overnight Hotel / Stay', 'રાત્રિ રોકાણ / હોટેલ', 'रात्रि विश्राम / होटल')}
-                    </label>
-                    <input
-                      id="edit-day-stay"
-                      type="text"
-                      maxLength={120}
-                      value={dayStayDraft}
-                      onChange={(e) => setDayStayDraft(e.target.value)}
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label htmlFor="edit-day-status" className="block text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6] mb-1">
-                      {tr(lang, 'Booking', 'બુકિંગ', 'बुकिंग')}
-                    </label>
-                    <select
-                      id="edit-day-status"
-                      value={dayStayStatusDraft}
-                      onChange={(e) =>
-                        setDayStayStatusDraft(e.target.value as 'confirmed' | 'book' | 'home')
-                      }
-                      className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                    >
-                      <option value="confirmed">{t(UI_COPY.itinerary.stayStatusLabels.confirmed, lang)}</option>
-                      <option value="book">{t(UI_COPY.itinerary.stayStatusLabels.book, lang)}</option>
-                      <option value="home">{t(UI_COPY.itinerary.stayStatusLabels.home, lang)}</option>
-                    </select>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <button
-                      type="submit"
-                      className="w-full px-3 py-2 rounded-lg bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] text-xs font-semibold hover:bg-[#162944] dark:hover:bg-[#345C92] transition-colors cursor-pointer"
-                    >
-                      {tr(lang, 'Save Day', 'સાચવો', 'सहेजें')}
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {/* Restore Hidden Stops Bar */}
-              {hiddenStopsForActiveDay.length > 0 && (
-                <div className="pt-3 border-t border-[#EFE8DA] dark:border-[#302A24] flex flex-wrap items-center gap-2 text-xs">
-                  <span className="text-[#847A6D] dark:text-[#9A9083] font-medium">
-                    {tr(
-                      lang,
-                      `Hidden stops (${hiddenStopsForActiveDay.length}):`,
-                      `છુપાવેલા સ્થળો (${hiddenStopsForActiveDay.length}):`,
-                      `छिपाए गए स्थान (${hiddenStopsForActiveDay.length}):`,
-                    )}
-                  </span>
-                  {hiddenStopsForActiveDay.map((hs) => (
-                    <button
-                      key={hs.id}
-                      type="button"
-                      onClick={() => onToggleHideStop(hs.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#F2ECE1] dark:bg-[#231F1B] text-[#1D3557] dark:text-[#88B4EB] hover:bg-[#E4DBCB] dark:hover:bg-[#2E2924] transition-colors cursor-pointer"
-                    >
-                      <Eye className="w-3 h-3" />
-                      <span>{t(hs.title, lang)}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {/* Customizable Toddler Routine Form (expanded on click) */}
-              {editingRoutinePanel && (
-                <div className="pt-4 border-t border-[#EFE8DA] dark:border-[#302A24] space-y-3">
-                  <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#5E564C] dark:text-[#B5AA9B] pb-2">
-                    <span>
-                      <strong className="dark:text-[#F4EFE6]">{tr(lang, 'Milk:', 'દૂધ:', 'दूध:')}</strong>{' '}
-                      <span className="font-mono-num">{formatMinutes12h(parse24hMinutes(toddlerRoutine.morningMilkTime))}</span>
-                    </span>
-                    <span>
-                      <strong className="dark:text-[#F4EFE6]">{tr(lang, 'Lunch:', 'ભોજન:', 'लंच:')}</strong>{' '}
-                      <span className="font-mono-num">{formatMinutes12h(parse24hMinutes(toddlerRoutine.lunchTime))}</span>
-                    </span>
-                    <span>
-                      <strong className="dark:text-[#F4EFE6]">{tr(lang, 'Nap:', 'ઊંઘ:', 'झपकी:')}</strong>{' '}
-                      <span className="font-mono-num">{routineSync.napWindowLabel}</span>
-                    </span>
-                    <span>
-                      <strong className="dark:text-[#F4EFE6]">{tr(lang, 'Dinner:', 'રાત્રિભોજન:', 'डिनर:')}</strong>{' '}
-                      <span className="font-mono-num">{formatMinutes12h(parse24hMinutes(toddlerRoutine.dinnerTime))}</span>
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <div>
-                      <label htmlFor="tr-milk" className="block text-[11px] font-semibold text-[#5E564C] dark:text-[#B5AA9B] mb-1">
-                        {tr(lang, 'Morning Milk', 'સવારનું દૂધ', 'सुबह का दूध')}
-                      </label>
-                      <input
-                        id="tr-milk"
-                        type="time"
-                        value={toddlerRoutine.morningMilkTime}
-                        onChange={(e) => onUpdateToddlerRoutine({ morningMilkTime: e.target.value })}
-                        className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="tr-lunch" className="block text-[11px] font-semibold text-[#5E564C] dark:text-[#B5AA9B] mb-1">
-                        {tr(lang, 'Lunch Time', 'બપોરનું ભોજન', 'दोपहर का भोजन')}
-                      </label>
-                      <input
-                        id="tr-lunch"
-                        type="time"
-                        value={toddlerRoutine.lunchTime}
-                        onChange={(e) => onUpdateToddlerRoutine({ lunchTime: e.target.value })}
-                        className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="tr-nap" className="block text-[11px] font-semibold text-[#5E564C] dark:text-[#B5AA9B] mb-1">
-                        {tr(lang, 'Nap Start', 'ઊંઘનો સમય', 'झपकी शुरू')}
-                      </label>
-                      <input
-                        id="tr-nap"
-                        type="time"
-                        value={toddlerRoutine.napStartTime}
-                        onChange={(e) => onUpdateToddlerRoutine({ napStartTime: e.target.value })}
-                        className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="tr-nap-dur" className="block text-[11px] font-semibold text-[#5E564C] dark:text-[#B5AA9B] mb-1">
-                        {tr(lang, 'Nap Length', 'ઊંઘ કેટલી મિ.', 'झपकी अवधि')}
-                      </label>
-                      <select
-                        id="tr-nap-dur"
-                        value={toddlerRoutine.napDurationMin}
-                        onChange={(e) =>
-                          onUpdateToddlerRoutine({ napDurationMin: Number.parseInt(e.target.value, 10) || 90 })
-                        }
-                        className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                      >
-                        <option value={60}>60 min</option>
-                        <option value={90}>90 min</option>
-                        <option value={120}>120 min</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="tr-snack" className="block text-[11px] font-semibold text-[#5E564C] dark:text-[#B5AA9B] mb-1">
-                        {tr(lang, 'Evening Snack', 'સાંજનો નાસ્તો', 'शाम का स्नैक')}
-                      </label>
-                      <input
-                        id="tr-snack"
-                        type="time"
-                        value={toddlerRoutine.eveningSnackTime}
-                        onChange={(e) => onUpdateToddlerRoutine({ eveningSnackTime: e.target.value })}
-                        className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="tr-dinner" className="block text-[11px] font-semibold text-[#5E564C] dark:text-[#B5AA9B] mb-1">
-                        {tr(lang, 'Dinner Time', 'રાત્રિભોજન', 'रात का खाना')}
-                      </label>
-                      <input
-                        id="tr-dinner"
-                        type="time"
-                        value={toddlerRoutine.dinnerTime}
-                        onChange={(e) => onUpdateToddlerRoutine({ dinnerTime: e.target.value })}
-                        className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-2.5 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                      />
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#665E54] dark:text-[#A89E90]">
-                    <span>
-                      {t(routineSync.idealDepartureDetail, lang)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={onResetToddlerRoutine}
-                      className="text-xs font-medium text-[#1D3557] dark:text-[#88B4EB] hover:underline cursor-pointer"
-                    >
-                      {tr(lang, 'Reset Default Routine', 'ડિફૉલ્ટ સમય પર લાવો', 'डिफ़ॉल्ट रूटीन पर लौटें')}
-                    </button>
-                  </div>
-                </div>
-              )}
+              <DayCustomizersPanel
+                lang={lang}
+                activeDay={activeDay}
+                addingStopPanel={addingStopPanel}
+                editingDayPanel={editingDayPanel}
+                editingRoutinePanel={editingRoutinePanel}
+                hiddenStopsForActiveDay={hiddenStopsForActiveDay}
+                toddlerRoutine={toddlerRoutine}
+                routineSync={routineSync}
+                dayDateDraft={dayDateDraft}
+                dayTitleDraft={dayTitleDraft}
+                dayStayDraft={dayStayDraft}
+                dayStayStatusDraft={dayStayStatusDraft}
+                onChangeDayDateDraft={setDayDateDraft}
+                onChangeDayTitleDraft={setDayTitleDraft}
+                onChangeDayStayDraft={setDayStayDraft}
+                onChangeDayStayStatusDraft={setDayStayStatusDraft}
+                onSaveDayOverride={handleSaveDayOverride}
+                onAddCustomStop={onAddCustomStop}
+                onStopAdded={handleStopAdded}
+                onCloseAddStopPanel={() => setAddingStopPanel(false)}
+                onToggleHideStop={onToggleHideStop}
+                onUpdateToddlerRoutine={onUpdateToddlerRoutine}
+                onResetToddlerRoutine={onResetToddlerRoutine}
+              />
             </div>
 
             {/* Chronological Stop-by-Stop Timeline with Scroll-Linked Route Rail */}
             <ParallaxTimelineTrack key={`track-day-${activeDay.dayNumber}`}>
               <AnimatePresence initial={false}>
-                {activeDay.stops.map((stop, idx) => {
-                  const isBreak = stop.kind === 'break';
-                  const isCustom = Boolean(stop.isCustom);
-                  const isNewlyAdded = stop.id === recentlyAddedStopId;
-                  const currentDriver = stop.defaultDriver ? driverByStop[stop.id] ?? stop.defaultDriver : null;
-                  const crossedRecord = crossedStops[stop.id];
-                  const isCrossed = Boolean(crossedRecord);
-                  const stopMedia = mediaByStopId[stop.id] ?? [];
-                  const isEditingThisStop = editingStopId === stop.id;
-                  const stopCues = toddlerRoutine.enabled ? routineSync.cuesByStopId[stop.id] ?? [] : [];
-
-                  const cardSurfaceClass = isCrossed
-                    ? 'bg-[#F3F8F5] border-[#9EC5B2] dark:bg-[#14221C] dark:border-[#29493B]'
-                    : isCustom
-                      ? isBreak
-                        ? 'bg-[#FFFBF4] border-[#E5C996] dark:bg-[#231D13] dark:border-[#4D3B1D]'
-                        : 'bg-[#FFF9F6] border-[#E4C2B5] dark:bg-[#241815] dark:border-[#532B24]'
-                      : isBreak
-                        ? 'bg-[#FCF8EE] border-[#E5D3B3] dark:bg-[#211C13] dark:border-[#4D3B1D]'
-                        : 'bg-white border-[#E4DBCB] dark:bg-[#1B1815] dark:border-[#302A24]';
-
-                  const highlightRingClass = isNewlyAdded
-                    ? isBreak
-                      ? 'ring-2 ring-[#C97D20]/45'
-                      : 'ring-2 ring-[#C4452B]/40'
-                    : '';
-
-                  return (
-                    <motion.div
-                      key={stop.id}
-                      layout={prefersReducedMotion ? false : 'position'}
-                      initial={
-                        isCustom && !prefersReducedMotion
-                          ? { opacity: 0, y: 18, scale: 0.975 }
-                          : false
-                      }
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={
-                        prefersReducedMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, y: -10, scale: 0.97 }
-                      }
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0.01 }
-                          : { type: 'spring', stiffness: 320, damping: 26, mass: 0.75 }
-                      }
-                    >
-                      <ParallaxStopCard
-                        index={idx}
-                        isCrossed={isCrossed}
-                        isBreak={isBreak}
-                        isCustom={isCustom}
-                      >
-                        <article
-                          id={`stop-${stop.id}`}
-                          className={`rounded-2xl border p-5 sm:p-6 transition-all duration-300 ${cardSurfaceClass} ${highlightRingClass}`}
-                        >
-                        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-                          {/* Left Content Block */}
-                          <div className="flex-1 min-w-0">
-                            {/* Clean Inline Metadata Row (zero pill sandwiches) */}
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#665E54] dark:text-[#A89E90] mb-1.5">
-                              <span className="font-mono-num font-semibold text-[#1D3557] dark:text-[#88B4EB]">
-                                {String(idx + 1).padStart(2, '0')}. {stop.time}
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span className={isBreak ? 'font-semibold text-[#9A5810] dark:text-[#F4B972]' : 'font-medium text-[#5E564C] dark:text-[#B5AA9B]'}>
-                                {isBreak && <Coffee className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />}
-                                {t(UI_COPY.itinerary.stopTypes[stop.kind], lang)}
-                              </span>
-                              <span aria-hidden="true">·</span>
-                              <span className="font-mono-num">{t(stop.durationLabel, lang)}</span>
-                              {stop.hasCng && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-[#2E634D] dark:text-[#6EC29E] font-semibold inline-flex items-center gap-1">
-                                    <Fuel className="w-3.5 h-3.5" />
-                                    CNG
-                                  </span>
-                                </>
-                              )}
-                              {isCustom && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className={`font-semibold ${isBreak ? 'text-[#8A4F0B] dark:text-[#F4C983]' : 'text-[#9A3412] dark:text-[#F39B87]'}`}>
-                                    {isBreak
-                                      ? tr(lang, 'Custom Break', 'કસ્ટમ બ્રેક', 'कस्टम ब्रेक')
-                                      : tr(lang, 'Custom Halt', 'કસ્ટમ હોલ્ટ', 'कस्टम हॉल्ट')}
-                                  </span>
-                                </>
-                              )}
-                              {isNewlyAdded && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="font-bold uppercase tracking-wide text-[#C4452B] dark:text-[#F07C62] text-[11px]">
-                                    {tr(lang, 'New', 'નવું', 'नया')}
-                                  </span>
-                                </>
-                              )}
-                              {isCrossed && crossedRecord?.crossedAt && (
-                                <>
-                                  <span aria-hidden="true">·</span>
-                                  <span className="text-[#2E634D] dark:text-[#6EC29E] font-semibold inline-flex items-center gap-1">
-                                    <CheckCircle2 className="w-3.5 h-3.5" />
-                                    {tr(lang, 'Crossed', 'પૂર્ણ', 'पूर्ण')}{' '}
-                                    <span className="font-mono-num font-normal opacity-80">
-                                      ({formatCrossedTime(crossedRecord.crossedAt)})
-                                    </span>
-                                  </span>
-                                </>
-                              )}
-                              {stopCues.map((cue) => (
-                                <span
-                                  key={cue.kind}
-                                  className={`inline-flex items-center gap-1 font-semibold ${
-                                    cue.kind === 'nap'
-                                      ? 'text-[#1D3557] dark:text-[#88B4EB]'
-                                      : cue.kind === 'lunch' || cue.kind === 'dinner'
-                                        ? 'text-[#A23620] dark:text-[#F07C62]'
-                                        : 'text-[#9A5810] dark:text-[#F4B972]'
-                                  }`}
-                                >
-                                  <span aria-hidden="true" className="text-[#BDB3A1] dark:text-[#6A6054] font-normal">·</span>
-                                  {cue.kind === 'nap' ? (
-                                    <Moon className="w-3 h-3" />
-                                  ) : cue.kind === 'lunch' || cue.kind === 'dinner' ? (
-                                    <Utensils className="w-3 h-3" />
-                                  ) : (
-                                    <Baby className="w-3 h-3" />
-                                  )}
-                                  <span>{t(cue.label, lang)}</span>
-                                </span>
-                              ))}
-                            </div>
-
-                        {isEditingThisStop ? (
-                          <form
-                            onSubmit={(e) => handleSaveStopEdit(e, stop.id)}
-                            className="my-2 p-4 rounded-xl bg-[#FAF8F4] dark:bg-[#231F1B] border border-[#D8CDB9] dark:border-[#3A332B] space-y-3"
-                          >
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                              <input
-                                type="text"
-                                value={stopTimeDraft}
-                                onChange={(e) => setStopTimeDraft(e.target.value)}
-                                placeholder={tr(lang, 'Time (e.g. 9:30 AM)', 'સમય (જેમ કે 9:30 AM)', 'समय (उदा. 9:30 AM)')}
-                                className="rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#1B1815] px-3 py-1.5 text-xs font-mono-num text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                              />
-                              <input
-                                type="text"
-                                value={stopDurationDraft}
-                                onChange={(e) => setStopDurationDraft(e.target.value)}
-                                placeholder={tr(lang, 'Duration (e.g. 45 min)', 'સમયગાળો (જેમ કે 45 મિનિટ)', 'अवधि (उदा. 45 मिनट)')}
-                                className="rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#1B1815] px-3 py-1.5 text-xs text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                              />
-                              <select
-                                value={stopKindDraft}
-                                onChange={(e) => setStopKindDraft(e.target.value as StopKind)}
-                                className="rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#1B1815] px-2.5 py-1.5 text-xs text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                              >
-                                {STOP_KIND_OPTIONS.map((k) => (
-                                  <option key={k} value={k}>
-                                    {t(UI_COPY.itinerary.stopTypes[k], lang)}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <input
-                              type="text"
-                              required
-                              value={stopTitleDraft}
-                              onChange={(e) => setStopTitleDraft(e.target.value)}
-                              placeholder={tr(lang, 'Stop title', 'સ્થળનું નામ', 'स्थान का नाम')}
-                              className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#1B1815] px-3 py-2 text-sm font-semibold text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                            />
-                            <input
-                              type="text"
-                              value={stopSubtitleDraft}
-                              onChange={(e) => setStopSubtitleDraft(e.target.value)}
-                              placeholder={tr(lang, 'Subtitle / custom note', 'પેટાશીર્ષક / નોંધ', 'उपशीर्षक / नोट')}
-                              className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#1B1815] px-3 py-1.5 text-xs text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
-                            />
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="submit"
-                                className="px-3.5 py-1.5 rounded-lg bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] text-xs font-semibold hover:bg-[#162944] dark:hover:bg-[#345C92] cursor-pointer"
-                              >
-                                {tr(lang, 'Save Changes', 'ફેરફાર સાચવો', 'बदलाव सहेजें')}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingStopId(null)}
-                                className="px-3 py-1.5 rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] text-xs text-[#5E564C] dark:text-[#B5AA9B] hover:text-[#1D1A17] dark:hover:text-[#F4EFE6] cursor-pointer"
-                              >
-                                {tr(lang, 'Cancel', 'રદ કરો', 'रद्द करें')}
-                              </button>
-                            </div>
-                          </form>
-                        ) : (
-                          <>
-                            <h4
-                              className={`font-display text-xl font-semibold ${
-                                isCrossed ? 'text-[#204938] dark:text-[#8CD4B5]' : 'text-[#1D1A17] dark:text-[#F4EFE6]'
-                              }`}
-                            >
-                              {t(stop.title, lang)}
-                            </h4>
-                            <p className="text-xs sm:text-sm text-[#847A6D] dark:text-[#9A9083] mt-0.5">
-                              {t(stop.subtitle, lang)}
-                            </p>
-                            <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#3E3832] dark:text-[#D5CCC0] max-w-3xl">
-                              {t(stop.description, lang)}
-                            </p>
-                          </>
-                        )}
-
-                        {/* Attached Family Photos & Videos Preview Strip */}
-                        {stopMedia.length > 0 && (
-                          <div className="mt-4 pt-3 border-t border-[#E4DBCB]/80 dark:border-[#302A24]">
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                              <span className="text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB] inline-flex items-center gap-1.5">
-                                <Camera className="w-3.5 h-3.5 text-[#C4452B] dark:text-[#F07C62]" />
-                                {tr(
-                                  lang,
-                                  `${stopMedia.length} Attached ${stopMedia.length === 1 ? 'Memory' : 'Memories'}`,
-                                  `${stopMedia.length} જોડેલ ફોટા / વિડિયો`,
-                                  `${stopMedia.length} संलग्न फ़ोटो / वीडियो`,
-                                )}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => onQuickAddMedia(activeDay.dayNumber, stop.id)}
-                                className="text-[11px] font-semibold text-[#C4452B] dark:text-[#F07C62] hover:underline cursor-pointer"
-                              >
-                                {tr(lang, '+ Add more', '+ વધુ ઉમેરો', '+ और जोड़ें')}
-                              </button>
-                            </div>
-                            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                              {stopMedia.map((media) => (
-                                <button
-                                  key={media.id}
-                                  type="button"
-                                  onClick={() => onOpenGalleryMedia(media.id)}
-                                  className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#E4DBCB] dark:border-[#3A332B] bg-[#1D1A17] shrink-0 group cursor-pointer"
-                                  title={media.caption || t(stop.title, lang)}
-                                >
-                                  {media.mediaType === 'video' ? (
-                                    <>
-                                      <video
-                                        src={media.url}
-                                        muted
-                                        playsInline
-                                        preload="metadata"
-                                        className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform"
-                                      />
-                                      <span className="absolute inset-0 flex items-center justify-center bg-black/30">
-                                        <Film className="w-4 h-4 text-white" />
-                                      </span>
-                                    </>
-                                  ) : (
-                                    <img
-                                      src={media.url}
-                                      alt={media.caption || t(stop.title, lang)}
-                                      referrerPolicy="no-referrer"
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                    />
-                                  )}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Practical Family Cues */}
-                        <div className="mt-4 pt-3 border-t border-[#EAE2D3] dark:border-[#302A24] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs leading-relaxed">
-                          <div className="text-[#5E564C] dark:text-[#B5AA9B]">
-                            <span className="font-semibold text-[#C97D20] dark:text-[#F4B972]">
-                              {t(UI_COPY.itinerary.toddlerCue, lang)}:{' '}
-                            </span>
-                            {t(stop.toddlerTip, lang)}
-                          </div>
-
-                          {stop.elderTip && (
-                            <div className="text-[#5E564C] dark:text-[#B5AA9B]">
-                              <span className="font-semibold text-[#2E634D] dark:text-[#6EC29E]">
-                                {t(UI_COPY.itinerary.elderCue, lang)}:{' '}
-                              </span>
-                              {t(stop.elderTip, lang)}
-                            </div>
-                          )}
-
-                          {stop.cngNote && (
-                            <div className="flex items-start gap-2 text-[#2E634D] dark:text-[#6EC29E] sm:col-span-2 pt-2 border-t border-[#EFE8DA] dark:border-[#302A24]">
-                              <Fuel className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                              <div>
-                                <span className="font-semibold">{t(UI_COPY.itinerary.cngAlert, lang)}: </span>
-                                {t(stop.cngNote, lang)}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Right Functional Action Controls */}
-                      <div className="flex flex-wrap md:flex-col items-center md:items-end gap-2.5 shrink-0 pt-2 md:pt-0">
-                        {/* Primary Mark Crossed Toggle */}
-                        <button
-                          type="button"
-                          onClick={() => onToggleStopCrossed(stop.id)}
-                          className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                            isCrossed
-                              ? 'bg-[#2E634D] dark:bg-[#2E634D] text-[#FAF8F4] hover:bg-[#24503E]'
-                              : 'bg-white dark:bg-[#231F1B] border border-[#2E634D]/45 dark:border-[#29493B] text-[#2E634D] dark:text-[#8CD4B5] hover:bg-[#EEF5F1] dark:hover:bg-[#162921]'
-                          }`}
-                        >
-                          {isCrossed ? (
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          ) : (
-                            <Circle className="w-3.5 h-3.5" />
-                          )}
-                          <span>
-                            {isCrossed
-                              ? tr(lang, 'Crossed', 'પૂર્ણ થયું', 'पूर्ण हुआ')
-                              : tr(lang, 'Mark Crossed', 'પૂર્ણ માર્ક કરો', 'पूर्ण चिह्नित करें')}
-                          </span>
-                        </button>
-
-                        {/* Quick Attach Photo/Video to this Place */}
-                        <button
-                          type="button"
-                          onClick={() => onQuickAddMedia(activeDay.dayNumber, stop.id)}
-                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E4DBCB] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] hover:bg-[#F2ECE1] dark:hover:bg-[#2E2924] text-xs font-medium text-[#C4452B] dark:text-[#F07C62] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          <ImagePlus className="w-3.5 h-3.5" />
-                          <span>{tr(lang, 'Add Photos / Video', 'ફોટો / વિડિયો ઉમેરો', 'फ़ोटो / वीडियो जोड़ें')}</span>
-                        </button>
-
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              onNavigateInApp({
-                                mode: 'point',
-                                dayNumber: activeDay.dayNumber,
-                                destinationQuery: stop.mapsQuery,
-                                destinationLabel: t(stop.title, lang),
-                                originQuery: idx > 0 ? activeDay.stops[idx - 1].mapsQuery : undefined,
-                                originLabel:
-                                  idx > 0 ? t(activeDay.stops[idx - 1].title, lang) : undefined,
-                                preferGpsOrigin: idx === 0,
-                                stopId: stop.id,
-                                nonce: Date.now(),
-                              })
-                            }
-                            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] text-xs font-medium hover:bg-[#162944] dark:hover:bg-[#345C92] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                          >
-                            <Navigation className="w-3.5 h-3.5" />
-                            <span>{t(UI_COPY.itinerary.mapsCta, lang)}</span>
-                          </button>
-                          <a
-                            href={buildOpenStreetMapUrl(stop.mapsQuery)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title={tr(lang, 'Open in OpenStreetMap', 'OpenStreetMap માં ખોલો', 'OpenStreetMap में खोलें')}
-                            className="p-2 rounded-lg border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[#5E564C] dark:text-[#B5AA9B] hover:text-[#1D3557] dark:hover:text-[#9BC0EE] hover:bg-[#FAF8F4] dark:hover:bg-[#2E2924] transition-colors shrink-0"
-                          >
-                            <MapPin className="w-3.5 h-3.5" />
-                          </a>
-                        </div>
-
-                        {currentDriver && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleDriver(stop.id)}
-                            title={tr(
-                              lang,
-                              'Click to swap driver between Me and FIL',
-                              'ડ્રાઇવર બદલવા ક્લિક કરો',
-                              'मेरे और पापा के बीच ड्राइवर बदलने के लिए क्लिक करें',
-                            )}
-                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E4DBCB] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] hover:bg-[#F2ECE1] dark:hover:bg-[#2E2924] hover:border-[#1D3557]/40 dark:hover:border-[#88B4EB]/50 text-xs font-medium text-[#1D1A17] dark:text-[#F4EFE6] transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-2xs"
-                          >
-                            <CaricatureAvatar
-                              role={currentDriver}
-                              size={28}
-                              animate={false}
-                              variant="sticker"
-                              tilt={currentDriver === 'me' ? -3 : 3}
-                            />
-                            <div className="text-left leading-tight">
-                              <span className="block text-[10px] text-[#847A6D] dark:text-[#9A9083]">
-                                {t(UI_COPY.itinerary.driverLabel, lang)}
-                              </span>
-                              <span className="font-semibold text-[#1D3557] dark:text-[#88B4EB]">
-                                {currentDriver === 'me'
-                                  ? t(UI_COPY.itinerary.me, lang)
-                                  : t(UI_COPY.itinerary.fil, lang)}
-                              </span>
-                            </div>
-                            <Repeat className="w-3.5 h-3.5 text-[#C4452B] dark:text-[#F07C62] ml-0.5" />
-                          </button>
-                        )}
-
-                        {/* Inline Schedule Reorder, Edit & Hide Controls */}
-                        <div className="flex items-center gap-1 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => onMoveStopOrder(activeDay.dayNumber, stop.id, 'up')}
-                            disabled={idx === 0}
-                            title={tr(lang, 'Move earlier in day', 'ઉપર ખસેડો', 'ऊपर ले जाएँ')}
-                            className="p-1.5 rounded-md border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[#5E564C] dark:text-[#B5AA9B] hover:text-[#1D1A17] dark:hover:text-[#F4EFE6] disabled:opacity-35 transition-colors cursor-pointer"
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onMoveStopOrder(activeDay.dayNumber, stop.id, 'down')}
-                            disabled={idx === activeDay.stops.length - 1}
-                            title={tr(lang, 'Move later in day', 'નીચે ખસેડો', 'नीचे ले जाएँ')}
-                            className="p-1.5 rounded-md border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[#5E564C] dark:text-[#B5AA9B] hover:text-[#1D1A17] dark:hover:text-[#F4EFE6] disabled:opacity-35 transition-colors cursor-pointer"
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              isEditingThisStop ? setEditingStopId(null) : startEditingStop(stop)
-                            }
-                            title={tr(lang, 'Edit time or title', 'સમય કે નામ બદલો', 'समय या नाम बदलें')}
-                            className="p-1.5 rounded-md border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[#1D3557] dark:text-[#88B4EB] hover:bg-[#EAEFF5] dark:hover:bg-[#1E2E42] transition-colors cursor-pointer"
-                          >
-                            <Edit3 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => onToggleHideStop(stop.id)}
-                            title={tr(lang, 'Skip / hide stop from schedule', 'સ્થળ છુપાવો', 'स्थान छिपाएँ')}
-                            className="p-1.5 rounded-md border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[#847A6D] dark:text-[#9A9083] hover:text-[#C4452B] dark:hover:text-[#F07C62] transition-colors cursor-pointer"
-                          >
-                            <EyeOff className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-
-                        {stop.isCustom && (
-                          <button
-                            type="button"
-                            onClick={() => onRemoveCustomStop(stop.id)}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#847A6D] dark:text-[#9A9083] hover:text-[#C4452B] dark:hover:text-[#F07C62] transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>{tr(lang, 'Remove Added Place', 'ઉમેરેલ સ્થળ હટાવો', 'जोड़ा गया स्थान हटाएँ')}</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    </article>
-                  </ParallaxStopCard>
-                  </motion.div>
-                );
-              })}
+                {activeDay.stops.map((stop, idx) => (
+                  <StopTimelineCard
+                    key={stop.id}
+                    lang={lang}
+                    activeDay={activeDay}
+                    stop={stop}
+                    idx={idx}
+                    prefersReducedMotion={prefersReducedMotion}
+                    isNewlyAdded={stop.id === recentlyAddedStopId}
+                    currentDriver={stop.defaultDriver ? driverByStop[stop.id] ?? stop.defaultDriver : null}
+                    crossedRecord={crossedStops[stop.id]}
+                    stopMedia={mediaByStopId[stop.id] ?? []}
+                    stopCues={toddlerRoutine.enabled ? routineSync.cuesByStopId[stop.id] ?? [] : []}
+                    onToggleStopCrossed={onToggleStopCrossed}
+                    onQuickAddMedia={onQuickAddMedia}
+                    onOpenGalleryMedia={onOpenGalleryMedia}
+                    onNavigateInApp={onNavigateInApp}
+                    onToggleDriver={onToggleDriver}
+                    onMoveStopOrder={onMoveStopOrder}
+                    onUpdateStopOverride={onUpdateStopOverride}
+                    onToggleHideStop={onToggleHideStop}
+                    onRemoveCustomStop={onRemoveCustomStop}
+                  />
+                ))}
               </AnimatePresence>
             </ParallaxTimelineTrack>
 

@@ -4,6 +4,7 @@ import {
   type StopWeatherSnapshot,
 } from '../data/weatherStopsData';
 import { t, tr } from '../data/tripData';
+import { fetchRouteWeatherWithFallback } from '../infrastructure/api/weatherGateway';
 import { readWeatherCache, writeWeatherCache } from './weatherCache';
 import type {
   JourneyStatus,
@@ -67,65 +68,6 @@ export function buildSnapshotFromWeatherPayload(
   };
 }
 
-async function fetchDirectOpenMeteoFallback(): Promise<RouteWeatherResponse | null> {
-  try {
-    const lats = WEATHER_ROUTE_STOPS.map((s) => s.lat).join(',');
-    const lons = WEATHER_ROUTE_STOPS.map((s) => s.lon).join(',');
-    const url =
-      `https://api.open-meteo.com/v1/forecast` +
-      `?latitude=${lats}&longitude=${lons}` +
-      `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day` +
-      `&timezone=Asia%2FKolkata&forecast_days=1`;
-
-    const res = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!res.ok) return null;
-    const raw = (await res.json()) as unknown;
-    const list = Array.isArray(raw) ? raw : [raw];
-    const stops: Record<string, StopWeatherSnapshot> = {};
-
-    for (let i = 0; i < WEATHER_ROUTE_STOPS.length; i++) {
-      const meta = WEATHER_ROUTE_STOPS[i];
-      const entry = (list[i] ?? {}) as {
-        current?: {
-          time?: string;
-          temperature_2m?: number;
-          apparent_temperature?: number;
-          relative_humidity_2m?: number;
-          weather_code?: number;
-          wind_speed_10m?: number;
-          is_day?: number;
-        };
-      };
-      const cur = entry.current ?? {};
-      if (typeof cur.temperature_2m !== 'number') continue;
-
-      stops[meta.id] = {
-        stopId: meta.id,
-        current: {
-          time: cur.time ?? new Date().toISOString(),
-          temperature: Number(cur.temperature_2m),
-          apparentTemperature: Number(cur.apparent_temperature ?? cur.temperature_2m),
-          humidity: Number(cur.relative_humidity_2m ?? 0),
-          weatherCode: Number(cur.weather_code ?? 0),
-          windSpeed: Number(cur.wind_speed_10m ?? 0),
-          isDay: cur.is_day !== 0,
-          liveProvider: 'openmeteo',
-        },
-        daily: [],
-      };
-    }
-
-    if (Object.keys(stops).length === 0) return null;
-    return {
-      fetchedAt: new Date().toISOString(),
-      activeProvider: 'openmeteo',
-      stops,
-    };
-  } catch {
-    return null;
-  }
-}
-
 export async function resolveWeatherPayloadForLogging(
   preferredPayload?: RouteWeatherResponse | null,
 ): Promise<RouteWeatherResponse | null> {
@@ -147,24 +89,15 @@ export async function resolveWeatherPayloadForLogging(
   }
 
   try {
-    const apiRes = await fetch('/api/weather', { headers: { Accept: 'application/json' } });
-    if (apiRes.ok) {
-      const parsed = (await apiRes.json()) as RouteWeatherResponse;
-      if (parsed && parsed.stops && Object.keys(parsed.stops).length > 0) {
-        writeWeatherCache(parsed);
-        return parsed;
-      }
+    const payload = await fetchRouteWeatherWithFallback({ directDays: 1 });
+    const firstStop = Object.values(payload.stops)[0];
+    if ((firstStop?.daily?.length ?? 0) > 1) {
+      writeWeatherCache(payload);
     }
+    return payload;
   } catch {
-    // Fall through to direct Open-Meteo or cache
+    return cached?.payload ?? null;
   }
-
-  const direct = await fetchDirectOpenMeteoFallback();
-  if (direct) {
-    return direct;
-  }
-
-  return cached?.payload ?? null;
 }
 
 export interface StopWeatherLogSummary {

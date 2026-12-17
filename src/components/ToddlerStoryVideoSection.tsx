@@ -12,6 +12,8 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { CARICATURE_IMAGES, IMAGES, STORY_SCENE_IMAGES, tr } from '../data/tripData';
+import { fetchStoryVoiceoverBlob } from '../infrastructure/api/mediaGateway';
+import { downloadBlob } from '../infrastructure/browser/fileDownload';
 import type { CrewRoleId, Lang } from '../types/trip';
 import { CaricatureAvatar } from './Caricatures';
 
@@ -552,19 +554,7 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
     setAudioLoading(true);
     setAudioError(null);
     try {
-      const res = await fetch(`/api/story/voiceover${regenerate ? '?regenerate=1' : ''}`);
-      if (!res.ok) {
-        let errText = 'Could not generate Hindi voiceover right now.';
-        try {
-          const data = (await res.json()) as { error?: string };
-          if (data.error) errText = data.error;
-        } catch {
-          // ignore non-json error body
-        }
-        throw new Error(errText);
-      }
-
-      const blob = await res.blob();
+      const blob = await fetchStoryVoiceoverBlob(regenerate);
       if (audioUrlRef.current) {
         URL.revokeObjectURL(audioUrlRef.current);
       }
@@ -725,14 +715,7 @@ export function ToddlerStoryVideoSection({ lang }: ToddlerStoryVideoSectionProps
 
       recorder.onstop = () => {
         const videoBlob = new Blob(recordedChunksRef.current, { type: mimeType || 'video/webm' });
-        const dlUrl = URL.createObjectURL(videoBlob);
-        const link = document.createElement('a');
-        link.href = dlUrl;
-        link.download = 'kutch-yatra-10scene-family-film.webm';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        window.setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+        downloadBlob(videoBlob, 'kutch-yatra-10scene-family-film.webm');
         setIsExporting(false);
         setExportStatus(
           tr(

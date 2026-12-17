@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, Clock, MapPin, Music, Navigation, Sparkles } from 'lucide-react';
 import { t, tr } from '../data/tripData';
+import { usePersistedState } from '../infrastructure/storage/usePersistedState';
 import type { InAppNavTarget } from '../types/navigation';
 import type { Lang, LocalizedText } from '../types/trip';
 
@@ -29,19 +30,12 @@ interface RannUtsavShowItem {
 }
 
 const SAVED_SHOWS_STORAGE_KEY = 'kutch_yatra_rann_shows_v1';
+const DEFAULT_SAVED_SHOWS = ['ru-d4-laser', 'ru-d4-raas'];
 
-function readInitialSavedShows(): string[] {
-  if (typeof window === 'undefined') return ['ru-d4-laser', 'ru-d4-raas'];
-  try {
-    const raw = window.localStorage.getItem(SAVED_SHOWS_STORAGE_KEY);
-    if (!raw) return ['ru-d4-laser', 'ru-d4-raas'];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter((item): item is string => typeof item === 'string')
-      : [];
-  } catch {
-    return ['ru-d4-laser', 'ru-d4-raas'];
-  }
+function normalizeSavedShows(stored: string[], baseFallback: string[]): string[] {
+  return Array.isArray(stored)
+    ? stored.filter((item): item is string => typeof item === 'string')
+    : baseFallback;
 }
 
 const RANN_UTSAV_SHOWS: RannUtsavShowItem[] = [
@@ -281,7 +275,11 @@ export function RannUtsavScheduleWidget({
     selectedDay === 5 ? 5 : 4,
   );
   const [showFilter, setShowFilter] = useState<ShowFilter>('all');
-  const [savedShowIds, setSavedShowIds] = useState<string[]>(readInitialSavedShows);
+  const [savedShowIds, setSavedShowIds] = usePersistedState<string[]>(
+    SAVED_SHOWS_STORAGE_KEY,
+    DEFAULT_SAVED_SHOWS,
+    normalizeSavedShows,
+  );
 
   // Sync automatically when user switches to Day 4 or Day 5 in the main itinerary
   useEffect(() => {
@@ -289,14 +287,6 @@ export function RannUtsavScheduleWidget({
       setActiveShowDay(selectedDay);
     }
   }, [selectedDay]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(SAVED_SHOWS_STORAGE_KEY, JSON.stringify(savedShowIds));
-    } catch {
-      // Ignore storage quota issues
-    }
-  }, [savedShowIds]);
 
   const toggleSavedShow = (id: string) => {
     setSavedShowIds((prev) =>
