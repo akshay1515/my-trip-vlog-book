@@ -1,35 +1,37 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { TRIP_DAYS } from '../../data/tripData';
 import { buildDefaultDriverMap } from '../../domain/itinerary/itineraryMerger';
 import {
   tripSyncGateway,
   type ServerMemoriesPayload,
 } from '../../infrastructure/api/tripSyncGateway';
+import { tripFirestoreRepo } from '../../infrastructure/firebase/tripFirestoreRepository';
 import { usePersistedState } from '../../infrastructure/storage/usePersistedState';
 import type { ChecklistItem, DriverId, Lang } from '../../types/trip';
-import { TRIP_STORAGE_KEYS, type SyncController } from '../tripStorageTypes';
+import { getTripStorageKeys, type SyncController } from '../tripStorageTypes';
 
 /**
  * Manages language preference, driver assignments per stop, packing checklist items,
- * and debounced per-day family notes.
+ * and debounced per-day family notes scoped per active trip.
  */
 export function usePackingAndNotes(sync: SyncController) {
-  const [lang, setLang] = usePersistedState<Lang>(TRIP_STORAGE_KEYS.lang, 'en');
+  const keys = useMemo(() => getTripStorageKeys(sync.storageScopeKey), [sync.storageScopeKey]);
+  const [lang, setLang] = usePersistedState<Lang>(keys.lang, 'en');
   const [driverByStop, setDriverByStop] = usePersistedState<Record<string, DriverId>>(
-    TRIP_STORAGE_KEYS.drivers,
-    () => buildDefaultDriverMap(TRIP_DAYS),
+    keys.drivers,
+    () => (sync.storageScopeKey === 'kutch-yatra-2026' ? buildDefaultDriverMap(TRIP_DAYS) : {}),
     (stored, base) => ({ ...base, ...stored }),
   );
   const [checkedIds, setCheckedIds] = usePersistedState<Record<string, boolean>>(
-    TRIP_STORAGE_KEYS.checked,
+    keys.checked,
     {},
   );
   const [customItems, setCustomItems] = usePersistedState<ChecklistItem[]>(
-    TRIP_STORAGE_KEYS.customItems,
+    keys.customItems,
     [],
   );
   const [dayNotes, setDayNotes] = usePersistedState<Record<number, string>>(
-    TRIP_STORAGE_KEYS.notes,
+    keys.notes,
     {},
   );
 
@@ -49,20 +51,28 @@ export function usePackingAndNotes(sync: SyncController) {
     [],
   );
 
-  const { runSync } = sync;
+  const { activeTripId, runSync } = sync;
 
   const persistDrivers = useCallback(
     (nextDrivers: Record<string, DriverId>) => {
-      void runSync(() => tripSyncGateway.saveDrivers(nextDrivers));
+      void runSync(() =>
+        activeTripId
+          ? tripFirestoreRepo.saveDrivers(activeTripId, nextDrivers)
+          : tripSyncGateway.saveDrivers(nextDrivers),
+      );
     },
-    [runSync],
+    [activeTripId, runSync],
   );
 
   const persistChecklist = useCallback(
     (nextChecked: Record<string, boolean>, nextCustom: ChecklistItem[]) => {
-      void runSync(() => tripSyncGateway.saveChecklist(nextChecked, nextCustom));
+      void runSync(() =>
+        activeTripId
+          ? tripFirestoreRepo.saveChecklist(activeTripId, nextChecked, nextCustom)
+          : tripSyncGateway.saveChecklist(nextChecked, nextCustom),
+      );
     },
-    [runSync],
+    [activeTripId, runSync],
   );
 
   const persistDayNotes = useCallback(
@@ -71,10 +81,14 @@ export function usePackingAndNotes(sync: SyncController) {
         window.clearTimeout(notesSaveTimerRef.current);
       }
       notesSaveTimerRef.current = window.setTimeout(() => {
-        void runSync(() => tripSyncGateway.saveDayNotes(nextNotes));
+        void runSync(() =>
+          activeTripId
+            ? tripFirestoreRepo.saveDayNotes(activeTripId, nextNotes)
+            : tripSyncGateway.saveDayNotes(nextNotes),
+        );
       }, 550);
     },
-    [runSync],
+    [activeTripId, runSync],
   );
 
   const toggleLang = useCallback(() => {
@@ -118,15 +132,25 @@ export function usePackingAndNotes(sync: SyncController) {
   }, [customItems, persistChecklist, setCheckedIds]);
 
   const addCustomItem = useCallback(
-    (label: string) => {
-      const trimmed = label.trim();
-      if (!trimmed) return;
-      const newItem: ChecklistItem = {
-        id: `custom-${Date.now()}`,
-        category: 'custom',
-        label: { en: trimmed, gu: trimmed },
-        custom: true,
-      };
+    (itemOrLabel: ChecklistItem | string) => {
+      const newItem: ChecklistItem | null =
+        typeof itemOrLabel === 'string'
+          ? itemOrLabel.trim()
+            ? {
+                id: `custom-${Date.now()}`,
+                category: 'toddler',
+                label: { en: itemOrLabel.trim(), gu: itemOrLabel.trim(), hi: itemOrLabel.trim() },
+                isCustom: true,
+              }
+            : null
+          : itemOrLabel.label.en.trim()
+            ? {
+                ...itemOrLabel,
+                isCustom: true,
+              }
+            : null;
+      if (!newItem) return;
+
       setCustomItems((prev) => {
         const next = [...prev, newItem];
         persistChecklist(checkedIds, next);
@@ -162,7 +186,7 @@ export function usePackingAndNotes(sync: SyncController) {
   );
 
   const hydratePackingAndNotes = useCallback(
-    (data: ServerMemoriesPayload) => {
+    (data: ServerMemoriesPayload, isAuthoritativeCloud = false) => {
       if (
         data.driverByStop &&
         typeof data.driverByStop === 'object' &&
@@ -175,21 +199,21 @@ export function usePackingAndNotes(sync: SyncController) {
       }
       if (data.checkedIds && typeof data.checkedIds === 'object') {
         setCheckedIds((prev) =>
-          Object.keys(data.checkedIds || {}).length > 0 || (data.syncRevision ?? 0) > 1
+          isAuthoritativeCloud || Object.keys(data.checkedIds || {}).length > 0 || Object.keys(prev).length === 0
             ? (data.checkedIds as Record<string, boolean>)
             : prev,
         );
       }
       if (Array.isArray(data.customItems)) {
         setCustomItems((prev) =>
-          (data.customItems?.length ?? 0) > 0 || (data.syncRevision ?? 0) > 1
+          isAuthoritativeCloud || (data.customItems?.length ?? 0) > 0 || prev.length === 0
             ? (data.customItems as ChecklistItem[])
             : prev,
         );
       }
       if (data.dayNotes && typeof data.dayNotes === 'object') {
         setDayNotes((prev) =>
-          Object.keys(data.dayNotes || {}).length > 0 || (data.syncRevision ?? 0) > 1
+          isAuthoritativeCloud || Object.keys(data.dayNotes || {}).length > 0 || Object.keys(prev).length === 0
             ? (data.dayNotes as Record<number, string>)
             : prev,
         );

@@ -228,7 +228,160 @@ export interface CustomRoadTripActivity {
   createdAt: string;
 }
 
+export interface DriverShiftEntry {
+  id: string;
+  driver: DriverId;
+  startedAt: string;
+  endedAt: string;
+  durationMinutes: number;
+  stopLabel?: string;
+  note?: string;
+}
+
+export interface DriverShiftState {
+  activeDriver: DriverId;
+  shiftStartedAt?: string;
+  lastBreakAt?: string;
+  logs: DriverShiftEntry[];
+}
+
+export interface CngRefillState {
+  lastRefilledAt?: string;
+  lastStationName?: string;
+  crossedCountAtFill?: number;
+  manualRemainingKm?: number;
+}
+
+export type LivePulseMode = 'cruising' | 'break' | 'darshan' | 'settled';
+
+export interface LiveTripPulseState {
+  mode: LivePulseMode;
+  dayNumber?: number;
+  stopId?: string;
+  stopTitle?: string;
+  note?: string;
+  updatedAt: string;
+  updatedBy?: string;
+}
+
+export type ElderNudgeKind =
+  | 'tea_rest'
+  | 'washroom'
+  | 'water_stretch'
+  | 'slow_down'
+  | 'all_good';
+
+export type ElderNudgeStatus = 'active' | 'acknowledged' | 'resolved';
+
+export interface ElderComfortNudge {
+  id: string;
+  kind: ElderNudgeKind;
+  senderRole: 'nana_nani' | 'dada_dadi' | 'fil' | 'mil' | 'elders';
+  senderLabel?: string;
+  note?: string;
+  dayNumber?: number;
+  stopId?: string;
+  stopTitle?: string;
+  status: ElderNudgeStatus;
+  createdAt: string;
+  acknowledgedAt?: string;
+  acknowledgedBy?: string;
+  driverReply?: string;
+  etaMinutes?: number;
+  resolvedAt?: string;
+}
+
+export interface ElderComfortState {
+  currentNudge?: ElderComfortNudge;
+  recentNudges: ElderComfortNudge[];
+}
+
+export type SignalRiskLevel = 'good' | 'patchy' | 'dead_zone';
+
+export interface CachedDayBriefStop {
+  id: string;
+  time: string;
+  title: string;
+  mapsQuery: string;
+  hasCng?: boolean;
+}
+
+export interface CachedDayBrief {
+  dayNumber: number;
+  cachedAt: string;
+  totalStops: number;
+  totalKm: number;
+  stayBase: string;
+  sunsetTargetTime: string;
+  sunsetLocation: string;
+  cngAdvisory: string;
+  signalRisk: SignalRiskLevel;
+  offlineNote?: string;
+  stopsDigest: CachedDayBriefStop[];
+}
+
+export interface PacePlannerSettings {
+  departureShiftByDay: Record<number, number>;
+  sunsetAlertThresholdMin: number;
+}
+
+export type TripStatus = 'planning' | 'active' | 'completed';
+export type TripPresetKind = 'kutch' | 'blank' | 'weekend' | 'hills' | 'coastal';
+
+export interface TripMeta {
+  id: string;
+  title: string;
+  destination: string;
+  origin: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  status: TripStatus;
+  preset: TripPresetKind;
+  crewSummary: string;
+  vehicleSummary?: string;
+  notesSummary?: string;
+  updatedAt: string;
+}
+
+export type UpcomingPostVisibility = 'community' | 'private';
+export type UpcomingRsvpStatus = 'going' | 'interested' | 'maybe';
+
+export interface UpcomingTripPost {
+  id: string;
+  authorUid: string;
+  authorName: string;
+  authorPhotoURL?: string;
+  title: string;
+  destination: string;
+  origin?: string;
+  startDate?: string;
+  endDate?: string;
+  durationDays: number;
+  estimatedBudget?: string;
+  summary: string;
+  highlights: string[];
+  openToJoin: boolean;
+  visibility: UpcomingPostVisibility;
+  linkedTripId?: string;
+  rsvpGoingCount?: number;
+  rsvpInterestedCount?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpcomingPostRsvp {
+  uid: string;
+  postId: string;
+  userName: string;
+  status: UpcomingRsvpStatus;
+  note?: string;
+  updatedAt: string;
+}
+
 export interface TripConfig {
+  meta?: Partial<TripMeta>;
+  customBaseDays?: TripDay[];
+  removedDayNumbers?: number[];
   vehicle?: VehicleProfile;
   dayOverrides: Record<number, DayScheduleOverride>;
   stopOverrides: Record<string, StopScheduleOverride>;
@@ -239,6 +392,15 @@ export interface TripConfig {
   toddlerRoutine?: ToddlerRoutineConfig;
   customBreaks?: CustomBreakPreset[];
   customActivities?: CustomRoadTripActivity[];
+  driverShift?: DriverShiftState;
+  cngRefill?: CngRefillState;
+  liveStatus?: LiveTripPulseState;
+  elderComfort?: ElderComfortState;
+  paceSettings?: PacePlannerSettings;
+  cachedDayBriefs?: Record<number, CachedDayBrief>;
+  tastedDishIds?: string[];
+  dailyHighlights?: Record<number, string>;
+  preflightChecks?: Record<string, boolean>;
 }
 
 export type ReviewCategory = 'place' | 'road' | 'food' | 'stay' | 'family';
@@ -256,4 +418,21 @@ export interface TripReviewItem {
   stopId?: string;
   createdAt: string;
 }
+
+export type ExpenseCategory = 'cng' | 'petrol' | 'toll' | 'food' | 'stay' | 'tickets' | 'other';
+export type ExpensePayer = 'me' | 'wife' | 'fil' | 'mil' | 'shared';
+
+export interface TripExpenseItem {
+  id: string;
+  category: ExpenseCategory;
+  amount: number;
+  title: string;
+  dayNumber: number;
+  paidBy: ExpensePayer;
+  stopLabel?: string;
+  cngKg?: number;
+  odometerKm?: number;
+  createdAt: string;
+}
+
 

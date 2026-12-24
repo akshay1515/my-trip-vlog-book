@@ -18,6 +18,7 @@ import {
   resolveVisualWeatherIcon,
   type RouteWeatherResponse,
   type WeatherIconKind,
+  type WeatherRouteStop,
 } from '../data/weatherStopsData';
 import { t, tr } from '../data/tripData';
 import { readLocalString, writeLocalString } from '../infrastructure/storage/localJsonStorage';
@@ -73,6 +74,8 @@ interface WeatherDesignSharedProps {
     index: number,
     lang: Lang,
   ) => { weekday: string; dateLabel: string };
+  routeStops?: WeatherRouteStop[];
+  isKutchTrip?: boolean;
 }
 
 function readInitialParticlesEnabled(): boolean {
@@ -95,6 +98,8 @@ export function WeatherDesignCockpit({
   WeatherGlyph,
   formatTemp,
   formatDayShort,
+  routeStops,
+  isKutchTrip = true,
 }: WeatherDesignSharedProps) {
   const prefersReducedMotion = useReducedMotion();
   const userRightLabel =
@@ -163,9 +168,11 @@ export function WeatherDesignCockpit({
     return () => window.clearInterval(id);
   }, [activeTimeZone]);
 
+  const stopsList =
+    routeStops && routeStops.length > 0 ? routeStops : WEATHER_ROUTE_STOPS;
   const activeMeta =
-    WEATHER_ROUTE_STOPS.find((s) => s.id === activeStopId) ?? WEATHER_ROUTE_STOPS[1];
-  const activeSnap = data.stops[activeMeta.id] ?? data.stops.bhuj;
+    stopsList.find((s) => s.id === activeStopId) ?? stopsList[0] ?? WEATHER_ROUTE_STOPS[1];
+  const activeSnap = data.stops[activeMeta.id] ?? Object.values(data.stops)[0];
   if (!activeSnap) return null;
 
   const daily = activeSnap.daily.slice(0, 7);
@@ -615,24 +622,26 @@ export function WeatherDesignCockpit({
                   {buildWeatherAdvisory(activeSnap, lang)}
                 </p>
 
-                <WhiteRannMoonBadge
-                  lang={lang}
-                  illuminationPct={whiteRannDay4Moon.illuminationPct}
-                  isWaxing={whiteRannDay4Moon.isWaxing}
-                  moonPhaseLabel={whiteRannDay4Moon.moonPhaseLabel}
-                  particlesEnabled={particlesEnabled}
-                  prefersReducedMotion={prefersReducedMotion}
-                  onOpenCelestial={() => {
-                    onSelectStop('dhordo');
-                    setCelestialFocusRequest({
-                      dayNumber: 4,
-                      viewpointId: 'dhordo',
-                      dateMode: 'trip',
-                      nonce: Date.now(),
-                    });
-                    setCockpitTab('celestial');
-                  }}
-                />
+                {isKutchTrip && (
+                  <WhiteRannMoonBadge
+                    lang={lang}
+                    illuminationPct={whiteRannDay4Moon.illuminationPct}
+                    isWaxing={whiteRannDay4Moon.isWaxing}
+                    moonPhaseLabel={whiteRannDay4Moon.moonPhaseLabel}
+                    particlesEnabled={particlesEnabled}
+                    prefersReducedMotion={prefersReducedMotion}
+                    onOpenCelestial={() => {
+                      onSelectStop('dhordo');
+                      setCelestialFocusRequest({
+                        dayNumber: 4,
+                        viewpointId: 'dhordo',
+                        dateMode: 'trip',
+                        nonce: Date.now(),
+                      });
+                      setCockpitTab('celestial');
+                    }}
+                  />
+                )}
               </div>
             </div>
           </motion.div>
@@ -665,7 +674,7 @@ export function WeatherDesignCockpit({
 
         {/* QUIET SINGLE-LINE ROUTE STOP SELECTOR (Zero Box Clutter) */}
         <div className="pt-2 border-t border-white/12 flex items-center gap-4 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {WEATHER_ROUTE_STOPS.map((stop) => {
+          {stopsList.map((stop) => {
             const snap = data.stops[stop.id];
             if (!snap) return null;
             const isSelected = stop.id === activeMeta.id;

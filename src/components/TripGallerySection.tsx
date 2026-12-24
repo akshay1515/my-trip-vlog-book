@@ -2,23 +2,28 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowUpDown,
+  BookOpenText,
   Camera,
   CheckCircle2,
   Film,
   Filter,
   Image as ImageIcon,
+  Loader2,
   MapPin,
   Play,
+  Sparkles,
   Upload,
 } from 'lucide-react';
 import { t, tr } from '../data/tripData';
 import type { AddCustomStopInput, UploadGalleryFilesInput } from '../hooks/useTripStorage';
+import { companionGateway } from '../infrastructure/api/companionGateway';
 import type {
   CrossedStopRecord,
   CustomTripStop,
   GalleryMediaItem,
   Lang,
   TripDay,
+  TripReviewItem,
   TripStop,
 } from '../types/trip';
 import { CaricatureAvatar } from './Caricatures';
@@ -30,6 +35,10 @@ interface TripGallerySectionProps {
   tripDays: TripDay[];
   galleryItems: GalleryMediaItem[];
   crossedStops: Record<string, CrossedStopRecord>;
+  dayNotes: Record<number, string>;
+  reviews: TripReviewItem[];
+  dailyHighlights: Record<number, string>;
+  onUpdateDailyHighlight: (dayNumber: number, text: string) => void;
   onToggleStopCrossed: (stopId: string) => void;
   onAddCustomStop: (input: AddCustomStopInput) => Promise<CustomTripStop>;
   onUploadFiles: (input: UploadGalleryFilesInput) => Promise<GalleryMediaItem[]>;
@@ -50,6 +59,10 @@ export function TripGallerySection({
   tripDays,
   galleryItems,
   crossedStops,
+  dayNotes,
+  reviews,
+  dailyHighlights,
+  onUpdateDailyHighlight,
   onToggleStopCrossed,
   onAddCustomStop,
   onUploadFiles,
@@ -62,6 +75,10 @@ export function TripGallerySection({
   onChangeLightboxItemId,
 }: TripGallerySectionProps) {
   const [composerOpen, setComposerOpen] = useState(true);
+  const [highlightDay, setHighlightDay] = useState<number>(1);
+  const [highlightDraft, setHighlightDraft] = useState<string>('');
+  const [generatingHighlight, setGeneratingHighlight] = useState(false);
+  const [highlightError, setHighlightError] = useState<string | null>(null);
 
   // Gallery filter & sort state
   const [filterMediaType, setFilterMediaType] = useState<'all' | 'photo' | 'video'>('all');
@@ -84,7 +101,60 @@ export function TripGallerySection({
   useEffect(() => {
     if (!uploadTarget) return;
     setComposerOpen(true);
+    setHighlightDay(uploadTarget.dayNumber);
   }, [uploadTarget]);
+
+  useEffect(() => {
+    setHighlightDraft(dailyHighlights[highlightDay] ?? '');
+    setHighlightError(null);
+  }, [dailyHighlights, highlightDay]);
+
+  const activeHighlightDayObj = useMemo(
+    () => tripDays.find((d) => d.dayNumber === highlightDay) ?? tripDays[0],
+    [highlightDay, tripDays],
+  );
+
+  const handleGenerateDailyHighlight = async () => {
+    if (generatingHighlight || !activeHighlightDayObj) return;
+    setHighlightError(null);
+    setGeneratingHighlight(true);
+    try {
+      const crossedStopTitles = activeHighlightDayObj.stops
+        .filter((s) => Boolean(crossedStops[s.id]))
+        .map((s) => t(s.title, lang));
+
+      const dayCaptions = galleryItems
+        .filter((item) => item.dayNumber === highlightDay && item.caption.trim())
+        .map((item) => item.caption.trim());
+
+      const dayReviewSnippets = reviews
+        .filter((r) => !r.dayNumber || r.dayNumber === highlightDay)
+        .slice(0, 6)
+        .map((r) => `${r.title}: ${r.content}`);
+
+      const res = await companionGateway.generateDailyHighlight({
+        lang,
+        dayNumber: highlightDay,
+        dayTitle: t(activeHighlightDayObj.title, lang),
+        crossedStopTitles,
+        dayNote: dayNotes[highlightDay]?.trim() || undefined,
+        photoCaptions: dayCaptions,
+        reviewSnippets: dayReviewSnippets,
+      });
+
+      const formatted = res.headline ? `${res.headline} — ${res.highlight}` : res.highlight;
+      setHighlightDraft(formatted);
+      onUpdateDailyHighlight(highlightDay, formatted);
+    } catch (err) {
+      setHighlightError(
+        err instanceof Error
+          ? err.message
+          : tr(lang, 'Could not generate daily highlight right now.', 'આજના દિવસનો સારાંશ બની શક્યો નહીં.', 'आज के दिन का सारांश नहीं बन सका।'),
+      );
+    } finally {
+      setGeneratingHighlight(false);
+    }
+  };
 
   const counts = useMemo(() => {
     let photos = 0;
@@ -275,6 +345,97 @@ export function TripGallerySection({
           onUploadFiles={onUploadFiles}
           onJumpToStop={onJumpToStop}
         />
+
+        {/* Day-by-Day AI Story Highlights Card (Synced into Memory Book) */}
+        <div className="mb-6 rounded-2xl bg-white dark:bg-[#1B1815] border border-[#E4DBCB] dark:border-[#302A24] p-5 sm:p-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#EFE8DA] dark:border-[#302A24]">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A3412] dark:text-[#F07C62]">
+                <BookOpenText className="w-4 h-4" />
+                <span>
+                  {tr(lang, 'Daily Story Highlights (Day 1–6)', 'દૈનિક વાર્તા સારાંશ (દિવસ ૧–૬)', 'दैनिक कहानी सारांश (दिन 1–6)')}
+                </span>
+              </p>
+              <h2 className="mt-1 font-display text-xl sm:text-2xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                {activeHighlightDayObj
+                  ? `${t(activeHighlightDayObj.dateShort, lang)} — ${t(activeHighlightDayObj.title, lang)}`
+                  : `Day ${highlightDay}`}
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {tripDays.map((day) => {
+                const selected = day.dayNumber === highlightDay;
+                const hasSaved = Boolean(dailyHighlights[day.dayNumber]?.trim());
+                return (
+                  <button
+                    key={day.dayNumber}
+                    type="button"
+                    onClick={() => setHighlightDay(day.dayNumber)}
+                    className={`min-h-[40px] px-3 py-1.5 rounded-lg font-mono-num text-xs font-semibold border transition-colors cursor-pointer ${
+                      selected
+                        ? 'bg-[#1D3557] dark:bg-[#2A4D7D] text-white border-[#1D3557] dark:border-[#2A4D7D]'
+                        : hasSaved
+                          ? 'bg-[#EEF5F1] dark:bg-[#162921] text-[#2E634D] dark:text-[#8CD4B5] border-[#CBE0D4] dark:border-[#29493B]'
+                          : 'bg-[#FAF8F4] dark:bg-[#231F1B] text-[#5E564C] dark:text-[#B5AA9B] border-[#E4DBCB] dark:border-[#302A24]'
+                    }`}
+                  >
+                    D{day.dayNumber}
+                    {hasSaved ? ' ✓' : ''}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            <textarea
+              rows={3}
+              maxLength={480}
+              value={highlightDraft}
+              onChange={(e) => setHighlightDraft(e.target.value)}
+              placeholder={tr(
+                lang,
+                'Tap “AI Draft Day Highlight” to weave today’s visited stops, photo captions & journal notes into a Memory Book recap—or write your own.',
+                'આજના પૂર્ણ થયેલા સ્થળો, ફોટો કેપ્શન અને નોંધો પરથી AI સ્ટોરી બનાવવા બટન દબાવો અથવા જાતે લખો.',
+                'आज के पूर्ण पड़ावों, फ़ोटो कैप्शन व नोट्स से AI सारांश बनाने के लिए बटन दबाएँ या स्वयं लिखें।',
+              )}
+              className="w-full rounded-xl border border-[#E4DBCB] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3.5 py-2.5 text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
+            />
+
+            {highlightError && (
+              <p className="text-xs text-[#C4452B] dark:text-[#F39B87]">{highlightError}</p>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                disabled={generatingHighlight}
+                onClick={() => void handleGenerateDailyHighlight()}
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#C4452B] hover:bg-[#AA3720] disabled:opacity-55 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                {generatingHighlight ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Sparkles className="w-4 h-4" />
+                )}
+                <span>
+                  {generatingHighlight
+                    ? tr(lang, 'Crafting day highlight…', 'દિવસની વાર્તા બની રહી છે…', 'दिन की कहानी बन रही है…')
+                    : tr(lang, 'AI Draft Day Highlight', 'AI થી દિવસનો સારાંશ લખો', 'AI से दिन का सारांश लिखें')}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onUpdateDailyHighlight(highlightDay, highlightDraft)}
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] text-[#1D3557] dark:text-[#88B4EB] hover:bg-[#EFEAE0] dark:hover:bg-[#2D2721] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+              >
+                <span>{tr(lang, 'Save Highlight to Book', 'મેમરી બુકમાં સેવ કરો', 'मेमोरी बुक में सहेजें')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
 
         {/* Always-Visible Filter & Sort Toolbar (by Trip Day, Itinerary Stop, Sort Order & Media Type) */}
         <div className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-4 mb-6">

@@ -51,6 +51,7 @@ import {
 import { NearbyPitStopBar } from './navigation/NearbyPitStopBar';
 import { NavigatorSidebar } from './navigation/NavigatorSidebar';
 import { NavigatorToolbar } from './navigation/NavigatorToolbar';
+import { OfflineGpsLockBadge, type GpsSnapshot } from './OfflineGpsLockBadge';
 
 interface InAppFreeNavigatorProps {
   lang: Lang;
@@ -62,6 +63,9 @@ interface InAppFreeNavigatorProps {
   externalTarget?: InAppNavTarget | null;
   compactHeight?: boolean;
   onJumpToStopCard?: (dayNumber: number, stopId: string) => void;
+  sharedLiveGps?: GpsSnapshot;
+  onGpsSnapshotChange?: (snapshot: GpsSnapshot) => void;
+  focusedStopRequest?: { stopId: string; nonce: number } | null;
 }
 
 export function InAppFreeNavigator({
@@ -74,6 +78,9 @@ export function InAppFreeNavigator({
   externalTarget,
   compactHeight = false,
   onJumpToStopCard,
+  sharedLiveGps,
+  onGpsSnapshotChange,
+  focusedStopRequest,
 }: InAppFreeNavigatorProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
@@ -133,6 +140,7 @@ export function InAppFreeNavigator({
   const [gpsPosition, setGpsPosition] = useState<LatLngPoint | null>(null);
   const [gpsHeading, setGpsHeading] = useState<number>(0);
   const [gpsSpeedKmh, setGpsSpeedKmh] = useState<number | null>(null);
+  const [gpsAccuracyMeters, setGpsAccuracyMeters] = useState<number | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
   const gpsWatchIdRef = useRef<number | null>(null);
 
@@ -360,6 +368,18 @@ export function InAppFreeNavigator({
     }
   }, [externalTarget, onSelectDay, selectedDay]);
 
+  useEffect(() => {
+    if (!focusedStopRequest) return;
+    setNavMode('day');
+    setSelectedDayStopId(focusedStopRequest.stopId);
+    const match = dayStopsResolved.find((s) => s.stop.id === focusedStopRequest.stopId);
+    if (match && mapInstanceRef.current) {
+      mapInstanceRef.current.setView([match.location.lat, match.location.lng], 12, {
+        animate: true,
+      });
+    }
+  }, [focusedStopRequest, dayStopsResolved]);
+
   // Cleanup GPS watcher on unmount
   useEffect(() => {
     return () => {
@@ -404,6 +424,9 @@ export function InAppFreeNavigator({
             lng: pos.coords.longitude,
           };
           setGpsPosition(next);
+          if (typeof pos.coords.accuracy === 'number' && !Number.isNaN(pos.coords.accuracy)) {
+            setGpsAccuracyMeters(Math.round(pos.coords.accuracy));
+          }
           if (typeof pos.coords.heading === 'number' && !Number.isNaN(pos.coords.heading)) {
             setGpsHeading(pos.coords.heading);
           }
@@ -444,22 +467,52 @@ export function InAppFreeNavigator({
     [followCar, lang],
   );
 
+  const effectiveGpsTracking = isTrackingGps || Boolean(sharedLiveGps?.isTracking);
+  const effectiveGpsPosition = gpsPosition ?? sharedLiveGps?.coords ?? null;
+  const effectiveGpsSnapshot: GpsSnapshot = useMemo(
+    () => ({
+      isTracking: effectiveGpsTracking,
+      coords: effectiveGpsPosition,
+      accuracyMeters: gpsPosition ? gpsAccuracyMeters : sharedLiveGps?.accuracyMeters ?? gpsAccuracyMeters,
+      error: gpsError ?? sharedLiveGps?.error ?? null,
+    }),
+    [
+      effectiveGpsTracking,
+      effectiveGpsPosition,
+      gpsPosition,
+      gpsAccuracyMeters,
+      sharedLiveGps?.accuracyMeters,
+      sharedLiveGps?.error,
+      gpsError,
+    ],
+  );
+
+  useEffect(() => {
+    if (!onGpsSnapshotChange) return;
+    onGpsSnapshotChange({
+      isTracking: isTrackingGps,
+      coords: gpsPosition,
+      accuracyMeters: gpsAccuracyMeters,
+      error: gpsError,
+    });
+  }, [onGpsSnapshotChange, isTrackingGps, gpsPosition, gpsAccuracyMeters, gpsError]);
+
   // Sync live GPS marker on Leaflet map
   useEffect(() => {
     const group = gpsLayerRef.current;
     if (!group) return;
     group.clearLayers();
-    if (!gpsPosition) return;
+    if (!effectiveGpsPosition) return;
 
-    L.marker([gpsPosition.lat, gpsPosition.lng], {
+    L.marker([effectiveGpsPosition.lat, effectiveGpsPosition.lng], {
       icon: createGpsPuckIcon(gpsHeading),
       zIndexOffset: 900,
     }).addTo(group);
 
-    if (followCar && isTrackingGps && mapInstanceRef.current) {
-      mapInstanceRef.current.panTo([gpsPosition.lat, gpsPosition.lng], { animate: true });
+    if (followCar && effectiveGpsTracking && mapInstanceRef.current) {
+      mapInstanceRef.current.panTo([effectiveGpsPosition.lat, effectiveGpsPosition.lng], { animate: true });
     }
-  }, [gpsPosition, gpsHeading, followCar, isTrackingGps]);
+  }, [effectiveGpsPosition, gpsHeading, followCar, effectiveGpsTracking]);
 
   // Live autocomplete search via free Photon OSM + local Kutch coords
   const activeQueryForAutocomplete =
@@ -998,7 +1051,9 @@ export function InAppFreeNavigator({
     const prevOriginText = useGpsOrigin
       ? gpsPosition
         ? `${gpsPosition.lat.toFixed(4)}, ${gpsPosition.lng.toFixed(4)}`
-        : t(currentDayObj.stops[0].title, lang)
+        : currentDayObj.stops[0]
+          ? t(currentDayObj.stops[0].title, lang)
+          : t(currentDayObj.title, lang)
       : originText;
     const prevOriginCoord = useGpsOrigin ? gpsPosition : originCoord;
 
@@ -1049,7 +1104,7 @@ export function InAppFreeNavigator({
         navMode={navMode}
         travelMode={travelMode}
         mapLayerStyle={mapLayerStyle}
-        isTrackingGps={isTrackingGps}
+        isTrackingGps={effectiveGpsTracking}
         followCar={followCar}
         currentDayObj={currentDayObj}
         onChangeNavMode={setNavMode}
@@ -1464,9 +1519,9 @@ export function InAppFreeNavigator({
             </div>
           )}
 
-          {/* Bottom Map HUD Bar: Speed + Remaining Distance + Free Routing Badge */}
+          {/* Bottom Map HUD Bar: Speed + Remaining Distance + Offline GNSS Lock Badge */}
           <div className="bg-white/95 dark:bg-[#1B1815]/95 border-t border-[#E4DBCB] dark:border-[#302A24] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5E564C] dark:text-[#B5AA9B]">
-            <div className="flex flex-wrap items-center gap-3 font-mono-num">
+            <div className="flex flex-wrap items-center gap-2.5 font-mono-num">
               {routeResult ? (
                 <span className="font-semibold text-[#1D3557] dark:text-[#88B4EB]">
                   {routeResult.distanceText} · {routeResult.durationText}
@@ -1485,7 +1540,7 @@ export function InAppFreeNavigator({
                 </span>
               )}
 
-              {gpsPosition && gpsSpeedKmh !== null && (
+              {effectiveGpsPosition && gpsSpeedKmh !== null && (
                 <span className="px-2 py-0.5 rounded bg-[#EEF5F1] dark:bg-[#162921] text-[#2E634D] dark:text-[#8CD4B5] font-semibold">
                   {gpsSpeedKmh} km/h
                   {remainingMeters !== null
@@ -1495,16 +1550,25 @@ export function InAppFreeNavigator({
               )}
             </div>
 
-            <a
-              href={externalOsmUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-[#1D3557] dark:text-[#88B4EB] hover:underline whitespace-nowrap"
-            >
-              <MapPin className="w-3 h-3" />
-              <span>{tr(lang, 'Open in OpenStreetMap', 'OpenStreetMap માં ખોલો', 'OpenStreetMap में खोलें')}</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OfflineGpsLockBadge
+                lang={lang}
+                gps={effectiveGpsSnapshot}
+                onToggleGps={() => (isTrackingGps ? stopGpsWatch() : startGpsWatch(true))}
+                compact
+              />
+
+              <a
+                href={externalOsmUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[#1D3557] dark:text-[#88B4EB] hover:underline whitespace-nowrap"
+              >
+                <MapPin className="w-3 h-3" />
+                <span>{tr(lang, 'Open in OpenStreetMap', 'OpenStreetMap માં ખોલો', 'OpenStreetMap में खोलें')}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
           </div>
         </div>
 

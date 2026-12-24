@@ -1,0 +1,420 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isUserDocAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        (request.auth.token.email.lower() == 'akshayrathi203@gmail.com' || isUserDocAdmin());
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 3 && val.size() <= 160 && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isTripMemberData(data) {
+      return isSignedIn() && (
+        data.ownerUid == request.auth.uid ||
+        (request.auth.uid in data.memberUids) ||
+        (request.auth.token.email in data.memberEmails) ||
+        (request.auth.token.email.lower() in data.memberEmails)
+      );
+    }
+
+    function tripExists(tripId) {
+      return exists(/databases/$(database)/documents/trips/$(tripId));
+    }
+
+    function getTripData(tripId) {
+      return get(/databases/$(database)/documents/trips/$(tripId)).data;
+    }
+
+    function canAccessTrip(tripId) {
+      return isAdmin() || (tripExists(tripId) && isTripMemberData(getTripData(tripId)));
+    }
+
+    function isTripOwnerOrAdmin(tripId) {
+      return isAdmin() || (tripExists(tripId) && getTripData(tripId).ownerUid == request.auth.uid);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+    function isValidUserDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'defaultTripId', 'updatedAt']) &&
+        data.uid == userId &&
+        isValidEmail(data.email) &&
+        data.email.lower() == request.auth.token.email.lower() &&
+        data.role in ['admin', 'member'] &&
+        isValidId(data.defaultTripId) &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidTripDoc(data) {
+      return data.keys().hasAll([
+          'title', 'ownerUid', 'ownerEmail', 'memberUids', 'memberEmails',
+          'driverByStop', 'checkedIds', 'customItems', 'dayNotes',
+          'crossedStops', 'tripConfig', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidNonEmptyString(data.title, 2, 160) &&
+        (!('destination' in data) || (data.destination is string && data.destination.size() <= 140)) &&
+        (!('origin' in data) || (data.origin is string && data.origin.size() <= 140)) &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 40)) &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 40)) &&
+        (!('tripStatus' in data) || data.tripStatus in ['planning', 'active', 'completed']) &&
+        (!('preset' in data) || data.preset in ['kutch', 'blank', 'weekend', 'hills', 'coastal']) &&
+        (!('crewSummary' in data) || (data.crewSummary is string && data.crewSummary.size() <= 140)) &&
+        isValidNonEmptyString(data.ownerUid, 4, 128) &&
+        isValidEmail(data.ownerEmail) &&
+        data.memberUids is list && data.memberUids.size() <= 25 &&
+        data.memberEmails is list && data.memberEmails.size() <= 25 &&
+        data.driverByStop is map &&
+        data.checkedIds is map &&
+        data.customItems is list && data.customItems.size() <= 100 &&
+        data.dayNotes is map &&
+        data.crossedStops is map &&
+        data.tripConfig is map &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidCustomStopDoc(data, tripId) {
+      return data.keys().hasAll([
+          'id', 'tripId', 'authorUid', 'dayNumber', 'time', 'title',
+          'kind', 'isCustom', 'addedAt'
+        ]) &&
+        isValidNonEmptyString(data.id, 3, 96) &&
+        data.tripId == tripId &&
+        data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 30 &&
+        isValidNonEmptyString(data.time, 1, 40) &&
+        data.title is map &&
+        data.kind in ['departure', 'break', 'sightseeing', 'temple', 'cng', 'stay', 'arrival'] &&
+        data.isCustom == true &&
+        data.addedAt is string && data.addedAt.size() <= 64;
+    }
+
+    function isValidReviewDoc(data, tripId) {
+      return data.keys().hasAll([
+          'id', 'tripId', 'authorUid', 'category', 'title',
+          'content', 'rating', 'author', 'verdict', 'createdAt'
+        ]) &&
+        isValidNonEmptyString(data.id, 3, 96) &&
+        data.tripId == tripId &&
+        data.category in ['place', 'road', 'food', 'stay', 'family'] &&
+        isValidNonEmptyString(data.title, 2, 160) &&
+        isValidNonEmptyString(data.content, 4, 3000) &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        isValidNonEmptyString(data.author, 1, 80) &&
+        data.verdict in ['must_do', 'worth_it', 'skip'] &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidGalleryDoc(data, tripId) {
+      return data.keys().hasAll([
+          'id', 'tripId', 'authorUid', 'filename', 'url',
+          'mediaType', 'mimeType', 'sizeBytes', 'dayNumber',
+          'stopId', 'caption', 'createdAt'
+        ]) &&
+        isValidNonEmptyString(data.id, 3, 96) &&
+        data.tripId == tripId &&
+        isValidNonEmptyString(data.filename, 1, 180) &&
+        data.url is string && data.url.size() >= 1 && data.url.size() <= 650000 &&
+        data.mediaType in ['photo', 'video'] &&
+        isValidNonEmptyString(data.mimeType, 3, 80) &&
+        data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 52428800 &&
+        data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 30 &&
+        isValidNonEmptyString(data.stopId, 1, 96) &&
+        data.caption is string && data.caption.size() <= 300 &&
+        data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidExpenseDoc(data, tripId) {
+      return data.keys().hasAll([
+          'id', 'tripId', 'authorUid', 'category', 'amount',
+          'title', 'dayNumber', 'paidBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tripId', 'authorUid', 'category', 'amount',
+          'title', 'dayNumber', 'paidBy', 'stopLabel', 'cngKg',
+          'odometerKm', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.tripId) &&
+        data.tripId == tripId &&
+        isValidNonEmptyString(data.authorUid, 4, 128) &&
+        data.category in ['cng', 'petrol', 'toll', 'food', 'stay', 'tickets', 'other'] &&
+        (data.amount is int || data.amount is float) &&
+        data.amount > 0 && data.amount <= 500000 &&
+        isValidNonEmptyString(data.title, 1, 140) &&
+        data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 30 &&
+        data.paidBy in ['me', 'wife', 'fil', 'mil', 'shared'] &&
+        (!('stopLabel' in data) || (data.stopLabel is string && data.stopLabel.size() <= 140)) &&
+        (!('cngKg' in data) || ((data.cngKg is int || data.cngKg is float) && data.cngKg >= 0 && data.cngKg <= 60)) &&
+        (!('odometerKm' in data) || ((data.odometerKm is int || data.odometerKm is float) && data.odometerKm >= 0 && data.odometerKm <= 999999)) &&
+        isValidNonEmptyString(data.createdAt, 8, 64);
+    }
+
+    function isValidUpcomingPostDoc(data, postId) {
+      return data.keys().hasAll([
+          'id', 'authorUid', 'authorName', 'title', 'destination',
+          'durationDays', 'summary', 'highlights', 'openToJoin',
+          'visibility', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'authorUid', 'authorName', 'authorPhotoURL', 'title',
+          'destination', 'origin', 'startDate', 'endDate', 'durationDays',
+          'estimatedBudget', 'summary', 'highlights', 'openToJoin',
+          'visibility', 'linkedTripId', 'rsvpGoingCount', 'rsvpInterestedCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id == postId &&
+        isValidId(data.id) &&
+        isValidNonEmptyString(data.authorUid, 4, 128) &&
+        isValidNonEmptyString(data.authorName, 1, 80) &&
+        (!('authorPhotoURL' in data) || (data.authorPhotoURL is string && data.authorPhotoURL.size() <= 512)) &&
+        isValidNonEmptyString(data.title, 2, 160) &&
+        isValidNonEmptyString(data.destination, 2, 140) &&
+        (!('origin' in data) || (data.origin is string && data.origin.size() <= 140)) &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 40)) &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 40)) &&
+        data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 30 &&
+        (!('estimatedBudget' in data) || (data.estimatedBudget is string && data.estimatedBudget.size() <= 80)) &&
+        isValidNonEmptyString(data.summary, 2, 1000) &&
+        data.highlights is list && data.highlights.size() <= 12 &&
+        data.openToJoin is bool &&
+        data.visibility in ['community', 'private'] &&
+        (!('linkedTripId' in data) || isValidId(data.linkedTripId)) &&
+        (!('rsvpGoingCount' in data) || (data.rsvpGoingCount is int && data.rsvpGoingCount >= 0 && data.rsvpGoingCount <= 500)) &&
+        (!('rsvpInterestedCount' in data) || (data.rsvpInterestedCount is int && data.rsvpInterestedCount >= 0 && data.rsvpInterestedCount <= 500)) &&
+        isValidNonEmptyString(data.createdAt, 8, 64) &&
+        isValidNonEmptyString(data.updatedAt, 8, 64);
+    }
+
+    function isValidUpcomingRsvpDoc(data, postId, rsvpUid) {
+      return data.keys().hasAll(['uid', 'postId', 'userName', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'postId', 'userName', 'status', 'note', 'updatedAt']) &&
+        data.uid == rsvpUid &&
+        data.postId == postId &&
+        isValidNonEmptyString(data.userName, 1, 80) &&
+        data.status in ['going', 'interested', 'maybe'] &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 240)) &&
+        isValidNonEmptyString(data.updatedAt, 8, 64);
+    }
+
+    function canReadUpcomingPostData(data) {
+      return isSignedIn() && (
+        isAdmin() ||
+        data.visibility == 'community' ||
+        data.authorUid == request.auth.uid
+      );
+    }
+
+    function upcomingPostExists(postId) {
+      return exists(/databases/$(database)/documents/upcomingPosts/$(postId));
+    }
+
+    function canReadUpcomingPostById(postId) {
+      return isSignedIn() && (
+        isAdmin() ||
+        (upcomingPostExists(postId) && canReadUpcomingPostData(get(/databases/$(database)/documents/upcomingPosts/$(postId)).data))
+      );
+    }
+
+    // ===============================================================
+    // Collections
+    // ===============================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) &&
+        isValidUserDoc(request.resource.data, userId) &&
+        (request.resource.data.role == 'member' || isAdmin());
+      allow update: if isOwner(userId) &&
+        isValidUserDoc(request.resource.data, userId) &&
+        (request.resource.data.role == resource.data.role || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /trips/{tripId} {
+      allow get: if isAdmin() || (isSignedIn() && (
+        tripId == ('trip_' + request.auth.uid) ||
+        (resource != null && isTripMemberData(resource.data))
+      ));
+      allow list: if isSignedIn() && (isAdmin() || isTripMemberData(resource.data));
+      allow create: if isSignedIn() &&
+        isValidId(tripId) &&
+        isValidTripDoc(request.resource.data) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.ownerEmail.lower() == request.auth.token.email.lower() &&
+        (request.auth.uid in request.resource.data.memberUids) &&
+        (
+          (request.auth.token.email in request.resource.data.memberEmails) ||
+          (request.auth.token.email.lower() in request.resource.data.memberEmails)
+        ) &&
+        (tripId != 'kutch-yatra-2026' || isAdmin());
+      allow update: if (isAdmin() || isTripMemberData(resource.data)) &&
+        isValidTripDoc(request.resource.data) &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.ownerEmail == resource.data.ownerEmail &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        (
+          isAdmin() ||
+          resource.data.ownerUid == request.auth.uid ||
+          (
+            request.resource.data.memberEmails == resource.data.memberEmails &&
+            request.resource.data.memberUids == resource.data.memberUids
+          )
+        );
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+
+      match /customStops/{stopId} {
+        allow read: if canAccessTrip(tripId);
+        allow create: if canAccessTrip(tripId) &&
+          isValidCustomStopDoc(request.resource.data, tripId) &&
+          request.resource.data.authorUid == request.auth.uid;
+        allow update: if canAccessTrip(tripId) &&
+          isValidCustomStopDoc(request.resource.data, tripId) &&
+          request.resource.data.authorUid == resource.data.authorUid &&
+          request.resource.data.tripId == resource.data.tripId &&
+          request.resource.data.addedAt == resource.data.addedAt;
+        allow delete: if canAccessTrip(tripId) &&
+          (resource.data.authorUid == request.auth.uid || isTripOwnerOrAdmin(tripId));
+      }
+
+      match /reviews/{reviewId} {
+        allow read: if canAccessTrip(tripId);
+        allow create: if canAccessTrip(tripId) &&
+          isValidReviewDoc(request.resource.data, tripId) &&
+          request.resource.data.authorUid == request.auth.uid;
+        allow update: if canAccessTrip(tripId) &&
+          isValidReviewDoc(request.resource.data, tripId) &&
+          (resource.data.authorUid == request.auth.uid || isTripOwnerOrAdmin(tripId)) &&
+          request.resource.data.authorUid == resource.data.authorUid &&
+          request.resource.data.tripId == resource.data.tripId &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if canAccessTrip(tripId) &&
+          (resource.data.authorUid == request.auth.uid || isTripOwnerOrAdmin(tripId));
+      }
+
+      match /gallery/{itemId} {
+        allow read: if canAccessTrip(tripId);
+        allow create: if canAccessTrip(tripId) &&
+          isValidGalleryDoc(request.resource.data, tripId) &&
+          request.resource.data.authorUid == request.auth.uid;
+        allow update: if canAccessTrip(tripId) &&
+          isValidGalleryDoc(request.resource.data, tripId) &&
+          request.resource.data.authorUid == resource.data.authorUid &&
+          request.resource.data.tripId == resource.data.tripId &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if canAccessTrip(tripId) &&
+          (resource.data.authorUid == request.auth.uid || isTripOwnerOrAdmin(tripId));
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isValidId(expenseId) && canAccessTrip(tripId);
+        allow list: if canAccessTrip(tripId);
+        allow create: if isValidId(expenseId) &&
+          canAccessTrip(tripId) &&
+          isValidExpenseDoc(request.resource.data, tripId) &&
+          request.resource.data.id == expenseId &&
+          request.resource.data.authorUid == request.auth.uid;
+        allow update: if isValidId(expenseId) &&
+          canAccessTrip(tripId) &&
+          isValidExpenseDoc(request.resource.data, tripId) &&
+          (resource.data.authorUid == request.auth.uid || isTripOwnerOrAdmin(tripId)) &&
+          request.resource.data.id == resource.data.id &&
+          request.resource.data.authorUid == resource.data.authorUid &&
+          request.resource.data.tripId == resource.data.tripId &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'category', 'amount', 'title', 'dayNumber', 'paidBy', 'stopLabel', 'cngKg', 'odometerKm'
+          ]);
+        allow delete: if isValidId(expenseId) &&
+          canAccessTrip(tripId) &&
+          (resource.data.authorUid == request.auth.uid || isTripOwnerOrAdmin(tripId));
+      }
+    }
+
+    match /upcomingPosts/{postId} {
+      allow get: if isValidId(postId) && canReadUpcomingPostData(resource.data);
+      allow list: if canReadUpcomingPostData(resource.data);
+      allow create: if isValidId(postId) &&
+        isSignedIn() &&
+        isValidUpcomingPostDoc(request.resource.data, postId) &&
+        request.resource.data.authorUid == request.auth.uid;
+      allow update: if isValidId(postId) &&
+        isSignedIn() &&
+        isValidUpcomingPostDoc(request.resource.data, postId) &&
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.authorUid == resource.data.authorUid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        (
+          resource.data.authorUid == request.auth.uid ||
+          isAdmin() ||
+          (
+            resource.data.visibility == 'community' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'rsvpGoingCount', 'rsvpInterestedCount', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(postId) &&
+        isSignedIn() &&
+        (resource.data.authorUid == request.auth.uid || isAdmin());
+
+      match /rsvps/{rsvpUid} {
+        allow get: if isValidId(postId) && canReadUpcomingPostById(postId);
+        allow list: if isValidId(postId) && canReadUpcomingPostById(postId);
+        allow create: if isValidId(postId) &&
+          isOwner(rsvpUid) &&
+          canReadUpcomingPostById(postId) &&
+          isValidUpcomingRsvpDoc(request.resource.data, postId, rsvpUid);
+        allow update: if isValidId(postId) &&
+          isOwner(rsvpUid) &&
+          canReadUpcomingPostById(postId) &&
+          isValidUpcomingRsvpDoc(request.resource.data, postId, rsvpUid) &&
+          request.resource.data.uid == resource.data.uid &&
+          request.resource.data.postId == resource.data.postId;
+        allow delete: if isValidId(postId) && (
+          isOwner(rsvpUid) ||
+          isAdmin() ||
+          (upcomingPostExists(postId) && get(/databases/$(database)/documents/upcomingPosts/$(postId)).data.authorUid == request.auth.uid)
+        );
+      }
+    }
+
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

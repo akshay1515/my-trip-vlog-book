@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { Calculator, Coffee, Fuel, Repeat } from 'lucide-react';
+import { Calculator, Coffee, Fuel, HeartPulse, IndianRupee, Repeat } from 'lucide-react';
 import { useBreakTimer } from '../application/hooks/useBreakTimer';
+import type { TripExpenseSummary } from '../application/hooks/useExpenses';
 import { TRIP_DAYS, UI_COPY, t, tr } from '../data/tripData';
 import {
   computeDriverRotationStats,
@@ -14,16 +15,22 @@ import type {
   CustomBreakPreset,
   CustomRoadTripActivity,
   DriverId,
+  DriverShiftState,
+  ExpenseCategory,
   Lang,
   RoadTripActivityMode,
+  TripExpenseItem,
   VehicleProfile,
 } from '../types/trip';
+import type { LiveGpsState } from '../hooks/useLiveGps';
 import { FuelCalculatorCard } from './FuelCalculatorCard';
+import { MedicalEmergencySection } from './MedicalEmergencySection';
 import { BreakTimerAndGamesTab } from './helpers/BreakTimerAndGamesTab';
 import { CngStationsTab } from './helpers/CngStationsTab';
 import { DriverRotationTab } from './helpers/DriverRotationTab';
+import { ExpenseLedgerTab } from './helpers/ExpenseLedgerTab';
 
-export type HelperTab = 'calculator' | 'cng' | 'drivers' | 'toddler';
+export type HelperTab = 'calculator' | 'expenses' | 'cng' | 'medical' | 'drivers' | 'toddler';
 
 interface RoadTripHelpersSectionProps {
   lang: Lang;
@@ -38,6 +45,11 @@ interface RoadTripHelpersSectionProps {
   onResetFuelDefaults: () => void;
   onBuildFuelSummaryText: (lang: Lang) => string;
   requestedTab?: { tab: HelperTab; nonce: number } | null;
+  driverShift?: DriverShiftState;
+  onStartDriverShift?: (driver?: DriverId) => void;
+  onSwapAndLogDriverShift?: (options?: { stopLabel?: string; note?: string }) => void;
+  onLogDriverBreakReset?: (note?: string) => void;
+  onClearDriverShiftLogs?: () => void;
   onNavigateInApp: (target: InAppNavTarget) => void;
   customBreaks: CustomBreakPreset[];
   onAddCustomBreak: (input: {
@@ -55,6 +67,14 @@ interface RoadTripHelpersSectionProps {
     bestForDay: string;
   }) => CustomRoadTripActivity;
   onRemoveCustomActivity: (id: string) => void;
+  expenses: TripExpenseItem[];
+  expenseSummary: TripExpenseSummary;
+  onOpenQuickExpense: (defaultCategory?: ExpenseCategory) => void;
+  onDeleteExpense: (id: string) => void;
+  activeDay?: import('../types/trip').TripDay;
+  activeStop?: import('../types/trip').TripStop | null;
+  liveGps?: LiveGpsState;
+  onToggleLiveGps?: () => void;
 }
 
 export function RoadTripHelpersSection({
@@ -70,6 +90,11 @@ export function RoadTripHelpersSection({
   onResetFuelDefaults,
   onBuildFuelSummaryText,
   requestedTab,
+  driverShift,
+  onStartDriverShift,
+  onSwapAndLogDriverShift,
+  onLogDriverBreakReset,
+  onClearDriverShiftLogs,
   onNavigateInApp,
   customBreaks,
   onAddCustomBreak,
@@ -77,9 +102,25 @@ export function RoadTripHelpersSection({
   customActivities,
   onAddCustomActivity,
   onRemoveCustomActivity,
+  expenses,
+  expenseSummary,
+  onOpenQuickExpense,
+  onDeleteExpense,
+  activeDay,
+  activeStop = null,
+  liveGps,
+  onToggleLiveGps,
 }: RoadTripHelpersSectionProps) {
   const [activeTab, setActiveTab] = useState<HelperTab>('calculator');
   const breakTimer = useBreakTimer(45);
+  const fallbackGps: LiveGpsState = liveGps ?? {
+    isTracking: false,
+    coords: null,
+    speedMetersPerSec: null,
+    accuracyMeters: null,
+    updatedAt: null,
+    error: null,
+  };
 
   useEffect(() => {
     if (requestedTab) {
@@ -123,7 +164,21 @@ export function RoadTripHelpersSection({
                 icon: Calculator,
                 label: { en: 'Fuel Cost & Mileage', gu: 'ફ્યુઅલ ખર્ચ અને માઇલેજ', hi: 'ईंधन खर्च और माइलेज' },
               },
+              {
+                id: 'expenses',
+                icon: IndianRupee,
+                label: {
+                  en: `Expenses & Tolls (₹${expenseSummary.totalSpend.toLocaleString('en-IN')})`,
+                  gu: `ખર્ચ અને ટોલ (₹${expenseSummary.totalSpend.toLocaleString('en-IN')})`,
+                  hi: `खर्च व टोल (₹${expenseSummary.totalSpend.toLocaleString('en-IN')})`,
+                },
+              },
               { id: 'cng', icon: Fuel, label: UI_COPY.helpers.tabs.cng },
+              {
+                id: 'medical',
+                icon: HeartPulse,
+                label: { en: 'Medical SOS', gu: 'મેડિકલ SOS', hi: 'मेडिकल SOS' },
+              },
               { id: 'drivers', icon: Repeat, label: UI_COPY.helpers.tabs.drivers },
               { id: 'toddler', icon: Coffee, label: UI_COPY.helpers.tabs.toddler },
             ] as const
@@ -167,8 +222,32 @@ export function RoadTripHelpersSection({
           </motion.div>
         )}
 
+        {activeTab === 'expenses' && (
+          <ExpenseLedgerTab
+            lang={lang}
+            expenses={expenses}
+            summary={expenseSummary}
+            estimatedFuelCost={fuelCalc.totalCost}
+            onOpenQuickExpense={onOpenQuickExpense}
+            onDeleteExpense={onDeleteExpense}
+          />
+        )}
+
         {activeTab === 'cng' && (
           <CngStationsTab lang={lang} onNavigateInApp={onNavigateInApp} />
+        )}
+
+        {activeTab === 'medical' && (
+          <div className="rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] overflow-hidden">
+            <MedicalEmergencySection
+              lang={lang}
+              activeDay={activeDay ?? TRIP_DAYS[0]}
+              activeStop={activeStop}
+              liveGps={fallbackGps}
+              onToggleLiveGps={onToggleLiveGps ?? (() => undefined)}
+              onNavigateInApp={onNavigateInApp}
+            />
+          </div>
         )}
 
         {activeTab === 'drivers' && (
@@ -176,6 +255,11 @@ export function RoadTripHelpersSection({
             lang={lang}
             drivingLegs={drivingLegs}
             driverStats={driverStats}
+            driverShift={driverShift}
+            onStartDriverShift={onStartDriverShift}
+            onSwapAndLogDriverShift={onSwapAndLogDriverShift}
+            onLogDriverBreakReset={onLogDriverBreakReset}
+            onClearDriverShiftLogs={onClearDriverShiftLogs}
             onToggleDriver={onToggleDriver}
             onResetDrivers={onResetDrivers}
           />

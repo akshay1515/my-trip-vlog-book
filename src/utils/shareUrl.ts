@@ -1,6 +1,7 @@
+import { KUTCH_TRIP_ID } from '../data/tripPresets';
 import { t, tr } from '../data/tripData';
 import { downloadTextFile } from '../infrastructure/browser/fileDownload';
-import type { CrossedStopRecord, DriverId, Lang, ToddlerRoutineConfig, TripDay, VehicleProfile } from '../types/trip';
+import type { CrossedStopRecord, DriverId, Lang, ToddlerRoutineConfig, TripDay, TripMeta, VehicleProfile } from '../types/trip';
 import { formatMinutes12h, parse24hMinutes } from './toddlerRoutineSync';
 
 export function isDevPreviewHost(): boolean {
@@ -32,15 +33,19 @@ export function downloadGrandparentsOfflineHtml(params: {
   dayNotes: Record<number, string>;
   activeVehicle: VehicleProfile;
   toddlerRoutine: ToddlerRoutineConfig;
+  tripMeta?: TripMeta;
 }) {
-  const { lang, tripDays, crossedStops, driverByStop, dayNotes, activeVehicle, toddlerRoutine } = params;
+  const { lang, tripDays, crossedStops, driverByStop, dayNotes, activeVehicle, toddlerRoutine, tripMeta } = params;
+  const isKutch = !tripMeta || tripMeta.id === KUTCH_TRIP_ID;
 
-  const title = tr(
-    lang,
-    'Kutch Yatra — Grandparents Simple Guide (19–24 Dec 2026)',
-    'કચ્છ યાત્રા — વડીલો માટે સરળ પ્રવાસ માર્ગદર્શિકા (૧૯–૨૪ ડિસે. ૨૦૨૬)',
-    'कच्छ यात्रा — बड़ों के लिए सरल यात्रा गाइड (19–24 दिसंबर 2026)',
-  );
+  const title = isKutch
+    ? tr(
+        lang,
+        'Kutch Yatra — Grandparents Simple Guide (19–24 Dec 2026)',
+        'કચ્છ યાત્રા — વડીલો માટે સરળ પ્રવાસ માર્ગદર્શિકા (૧૯–૨૪ ડિસે. ૨૦૨૬)',
+        'कच्छ यात्रा — बड़ों के लिए सरल यात्रा गाइड (19–24 दिसंबर 2026)',
+      )
+    : `${tripMeta.title} — ${tr(lang, 'Simple Family Guide', 'પરિવાર માટે સરળ માર્ગદર્શિકા', 'सरल पारिवारिक गाइड')}`;
 
   const napStartMin = parse24hMinutes(toddlerRoutine.napStartTime);
   const napWindow = `${formatMinutes12h(napStartMin)} – ${formatMinutes12h(napStartMin + toddlerRoutine.napDurationMin)}`;
@@ -171,9 +176,13 @@ export function downloadGrandparentsOfflineHtml(params: {
 <body>
   <div class="wrap">
     <header>
-      <div class="kicker">${escapeHtml(tr(lang, 'Offline Grandparents Guide · 19–24 Dec 2026', 'ઓફલાઇન વડીલ માર્ગદર્શિકા · ૧૯–૨૪ ડિસે. ૨૦૨૬', 'ऑफ़लाइन सरल यात्रा गाइड · 19–24 दिसंबर 2026'))}</div>
+      <div class="kicker">${escapeHtml(
+        isKutch
+          ? tr(lang, 'Offline Grandparents Guide · 19–24 Dec 2026', 'ઓફલાઇન વડીલ માર્ગદર્શિકા · ૧૯–૨૪ ડિસે. ૨૦૨૬', 'ऑफ़लाइन सरल यात्रा गाइड · 19–24 दिसंबर 2026')
+          : `${tr(lang, 'Offline Trip Guide', 'ઓફલાઇન પ્રવાસ માર્ગદર્શિકા', 'ऑफ़लाइन यात्रा गाइड')} · ${tripMeta?.destination || ''}`,
+      )}</div>
       <h1>${escapeHtml(title)}</h1>
-      <p class="summary">${escapeHtml(activeVehicle.name)} · ${escapeHtml(tr(lang, 'Works offline anywhere in Kutch (no internet needed).', 'કચ્છમાં નેટવર્ક વગર પણ આરામથી વાપરી શકાય છે.', 'कच्छ में बिना इंटरनेट के भी आसानी से खुलता है।'))}</p>
+      <p class="summary">${escapeHtml(activeVehicle.name)} · ${escapeHtml(tr(lang, 'Works offline anywhere without internet.', 'નેટવર્ક વગર પણ આરામથી વાપરી શકાય છે.', 'बिना इंटरनेट के भी आसानी से खुलता है।'))}</p>
       ${toddlerRoutine.enabled ? `<div class="routine"><strong>${escapeHtml(tr(lang, 'Daily Comfort Routine:', 'દૈનિક આરામ રૂટિન:', 'दैनिक सुविधा रूटीन:'))}</strong> ${escapeHtml(tr(lang, `Milk ${formatMinutes12h(parse24hMinutes(toddlerRoutine.morningMilkTime))} · Lunch ${formatMinutes12h(parse24hMinutes(toddlerRoutine.lunchTime))} · Nap ${napWindow}`, `દૂધ ${formatMinutes12h(parse24hMinutes(toddlerRoutine.morningMilkTime))} · ભોજન ${formatMinutes12h(parse24hMinutes(toddlerRoutine.lunchTime))} · ઊંઘ ${napWindow}`, `दूध ${formatMinutes12h(parse24hMinutes(toddlerRoutine.morningMilkTime))} · लंच ${formatMinutes12h(parse24hMinutes(toddlerRoutine.lunchTime))} · झपकी ${napWindow}`))}</div>` : ''}
     </header>
     ${daysHtml}
@@ -181,9 +190,10 @@ export function downloadGrandparentsOfflineHtml(params: {
 </body>
 </html>`;
 
+  const slug = isKutch ? 'kutch-yatra' : (tripMeta?.id || 'trip').replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
   downloadTextFile(
     html,
-    `kutch-yatra-grandparents-guide-${lang}.html`,
+    `${slug}-grandparents-guide-${lang}.html`,
     'text/html;charset=utf-8',
   );
 }

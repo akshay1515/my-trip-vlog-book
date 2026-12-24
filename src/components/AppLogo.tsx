@@ -31,7 +31,7 @@ export function AppLogo({ size = 'md', className = '' }: AppLogoProps) {
         />
       ) : (
         <span className="w-full h-full rounded-[9px] bg-[#1D3557] text-[#FAF8F4] font-display text-xs font-semibold flex items-center justify-center">
-          FT
+          TB
         </span>
       )}
     </span>

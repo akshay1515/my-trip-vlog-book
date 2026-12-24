@@ -40,6 +40,7 @@ interface DayCustomizersPanelProps {
   onStopAdded: (stopId: string) => void;
   onCloseAddStopPanel: () => void;
   onToggleHideStop: (stopId: string) => void;
+  onRestoreAllDayStops?: () => void;
   onUpdateToddlerRoutine: (patch: Partial<ToddlerRoutineConfig>) => void;
   onResetToddlerRoutine: () => void;
 }
@@ -66,6 +67,7 @@ export function DayCustomizersPanel({
   onStopAdded,
   onCloseAddStopPanel,
   onToggleHideStop,
+  onRestoreAllDayStops,
   onUpdateToddlerRoutine,
   onResetToddlerRoutine,
 }: DayCustomizersPanelProps) {
@@ -117,7 +119,7 @@ export function DayCustomizersPanel({
               maxLength={120}
               value={newStopTitle}
               onChange={(e) => setNewStopTitle(e.target.value)}
-              placeholder={tr(lang, 'e.g. Bhujodi Craft Village', 'દા.ત. ભુજોડી હસ્તકલા ગામ', 'उदा. भुजोड़ी हस्तकला गाँव')}
+              placeholder={tr(lang, 'e.g. Lake Pichola / Old Town Stop', 'દા.ત. મુખ્ય સ્થળ અથવા બ્રેક સ્ટોપ', 'उदा. मुख्य दर्शनीय स्थल / पड़ाव')}
               className="w-full rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2 text-xs sm:text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
             />
           </div>
@@ -255,9 +257,9 @@ export function DayCustomizersPanel({
           <span className="text-[#847A6D] dark:text-[#9A9083] font-medium">
             {tr(
               lang,
-              `Hidden stops (${hiddenStopsForActiveDay.length}):`,
-              `છુપાવેલા સ્થળો (${hiddenStopsForActiveDay.length}):`,
-              `छिपाए गए स्थान (${hiddenStopsForActiveDay.length}):`,
+              `Skipped / removed (${hiddenStopsForActiveDay.length}):`,
+              `હટાવેલા સ્થળો (${hiddenStopsForActiveDay.length}):`,
+              `हटाए गए स्थान (${hiddenStopsForActiveDay.length}):`,
             )}
           </span>
           {hiddenStopsForActiveDay.map((hs) => (
@@ -271,6 +273,15 @@ export function DayCustomizersPanel({
               <span>{t(hs.title, lang)}</span>
             </button>
           ))}
+          {onRestoreAllDayStops && hiddenStopsForActiveDay.length > 1 && (
+            <button
+              type="button"
+              onClick={onRestoreAllDayStops}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#1D3557]/30 dark:border-[#88B4EB]/35 text-[#1D3557] dark:text-[#88B4EB] font-semibold hover:bg-[#F2ECE1] dark:hover:bg-[#231F1B] transition-colors cursor-pointer"
+            >
+              <span>{tr(lang, 'Restore All', 'બધા ફરી લાવો', 'सभी वापस लाएँ')}</span>
+            </button>
+          )}
         </div>
       )}
 

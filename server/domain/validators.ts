@@ -1,6 +1,8 @@
 import {
   SAFE_ACTIVITY_MODES,
   SAFE_CHECKLIST_CATEGORIES,
+  SAFE_EXPENSE_CATEGORIES,
+  SAFE_EXPENSE_PAYERS,
   SAFE_FUEL_TYPES,
   SAFE_ID_RE,
   SAFE_REVIEW_CATEGORIES,
@@ -11,8 +13,11 @@ import {
   TIME_24_RE,
 } from '../config/constants.ts';
 import type {
+  ExpenseCategory,
+  ExpensePayer,
   StopKind,
   StoredChecklistItem,
+  StoredExpenseItem,
   StoredReviewItem,
   StoredToddlerRoutine,
   StoredTripConfig,
@@ -26,7 +31,7 @@ export function sanitizeText(value: unknown, maxLen: number): string {
 }
 
 export function isValidDayNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 6;
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 30;
 }
 
 export function isSafeId(value: unknown): value is string {
@@ -371,6 +376,220 @@ export function applyTripConfigPatch(
     next.customActivities = cleanActivities;
   }
 
+  if (body.driverShift && typeof body.driverShift === 'object') {
+    const ds = body.driverShift;
+    const activeDriver = ds.activeDriver === 'fil' ? 'fil' : 'me';
+    const cleanLogs: NonNullable<StoredTripConfig['driverShift']>['logs'] = [];
+    if (Array.isArray(ds.logs)) {
+      for (const rawEntry of ds.logs.slice(-40)) {
+        if (!rawEntry || typeof rawEntry !== 'object') continue;
+        const id = sanitizeText(rawEntry.id, 80);
+        const startedAt = sanitizeText(rawEntry.startedAt, 40);
+        const endedAt = sanitizeText(rawEntry.endedAt, 40);
+        if (!id || !startedAt || !endedAt) continue;
+        cleanLogs.push({
+          id,
+          driver: rawEntry.driver === 'fil' ? 'fil' : 'me',
+          startedAt,
+          endedAt,
+          durationMinutes: clampRounded(rawEntry.durationMinutes, 0, 1440, 0),
+          ...(rawEntry.stopLabel ? { stopLabel: sanitizeText(rawEntry.stopLabel, 120) } : {}),
+          ...(rawEntry.note ? { note: sanitizeText(rawEntry.note, 160) } : {}),
+        });
+      }
+    }
+    next.driverShift = {
+      activeDriver,
+      ...(ds.shiftStartedAt ? { shiftStartedAt: sanitizeText(ds.shiftStartedAt, 40) } : {}),
+      ...(ds.lastBreakAt ? { lastBreakAt: sanitizeText(ds.lastBreakAt, 40) } : {}),
+      logs: cleanLogs,
+    };
+  }
+
+  if (body.cngRefill && typeof body.cngRefill === 'object') {
+    const cr = body.cngRefill;
+    next.cngRefill = {
+      ...(cr.lastRefilledAt ? { lastRefilledAt: sanitizeText(cr.lastRefilledAt, 40) } : {}),
+      ...(cr.lastStationName ? { lastStationName: sanitizeText(cr.lastStationName, 120) } : {}),
+      ...(cr.crossedCountAtFill !== undefined
+        ? { crossedCountAtFill: clampRounded(cr.crossedCountAtFill, 0, 500, 0) }
+        : {}),
+      ...(cr.manualRemainingKm !== undefined
+        ? { manualRemainingKm: clampRounded(cr.manualRemainingKm, 0, 1000, 0) }
+        : {}),
+    };
+  }
+
+  if (body.liveStatus && typeof body.liveStatus === 'object') {
+    const ls = body.liveStatus;
+    const mode =
+      ls.mode === 'break' || ls.mode === 'darshan' || ls.mode === 'settled'
+        ? ls.mode
+        : 'cruising';
+    const updatedAt = sanitizeText(ls.updatedAt, 40) || new Date().toISOString();
+    const stopIdRaw = sanitizeText(ls.stopId, 80);
+    next.liveStatus = {
+      mode,
+      updatedAt,
+      ...(isValidDayNumber(ls.dayNumber) ? { dayNumber: ls.dayNumber } : {}),
+      ...(isSafeId(stopIdRaw) ? { stopId: stopIdRaw } : {}),
+      ...(ls.stopTitle ? { stopTitle: sanitizeText(ls.stopTitle, 120) } : {}),
+      ...(ls.note ? { note: sanitizeText(ls.note, 200) } : {}),
+      ...(ls.updatedBy ? { updatedBy: sanitizeText(ls.updatedBy, 60) } : {}),
+    };
+  }
+
+  if (body.elderComfort && typeof body.elderComfort === 'object') {
+    type SanitizedNudge = NonNullable<
+      NonNullable<StoredTripConfig['elderComfort']>['currentNudge']
+    >;
+    const sanitizeNudge = (raw: unknown): SanitizedNudge | null => {
+      if (!raw || typeof raw !== 'object') return null;
+      const n = raw as Record<string, unknown>;
+      const id = sanitizeText(n.id, 80);
+      if (!id) return null;
+      const kind: SanitizedNudge['kind'] =
+        n.kind === 'washroom' ||
+        n.kind === 'water_stretch' ||
+        n.kind === 'slow_down' ||
+        n.kind === 'all_good'
+          ? n.kind
+          : 'tea_rest';
+      const senderRole: SanitizedNudge['senderRole'] =
+        n.senderRole === 'nana_nani' ||
+        n.senderRole === 'dada_dadi' ||
+        n.senderRole === 'fil' ||
+        n.senderRole === 'mil'
+          ? n.senderRole
+          : 'elders';
+      const status: SanitizedNudge['status'] =
+        n.status === 'acknowledged' || n.status === 'resolved' ? n.status : 'active';
+      const createdAt = sanitizeText(n.createdAt, 40) || new Date().toISOString();
+      const stopIdRaw = sanitizeText(n.stopId, 80);
+      return {
+        id,
+        kind,
+        senderRole,
+        status,
+        createdAt,
+        ...(n.senderLabel ? { senderLabel: sanitizeText(n.senderLabel, 60) } : {}),
+        ...(n.note ? { note: sanitizeText(n.note, 200) } : {}),
+        ...(isValidDayNumber(n.dayNumber) ? { dayNumber: n.dayNumber } : {}),
+        ...(isSafeId(stopIdRaw) ? { stopId: stopIdRaw } : {}),
+        ...(n.stopTitle ? { stopTitle: sanitizeText(n.stopTitle, 120) } : {}),
+        ...(n.acknowledgedAt ? { acknowledgedAt: sanitizeText(n.acknowledgedAt, 40) } : {}),
+        ...(n.acknowledgedBy ? { acknowledgedBy: sanitizeText(n.acknowledgedBy, 60) } : {}),
+        ...(n.driverReply ? { driverReply: sanitizeText(n.driverReply, 200) } : {}),
+        ...(typeof n.etaMinutes === 'number' && Number.isFinite(n.etaMinutes)
+          ? { etaMinutes: clampRounded(n.etaMinutes, 0, 180, 10) }
+          : {}),
+        ...(n.resolvedAt ? { resolvedAt: sanitizeText(n.resolvedAt, 40) } : {}),
+      };
+    };
+
+    const ec = body.elderComfort;
+    const cleanCurrent = ec.currentNudge ? sanitizeNudge(ec.currentNudge) : null;
+    const cleanRecent = Array.isArray(ec.recentNudges)
+      ? ec.recentNudges
+          .slice(0, 12)
+          .map((item) => sanitizeNudge(item))
+          .filter((item): item is NonNullable<typeof item> => item !== null)
+      : [];
+
+    next.elderComfort = {
+      ...(cleanCurrent ? { currentNudge: cleanCurrent } : {}),
+      recentNudges: cleanRecent,
+    };
+  }
+
+  if (body.paceSettings && typeof body.paceSettings === 'object') {
+    const ps = body.paceSettings;
+    const cleanShifts: Record<number, number> = {};
+    if (ps.departureShiftByDay && typeof ps.departureShiftByDay === 'object') {
+      for (const [k, v] of Object.entries(ps.departureShiftByDay)) {
+        const dayNum = Number.parseInt(k, 10);
+        if (isValidDayNumber(dayNum) && typeof v === 'number' && Number.isFinite(v)) {
+          cleanShifts[dayNum] = Math.max(-90, Math.min(180, Math.round(v)));
+        }
+      }
+    }
+    next.paceSettings = {
+      departureShiftByDay: cleanShifts,
+      sunsetAlertThresholdMin: clampRounded(ps.sunsetAlertThresholdMin, 10, 90, 35),
+    };
+  }
+
+  if (body.cachedDayBriefs && typeof body.cachedDayBriefs === 'object') {
+    type CleanBrief = NonNullable<StoredTripConfig['cachedDayBriefs']>[number];
+    const cleanBriefs: Record<number, CleanBrief> = {};
+    for (const [k, raw] of Object.entries(body.cachedDayBriefs)) {
+      const dayNum = Number.parseInt(k, 10);
+      if (!isValidDayNumber(dayNum) || !raw || typeof raw !== 'object') continue;
+      const b = raw as Partial<CleanBrief>;
+      const cachedAt = sanitizeText(b.cachedAt, 40) || new Date().toISOString();
+      const signalRisk: CleanBrief['signalRisk'] =
+        b.signalRisk === 'dead_zone' || b.signalRisk === 'patchy' ? b.signalRisk : 'good';
+      const stopsDigest = Array.isArray(b.stopsDigest)
+        ? b.stopsDigest
+            .slice(0, 25)
+            .map((s) => ({
+              id: sanitizeText(s?.id, 80) || 'stop',
+              time: sanitizeText(s?.time, 40),
+              title: sanitizeText(s?.title, 120),
+              mapsQuery: sanitizeText(s?.mapsQuery, 160),
+              ...(s?.hasCng ? { hasCng: true } : {}),
+            }))
+            .filter((s) => s.title.length > 0)
+        : [];
+      cleanBriefs[dayNum] = {
+        dayNumber: dayNum,
+        cachedAt,
+        totalStops: clampRounded(b.totalStops, 0, 40, stopsDigest.length),
+        totalKm: clampRounded(b.totalKm, 0, 2000, 0),
+        stayBase: sanitizeText(b.stayBase, 120),
+        sunsetTargetTime: sanitizeText(b.sunsetTargetTime, 40),
+        sunsetLocation: sanitizeText(b.sunsetLocation, 120),
+        cngAdvisory: sanitizeText(b.cngAdvisory, 240),
+        signalRisk,
+        ...(b.offlineNote ? { offlineNote: sanitizeText(b.offlineNote, 240) } : {}),
+        stopsDigest,
+      };
+    }
+    next.cachedDayBriefs = cleanBriefs;
+  }
+
+  if (Array.isArray(body.tastedDishIds)) {
+    next.tastedDishIds = Array.from(
+      new Set(
+        body.tastedDishIds
+          .map((id) => sanitizeText(id, 60))
+          .filter((id) => isSafeId(id)),
+      ),
+    ).slice(0, 40);
+  }
+
+  if (body.dailyHighlights && typeof body.dailyHighlights === 'object') {
+    const cleanHighlights: Record<number, string> = {};
+    for (const [k, v] of Object.entries(body.dailyHighlights)) {
+      const dayNum = Number.parseInt(k, 10);
+      if (isValidDayNumber(dayNum) && typeof v === 'string') {
+        const sanitized = sanitizeText(v, 480);
+        if (sanitized) cleanHighlights[dayNum] = sanitized;
+      }
+    }
+    next.dailyHighlights = cleanHighlights;
+  }
+
+  if (body.preflightChecks && typeof body.preflightChecks === 'object') {
+    const cleanChecks: Record<string, boolean> = {};
+    for (const [k, v] of Object.entries(body.preflightChecks)) {
+      if (v === true && isSafeId(k) && Object.keys(cleanChecks).length < 40) {
+        cleanChecks[k] = true;
+      }
+    }
+    next.preflightChecks = cleanChecks;
+  }
+
   return next;
 }
 
@@ -455,4 +674,48 @@ export function sanitizeReviewInput(body: Record<string, unknown>): Omit<StoredR
   const stopId = isSafeId(rawStopId) ? rawStopId : undefined;
 
   return { category, title, content, rating, author, verdict, dayNumber, stopId };
+}
+
+export function sanitizeExpenseInput(
+  body: Record<string, unknown>,
+): Omit<StoredExpenseItem, 'id' | 'createdAt'> | null {
+  const title = sanitizeText(body.title, 140);
+  const rawAmount = Number(body.amount);
+  if (title.length < 1 || !Number.isFinite(rawAmount) || rawAmount <= 0 || rawAmount > 500000) {
+    return null;
+  }
+
+  const amount = Math.round(rawAmount * 100) / 100;
+  const category: ExpenseCategory =
+    typeof body.category === 'string' && SAFE_EXPENSE_CATEGORIES.has(body.category)
+      ? (body.category as ExpenseCategory)
+      : 'other';
+  const paidBy: ExpensePayer =
+    typeof body.paidBy === 'string' && SAFE_EXPENSE_PAYERS.has(body.paidBy)
+      ? (body.paidBy as ExpensePayer)
+      : 'me';
+  const dayNumber = isValidDayNumber(body.dayNumber) ? body.dayNumber : 1;
+  const stopLabel = sanitizeText(body.stopLabel, 140);
+  const rawCngKg = body.cngKg !== undefined && body.cngKg !== '' ? Number(body.cngKg) : undefined;
+  const cngKg =
+    rawCngKg !== undefined && Number.isFinite(rawCngKg) && rawCngKg >= 0 && rawCngKg <= 60
+      ? Math.round(rawCngKg * 100) / 100
+      : undefined;
+  const rawOdo =
+    body.odometerKm !== undefined && body.odometerKm !== '' ? Number(body.odometerKm) : undefined;
+  const odometerKm =
+    rawOdo !== undefined && Number.isFinite(rawOdo) && rawOdo >= 0 && rawOdo <= 999999
+      ? Math.round(rawOdo)
+      : undefined;
+
+  return {
+    category,
+    amount,
+    title,
+    dayNumber,
+    paidBy,
+    ...(stopLabel ? { stopLabel } : {}),
+    ...(cngKg !== undefined ? { cngKg } : {}),
+    ...(odometerKm !== undefined ? { odometerKm } : {}),
+  };
 }

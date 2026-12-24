@@ -1,18 +1,33 @@
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { AlertTriangle, CheckCircle2, Repeat, RotateCcw } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Coffee,
+  Play,
+  Repeat,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react';
 import { UI_COPY, t, tr } from '../../data/tripData';
 import {
   FIL_MAX_PCT,
   type DriverRotationStats,
   type DrivingLegItem,
 } from '../../domain/itinerary/driverStats';
-import type { Lang } from '../../types/trip';
+import type { DriverId, DriverShiftState, Lang } from '../../types/trip';
 import { CaricatureAvatar } from '../Caricatures';
 
 interface DriverRotationTabProps {
   lang: Lang;
   drivingLegs: DrivingLegItem[];
   driverStats: DriverRotationStats;
+  driverShift?: DriverShiftState;
+  onStartDriverShift?: (driver?: DriverId) => void;
+  onSwapAndLogDriverShift?: (options?: { stopLabel?: string; note?: string }) => void;
+  onLogDriverBreakReset?: (note?: string) => void;
+  onClearDriverShiftLogs?: () => void;
   onToggleDriver: (stopId: string) => void;
   onResetDrivers: () => void;
 }
@@ -21,9 +36,30 @@ export function DriverRotationTab({
   lang,
   drivingLegs,
   driverStats,
+  driverShift,
+  onStartDriverShift,
+  onSwapAndLogDriverShift,
+  onLogDriverBreakReset,
+  onClearDriverShiftLogs,
   onToggleDriver,
   onResetDrivers,
 }: DriverRotationTabProps) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const shiftActiveDriver = driverShift?.activeDriver ?? 'me';
+  const shiftStartedAt = driverShift?.shiftStartedAt;
+  const elapsedMin = shiftStartedAt
+    ? Math.max(0, Math.round((nowMs - new Date(shiftStartedAt).getTime()) / 60000))
+    : 0;
+  const fatigueThresholdMin = shiftActiveDriver === 'fil' ? 75 : 120;
+  const isFatigueDue = Boolean(shiftStartedAt) && elapsedMin >= fatigueThresholdMin;
+  const shiftLogs = [...(driverShift?.logs ?? [])].reverse();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -31,6 +67,135 @@ export function DriverRotationTab({
       transition={{ duration: 0.18 }}
       className="space-y-6"
     >
+      {/* Live Shift Timer, Fatigue Prompt & Handover Logger */}
+      <div className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#DFD2BA] dark:border-[#352F28] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <CaricatureAvatar
+              role={shiftActiveDriver}
+              size={52}
+              animate={false}
+              variant="sticker"
+            />
+            <div>
+              <p className="text-xs font-semibold text-[#C4452B] dark:text-[#F07C62]">
+                {tr(lang, 'Live Stint & Fatigue Watch', 'લાઇવ ડ્રાઇવ શિફ્ટ અને આરામ એલર્ટ', 'लाइव शिफ़्ट व विश्राम अलर्ट')}
+              </p>
+              <h3 className="font-display text-lg sm:text-xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                {shiftActiveDriver === 'me'
+                  ? t(UI_COPY.itinerary.me, lang)
+                  : t(UI_COPY.itinerary.fil, lang)}{' '}
+                {shiftStartedAt && (
+                  <span className="font-mono-num text-base font-medium text-[#1D3557] dark:text-[#88B4EB]">
+                    · {elapsedMin} min
+                  </span>
+                )}
+              </h3>
+              <p className="text-xs text-[#665E54] dark:text-[#A89E90]">
+                {tr(
+                  lang,
+                  `Fatigue alert threshold: ${fatigueThresholdMin} min continuous driving`,
+                  `આરામ ચેતવણી મર્યાદા: સતત ${fatigueThresholdMin} મિનિટ`,
+                  `आराम चेतावनी सीमा: लगातार ${fatigueThresholdMin} मिनट`,
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {!shiftStartedAt && onStartDriverShift && (
+              <button
+                type="button"
+                onClick={() => onStartDriverShift(shiftActiveDriver)}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#2E634D] text-[#FAF8F4] text-xs font-semibold hover:bg-[#234E3C] cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{tr(lang, 'Start Shift Clock', 'શિફ્ટ શરૂ કરો', 'शिफ़्ट शुरू करें')}</span>
+              </button>
+            )}
+
+            {shiftStartedAt && onLogDriverBreakReset && (
+              <button
+                type="button"
+                onClick={() => onLogDriverBreakReset()}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DFD2BA] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB] hover:bg-[#EFEAE0] cursor-pointer"
+              >
+                <Coffee className="w-3.5 h-3.5 text-[#C97D20]" />
+                <span>{tr(lang, 'Log 15m Chai Break', 'ચા-નાસ્તાનો બ્રેક નોંધો', '15मि चाय ब्रेक दर्ज करें')}</span>
+              </button>
+            )}
+
+            {onSwapAndLogDriverShift && (
+              <button
+                type="button"
+                onClick={() => onSwapAndLogDriverShift()}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] text-xs font-semibold hover:bg-[#162944] cursor-pointer"
+              >
+                <Repeat className="w-3.5 h-3.5" />
+                <span>{tr(lang, 'Swap & Log Handover', 'ડ્રાઇવર બદલો અને નોંધો', 'ड्राइवर बदलें व दर्ज करें')}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {isFatigueDue && (
+          <div
+            role="status"
+            className="rounded-xl bg-[#FDF3EF] dark:bg-[#2E1814] border border-[#E8B7A9] dark:border-[#532B24] px-4 py-3 text-xs sm:text-sm text-[#8F2F1B] dark:text-[#F39B87] flex items-center gap-2.5"
+          >
+            <Clock className="w-4 h-4 shrink-0" />
+            <span>
+              {tr(
+                lang,
+                `${shiftActiveDriver === 'me' ? 'Son-in-law' : 'Papa'} has been at the wheel for ${elapsedMin} minutes. Take a 15-minute chai & toddler stretch break or swap drivers.`,
+                `${shiftActiveDriver === 'me' ? 'જમાઈ' : 'પપ્પા'} સતત ${elapsedMin} મિનિટથી ડ્રાઇવ કરી રહ્યા છે — ચાનો બ્રેક લો અથવા ડ્રાઇવર બદલો.`,
+                `${shiftActiveDriver === 'me' ? 'दामाद' : 'पापाजी'} लगातार ${elapsedMin} मिनट से ड्राइव कर रहे हैं — चाय ब्रेक लें या ड्राइवर बदलें।`,
+              )}
+            </span>
+          </div>
+        )}
+
+        {shiftLogs.length > 0 && (
+          <div className="pt-3 border-t border-[#EFE8DA] dark:border-[#302A24] space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#5E564C] dark:text-[#B5AA9B]">
+                {tr(lang, `Recorded Handovers & Breaks (${shiftLogs.length})`, `નોંધાયેલી શિફ્ટ અને બ્રેક (${shiftLogs.length})`, `दर्ज शिफ़्ट व ब्रेक (${shiftLogs.length})`)}
+              </span>
+              {onClearDriverShiftLogs && (
+                <button
+                  type="button"
+                  onClick={onClearDriverShiftLogs}
+                  className="inline-flex items-center gap-1 text-[#847A6D] hover:text-[#C4452B] cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  <span>{tr(lang, 'Clear log', 'સાફ કરો', 'साफ़ करें')}</span>
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {shiftLogs.slice(0, 6).map((entry) => (
+                <div
+                  key={entry.id}
+                  className="rounded-xl bg-[#FAF8F4] dark:bg-[#231F1B] border border-[#E4DBCB] dark:border-[#302A24] px-3 py-2 text-xs flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <p className="font-semibold text-[#1D1A17] dark:text-[#F4EFE6] truncate">
+                      {entry.driver === 'me' ? t(UI_COPY.itinerary.me, lang) : t(UI_COPY.itinerary.fil, lang)}
+                    </p>
+                    <p className="text-[11px] text-[#665E54] dark:text-[#A89E90] truncate">
+                      {entry.note || entry.stopLabel || tr(lang, 'Driving shift', 'ડ્રાઇવ શિફ્ટ', 'ड्राइविंग शिफ़्ट')}
+                    </p>
+                  </div>
+                  <span className="font-mono-num text-[11px] font-semibold text-[#1D3557] dark:text-[#88B4EB] shrink-0">
+                    {entry.durationMinutes}m
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* Driver Balance Summary Card */}
       <div className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">

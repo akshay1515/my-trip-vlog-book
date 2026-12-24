@@ -87,7 +87,7 @@ export function buildFullJourneyOsmUrl(): string {
 }
 
 export const UI_COPY = {
-  brand: { en: 'Kutch Yatra', gu: 'કચ્છ યાત્રા' },
+  brand: { en: 'My Trip Book', gu: 'મારી ટ્રિપ બુક', hi: 'मेरी ट्रिप बुक' },
   nav: {
     route: { en: 'Route', gu: 'રૂટ' },
     itinerary: { en: 'Itinerary', gu: 'પ્રવાસ' },
@@ -264,16 +264,22 @@ export const UI_COPY = {
     packedLabel: { en: 'packed', gu: 'પેક થયું' },
   },
   footer: {
-    title: { en: 'Share This 19–24 Dec Master Plan with Family', gu: 'આ ૧૯–૨૪ ડિસે. માસ્ટર પ્લાન પરિવાર સાથે શેર કરો' },
-    subtitle: {
-      en: 'Copy a clean WhatsApp-ready summary of all 6 days, confirmed Bhuj stays, Radhanpur booking reminder, and fuel checkpoints.',
-      gu: 'વ્હોટ્સએપ ગ્રુપ માટે ૬ દિવસનો સંપૂર્ણ પ્લાન, ભુજ અને રાધનપુર રોકાણ તથા CNG સ્ટેશનની યાદી એક ક્લિકમાં કોપી કરો.',
+    title: {
+      en: 'My Trip Book — Share or Export This Chapter',
+      gu: 'મારી ટ્રિપ બુક — આ ચેપ્ટર શેર અથવા એક્સપોર્ટ કરો',
+      hi: 'मेरी ट्रिप बुक — यह चैप्टर शेयर या एक्सपोर्ट करें',
     },
-    copyBtn: { en: 'Copy WhatsApp Summary', gu: 'વ્હોટ્સએપ સારાંશ કોપી કરો' },
-    copied: { en: 'Copied to Clipboard', gu: 'ક્લિપબોર્ડમાં કોપી થયું' },
+    subtitle: {
+      en: 'Every completed journey stays preserved as a chapter, and every upcoming adventure is loading right inside your trip planner.',
+      gu: 'દરેક પૂર્ણ થયેલ પ્રવાસ એક ચેપ્ટર તરીકે સચવાય છે અને દરેક આગામી પ્રવાસ તમારા પ્લાનરમાં લોડ થઈ રહ્યો છે.',
+      hi: 'हर पूरी की गई यात्रा एक चैप्टर के रूप में सहेजी जाती है, और हर आगामी यात्रा आपके प्लानर में लोड हो रही है।',
+    },
+    copyBtn: { en: 'Copy Trip Summary', gu: 'પ્રવાસ સારાંશ કોપી કરો', hi: 'यात्रा सारांश कॉपी करें' },
+    copied: { en: 'Copied to Clipboard', gu: 'ક્લિપબોર્ડમાં કોપી થયું', hi: 'क्लिपबोर्ड पर कॉपी हो गया' },
     blessing: {
-      en: 'Jay Ashapura Maa · Safe & Joyful Family Road Trip (19–24 Dec 2026)',
-      gu: 'જય આશાપુરા માં · સુરક્ષિત અને આનંદમય પરિવાર પ્રવાસ (૧૯–૨૪ ડિસે. ૨૦૨૬)',
+      en: 'My Trip Book · Completed Journeys as Chapters · Upcoming Adventures Loading',
+      gu: 'મારી ટ્રિપ બુક · પૂર્ણ પ્રવાસો ચેપ્ટર રૂપે · આગામી પ્રવાસો લોડ થઈ રહ્યા છે',
+      hi: 'मेरी ट्रिप बुक · पूर्ण यात्राएँ चैप्टर के रूप में · आगामी यात्राएँ लोड हो रही हैं',
     },
   },
 };

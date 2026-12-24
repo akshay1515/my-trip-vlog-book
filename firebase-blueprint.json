@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated family member profile and active workspace preference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "defaultTripId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "defaultTripId", "updatedAt"]
+    },
+    "TripWorkspace": {
+      "title": "TripWorkspace",
+      "description": "Shared Kutch Yatra 6-day trip state, checklist, driver rotation, crossed stops, notes, and configuration.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "destination": { "type": "string" },
+        "origin": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "tripStatus": { "type": "string", "enum": ["planning", "active", "completed"] },
+        "preset": { "type": "string", "enum": ["kutch", "blank", "weekend", "hills", "coastal"] },
+        "crewSummary": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerEmail": { "type": "string", "format": "email" },
+        "memberUids": { "type": "array", "items": { "type": "string" } },
+        "memberEmails": { "type": "array", "items": { "type": "string" } },
+        "driverByStop": { "type": "object" },
+        "checkedIds": { "type": "object" },
+        "customItems": { "type": "array" },
+        "dayNotes": { "type": "object" },
+        "crossedStops": { "type": "object" },
+        "tripConfig": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "ownerUid",
+        "ownerEmail",
+        "memberUids",
+        "memberEmails",
+        "driverByStop",
+        "checkedIds",
+        "customItems",
+        "dayNotes",
+        "crossedStops",
+        "tripConfig",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomStop": {
+      "title": "CustomStop",
+      "description": "User-added itinerary stop attached to a trip day.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tripId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "dayNumber": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "time": { "type": "string" },
+        "title": { "type": "object" },
+        "subtitle": { "type": "object" },
+        "description": { "type": "object" },
+        "durationLabel": { "type": "object" },
+        "kind": { "type": "string" },
+        "distanceFromPrevKm": { "type": "number" },
+        "toddlerTip": { "type": "object" },
+        "mapsQuery": { "type": "string" },
+        "mapCoord": { "type": "object" },
+        "isCustom": { "type": "boolean" },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripId", "authorUid", "dayNumber", "time", "title", "kind", "isCustom", "addedAt"]
+    },
+    "TripReview": {
+      "title": "TripReview",
+      "description": "Trip review or travel tip linked to a day or itinerary stop.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tripId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "category": { "type": "string", "enum": ["place", "road", "food", "stay", "family"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "author": { "type": "string" },
+        "verdict": { "type": "string", "enum": ["must_do", "worth_it", "skip"] },
+        "dayNumber": { "type": "integer" },
+        "stopId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripId", "authorUid", "category", "title", "content", "rating", "author", "verdict", "createdAt"]
+    },
+    "GalleryMedia": {
+      "title": "GalleryMedia",
+      "description": "Photo or video memory metadata synced across devices with compact preview support.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tripId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "filename": { "type": "string" },
+        "url": { "type": "string" },
+        "storagePath": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["photo", "video"] },
+        "mimeType": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "dayNumber": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "stopId": { "type": "string" },
+        "caption": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "tripId", "authorUid", "filename", "url", "mediaType", "mimeType", "sizeBytes", "dayNumber", "stopId", "caption", "createdAt"]
+    },
+    "TripExpense": {
+      "title": "TripExpense",
+      "description": "Actual trip expense entry (fuel, toll, food, stay, tickets) synced across travelers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 96, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tripId": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["cng", "petrol", "toll", "food", "stay", "tickets", "other"] },
+        "amount": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "dayNumber": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "paidBy": { "type": "string", "enum": ["me", "wife", "fil", "mil", "shared"] },
+        "stopLabel": { "type": "string", "maxLength": 140 },
+        "cngKg": { "type": "number" },
+        "odometerKm": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "tripId", "authorUid", "category", "amount", "title", "dayNumber", "paidBy", "createdAt"]
+    },
+    "UpcomingTripPost": {
+      "title": "UpcomingTripPost",
+      "description": "Published upcoming trip plan shared with friends, family, or travelers for RSVPs and collaboration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorPhotoURL": { "type": "string", "maxLength": 512 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "destination": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "origin": { "type": "string", "maxLength": 140 },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "durationDays": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "estimatedBudget": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "highlights": { "type": "array", "items": { "type": "string" } },
+        "openToJoin": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["community", "private"] },
+        "linkedTripId": { "type": "string", "maxLength": 128 },
+        "rsvpGoingCount": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "rsvpInterestedCount": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "createdAt": { "type": "string", "format": "date-time", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["id", "authorUid", "authorName", "title", "destination", "durationDays", "summary", "highlights", "openToJoin", "visibility", "createdAt", "updatedAt"]
+    },
+    "UpcomingPostRsvp": {
+      "title": "UpcomingPostRsvp",
+      "description": "RSVP status and optional note from a signed-in traveler for an upcoming trip post.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "postId": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["going", "interested", "maybe"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["uid", "postId", "userName", "status", "updatedAt"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated traveler profiles scoped strictly to the owning UID or admin."
+    },
+    "/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/TripWorkspace" },
+      "description": "Shared or personal multi-day trip workspace accessible to owner and invited verified emails."
+    },
+    "/trips/{tripId}/customStops/{stopId}": {
+      "schema": { "$ref": "#/entities/CustomStop" },
+      "description": "Custom stops added to a trip."
+    },
+    "/trips/{tripId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/TripReview" },
+      "description": "Trip reviews and travel tips."
+    },
+    "/trips/{tripId}/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryMedia" },
+      "description": "Photo and video gallery metadata linked to days and itinerary stops."
+    },
+    "/trips/{tripId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/TripExpense" },
+      "description": "Road-trip expense ledger entries synced across members."
+    },
+    "/upcomingPosts/{postId}": {
+      "schema": { "$ref": "#/entities/UpcomingTripPost" },
+      "description": "Posted upcoming trips visible to community travelers or privately to the author."
+    },
+    "/upcomingPosts/{postId}/rsvps/{rsvpUid}": {
+      "schema": { "$ref": "#/entities/UpcomingPostRsvp" },
+      "description": "Per-user RSVP status on an upcoming trip post."
+    }
+  }
+}

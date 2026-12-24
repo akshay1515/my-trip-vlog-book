@@ -19,7 +19,7 @@ export function buildDefaultDriverMap(baseDays: ReadonlyArray<TripDay>): Record<
   return map;
 }
 
-/** Merges built-in itinerary days with custom stops, schedule overrides, visibility filters, and custom ordering. */
+/** Merges itinerary base days with customBaseDays, removed days, custom stops, schedule overrides, and custom ordering. */
 export function mergeTripItinerary(
   baseDays: ReadonlyArray<TripDay>,
   customStops: ReadonlyArray<CustomTripStop>,
@@ -27,8 +27,15 @@ export function mergeTripItinerary(
 ): { tripDays: TripDay[]; hiddenStopsByDay: Record<number, TripStop[]> } {
   const hiddenSet = new Set(tripConfig.hiddenStopIds);
   const hiddenStopsByDay: Record<number, TripStop[]> = {};
+  const removedSet = new Set(tripConfig.removedDayNumbers ?? []);
 
-  const tripDays: TripDay[] = baseDays.map((day) => {
+  const effectiveBaseDays = (
+    Array.isArray(tripConfig.customBaseDays) && tripConfig.customBaseDays.length > 0
+      ? tripConfig.customBaseDays
+      : baseDays
+  ).filter((d) => !removedSet.has(d.dayNumber));
+
+  const tripDays: TripDay[] = effectiveBaseDays.map((day) => {
     const dayOverride = tripConfig.dayOverrides[day.dayNumber];
     const additions = customStops.filter((s) => s.dayNumber === day.dayNumber);
 
@@ -103,13 +110,15 @@ export function computeReorderedDayStopIds(
 
 /** Computes a deterministic map pin coordinate near a day's last stop for newly added custom stops. */
 export function computeCustomStopMapCoord(
-  baseDay: TripDay,
+  baseDay: TripDay | undefined,
   existingCustomCountForDay: number,
 ): { x: number; y: number } {
-  const anchorStop = baseDay.stops[Math.max(0, baseDay.stops.length - 1)];
+  const anchorStop = baseDay?.stops?.[Math.max(0, (baseDay?.stops?.length ?? 1) - 1)];
+  const baseX = anchorStop?.mapCoord?.x ?? 220;
+  const baseY = anchorStop?.mapCoord?.y ?? 200;
   const offsetAngle = (existingCustomCountForDay + 1) * 1.15;
   return {
-    x: Math.max(55, Math.min(785, Math.round(anchorStop.mapCoord.x + Math.cos(offsetAngle) * 28))),
-    y: Math.max(55, Math.min(375, Math.round(anchorStop.mapCoord.y + Math.sin(offsetAngle) * 22))),
+    x: Math.max(55, Math.min(785, Math.round(baseX + Math.cos(offsetAngle) * 28))),
+    y: Math.max(55, Math.min(375, Math.round(baseY + Math.sin(offsetAngle) * 22))),
   };
 }

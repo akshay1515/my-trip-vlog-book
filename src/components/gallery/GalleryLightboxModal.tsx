@@ -11,11 +11,13 @@ import {
   Edit3,
   Loader2,
   MapPin,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
 import { t, tr } from '../../data/tripData';
 import type { AddCustomStopInput } from '../../hooks/useTripStorage';
+import { companionGateway } from '../../infrastructure/api/companionGateway';
 import type {
   CrossedStopRecord,
   CustomTripStop,
@@ -24,6 +26,7 @@ import type {
   TripDay,
   TripStop,
 } from '../../types/trip';
+import { encodePhotoSourceToJpegBase64 } from '../../utils/imageEncoding';
 import { ADD_NEW_PLACE_VALUE } from './GalleryUploadComposer';
 
 interface GalleryLightboxModalProps {
@@ -66,12 +69,15 @@ export function GalleryLightboxModal({
   const [editStopId, setEditStopId] = useState('');
   const [editNewPlaceName, setEditNewPlaceName] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
+  const [captionGenerating, setCaptionGenerating] = useState(false);
+  const [captionError, setCaptionError] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!activeLightboxItem) {
       setEditingInLightbox(false);
       setConfirmDeleteId(null);
+      setCaptionError(null);
       return;
     }
     setEditCaption(activeLightboxItem.caption);
@@ -80,6 +86,7 @@ export function GalleryLightboxModal({
     setEditNewPlaceName('');
     setEditingInLightbox(false);
     setConfirmDeleteId(null);
+    setCaptionError(null);
   }, [activeLightboxItem]);
 
   useEffect(() => {
@@ -135,6 +142,41 @@ export function GalleryLightboxModal({
     const idToDelete = activeLightboxItem.id;
     await onDeleteMedia(idToDelete);
     onChangeLightboxItemId(null);
+  };
+
+  const handleGenerateAiCaption = async (saveImmediately: boolean) => {
+    if (!activeLightboxItem || activeLightboxItem.mediaType !== 'photo' || captionGenerating) return;
+    setCaptionError(null);
+    setCaptionGenerating(true);
+    try {
+      const { imageBase64, mimeType } = await encodePhotoSourceToJpegBase64(activeLightboxItem.url);
+      const found = stopLookup[activeLightboxItem.stopId];
+      const dayTitle = found
+        ? t(found.day.title, lang)
+        : `Day ${activeLightboxItem.dayNumber}`;
+      const stopTitle = found ? t(found.stop.title, lang) : activeLightboxItem.stopId;
+      const res = await companionGateway.captionPhoto({
+        imageBase64,
+        mimeType,
+        lang,
+        dayNumber: activeLightboxItem.dayNumber,
+        dayTitle,
+        stopTitle,
+        existingNote: (editingInLightbox ? editCaption : activeLightboxItem.caption).trim() || undefined,
+      });
+      setEditCaption(res.caption);
+      if (saveImmediately) {
+        await onUpdateMedia(activeLightboxItem.id, { caption: res.caption });
+      }
+    } catch (err) {
+      setCaptionError(
+        err instanceof Error
+          ? err.message
+          : tr(lang, 'Could not generate AI caption.', 'AI કેપ્શન બની શક્યું નહીં.', 'AI कैप्शन नहीं बन सका।'),
+      );
+    } finally {
+      setCaptionGenerating(false);
+    }
   };
 
   const editDayObj = tripDays.find((d) => d.dayNumber === editDay) ?? tripDays[0];
@@ -261,9 +303,32 @@ export function GalleryLightboxModal({
                       {activeLightboxItem.caption ||
                         tr(lang, 'No caption added yet.', 'હજી કોઈ કેપ્શન ઉમેર્યું નથી.', 'अभी तक कोई कैप्शन नहीं जोड़ा गया है।')}
                     </p>
+                    {captionError && (
+                      <p className="mt-1.5 text-xs text-[#F39B87]">{captionError}</p>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {activeLightboxItem.mediaType === 'photo' && (
+                      <button
+                        type="button"
+                        disabled={captionGenerating}
+                        onClick={() => void handleGenerateAiCaption(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C4452B] hover:bg-[#AA3720] disabled:opacity-60 text-xs font-semibold text-white cursor-pointer"
+                      >
+                        {captionGenerating ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3.5 h-3.5" />
+                        )}
+                        <span>
+                          {captionGenerating
+                            ? tr(lang, 'Writing…', 'લખાઈ રહ્યું છે…', 'लिख रहे हैं…')
+                            : tr(lang, 'AI Story Caption', 'AI સ્ટોરી કેપ્શન', 'AI स्टोरी कैप्शन')}
+                        </span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => onToggleStopCrossed(activeLightboxItem.stopId)}
@@ -361,14 +426,34 @@ export function GalleryLightboxModal({
                     />
                   )}
 
-                  <input
-                    type="text"
-                    value={editCaption}
-                    onChange={(e) => setEditCaption(e.target.value)}
-                    maxLength={280}
-                    placeholder={tr(lang, 'Caption…', 'કેપ્શન…', 'कैप्शन…')}
-                    className="w-full rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:outline-none"
-                  />
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={editCaption}
+                      onChange={(e) => setEditCaption(e.target.value)}
+                      maxLength={280}
+                      placeholder={tr(lang, 'Caption…', 'કેપ્શન…', 'कैप्शन…')}
+                      className="flex-1 rounded-lg bg-white/10 border border-white/20 px-3 py-2 text-xs text-white placeholder:text-white/50 focus:outline-none"
+                    />
+                    {activeLightboxItem.mediaType === 'photo' && (
+                      <button
+                        type="button"
+                        disabled={captionGenerating}
+                        onClick={() => void handleGenerateAiCaption(false)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold text-[#F4B972] cursor-pointer whitespace-nowrap"
+                      >
+                        {captionGenerating ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Sparkles className="w-3.5 h-3.5" />
+                        )}
+                        <span>{tr(lang, 'Draft with AI', 'AI થી લખો', 'AI से लिखें')}</span>
+                      </button>
+                    )}
+                  </div>
+                  {captionError && (
+                    <p className="text-xs text-[#F39B87]">{captionError}</p>
+                  )}
 
                   <div className="flex items-center justify-end gap-2">
                     <button

@@ -8,7 +8,7 @@ import {
   getLocalizedVehicleName,
   VEHICLE_PRESETS,
 } from '../data/vehiclePresets';
-import type { CrewRoleId, Lang, VehicleFuelType, VehicleProfile } from '../types/trip';
+import type { CrewRoleId, Lang, TripMeta, VehicleFuelType, VehicleProfile } from '../types/trip';
 import { CaricatureAvatar } from './Caricatures';
 
 interface CrewAndCarSectionProps {
@@ -16,6 +16,9 @@ interface CrewAndCarSectionProps {
   activeVehicle: VehicleProfile;
   onSelectVehicle: (vehicle: VehicleProfile) => void;
   onResetVehicle: () => void;
+  tripMeta?: TripMeta;
+  dayCount?: number;
+  isKutchTrip?: boolean;
 }
 
 export function CrewAndCarSection({
@@ -23,6 +26,9 @@ export function CrewAndCarSection({
   activeVehicle,
   onSelectVehicle,
   onResetVehicle,
+  tripMeta,
+  dayCount = 6,
+  isKutchTrip = true,
 }: CrewAndCarSectionProps) {
   const [selectedCrewId, setSelectedCrewId] = useState<CrewRoleId>('me');
   const [bannerFailed, setBannerFailed] = useState(false);
@@ -63,19 +69,28 @@ export function CrewAndCarSection({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-6">
           <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-            {tr(lang, '07. The Travelers', '૦૭. મુસાફરો', '07. यात्री')}
+            {tr(lang, '07. Travelers & Transport', '૦૭. મુસાફરો અને વાહન', '07. यात्री व वाहन')}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
-            {t(UI_COPY.crew.heading, lang)}
+            {isKutchTrip
+              ? t(UI_COPY.crew.heading, lang)
+              : `${tripMeta?.crewSummary || tr(lang, 'Trip Crew', 'પ્રવાસ સાથીઓ', 'यात्रा दल')} & ${tr(lang, 'Vehicle Profile', 'વાહન પ્રોફાઇલ', 'वाहन प्रोफ़ाइल')}`}
           </h2>
           <p className="mt-1.5 text-sm text-[#5E564C] dark:text-[#B5AA9B]">
-            {t(UI_COPY.crew.subheading, lang)}
+            {isKutchTrip
+              ? t(UI_COPY.crew.subheading, lang)
+              : tr(
+                  lang,
+                  `Customize your fuel/range setup for this ${dayCount}-day trip to ${tripMeta?.destination || 'your destination'}.`,
+                  `${tripMeta?.destination || 'આ સ્થળ'} ના ${dayCount}-દિવસીય પ્રવાસ માટે વાહન અને ઇંધણની માહિતી સેટ કરો.`,
+                  `${tripMeta?.destination || 'इस गंतव्य'} की ${dayCount}-दिवसीय यात्रा के लिए वाहन और ईंधन विवरण सेट करें।`,
+                )}
           </p>
         </div>
       </div>
 
-      {/* Full-Width Family Journey Portrait Showcase (Zero-Crop Responsive Aspect) */}
-      {!bannerFailed && (
+      {/* Full-Width Family Journey Portrait Showcase (Kutch Flagship Only) */}
+      {isKutchTrip && !bannerFailed && (
         <div className="relative w-full overflow-hidden bg-[#12100E] border-y border-[#E4DBCB] dark:border-[#302A24] mb-8">
           <div className="relative w-full max-w-[1600px] mx-auto">
             <img
@@ -126,119 +141,127 @@ export function CrewAndCarSection({
       )}
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* 5-Member Interactive Collectible Caricature Sticker Grid (Males Left · Toddler Center · Females Right) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 lg:gap-4 mb-6">
-          {CREW_MEMBERS.map((member, idx) => {
-            const isSelected = member.id === selectedCrewId;
-            const stickerTilts = [-2.2, 1.8, 0, -1.8, 2.2];
-            const cardTint: Record<CrewRoleId, string> = {
-              me: 'from-[#EAEFF5]/80 to-white dark:from-[#1E2E42]/55 dark:to-[#1B1815]',
-              wife: 'from-[#FBECE8]/85 to-white dark:from-[#2E1814]/55 dark:to-[#1B1815]',
-              toddler: 'from-[#FDF3DF]/95 to-white dark:from-[#2B2112]/60 dark:to-[#1B1815]',
-              fil: 'from-[#EAF2EE]/85 to-white dark:from-[#162921]/55 dark:to-[#1B1815]',
-              mil: 'from-[#F4EDE8]/90 to-white dark:from-[#28211C]/65 dark:to-[#1B1815]',
-            };
+        {isKutchTrip && (
+          <>
+            {/* 5-Member Interactive Collectible Caricature Sticker Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 lg:gap-4 mb-6">
+              {CREW_MEMBERS.map((member, idx) => {
+                const isSelected = member.id === selectedCrewId;
+                const stickerTilts = [-2.2, 1.8, 0, -1.8, 2.2];
+                const cardTint: Record<CrewRoleId, string> = {
+                  me: 'from-[#EAEFF5]/80 to-white dark:from-[#1E2E42]/55 dark:to-[#1B1815]',
+                  wife: 'from-[#FBECE8]/85 to-white dark:from-[#2E1814]/55 dark:to-[#1B1815]',
+                  toddler: 'from-[#FDF3DF]/95 to-white dark:from-[#2B2112]/60 dark:to-[#1B1815]',
+                  fil: 'from-[#EAF2EE]/85 to-white dark:from-[#162921]/55 dark:to-[#1B1815]',
+                  mil: 'from-[#F4EDE8]/90 to-white dark:from-[#28211C]/65 dark:to-[#1B1815]',
+                };
 
-            return (
-              <motion.button
-                key={member.id}
-                type="button"
-                data-crew-role={member.id}
-                onClick={() => setSelectedCrewId(member.id)}
-                whileHover={{ y: -4 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-                className={`text-left rounded-2xl border p-3.5 lg:p-4 transition-all cursor-pointer flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-[#1D3557] dark:focus-visible:outline-[#88B4EB] bg-gradient-to-b ${
-                  cardTint[member.id]
-                } ${
-                  isSelected
-                    ? 'border-[#1D3557] dark:border-[#88B4EB] shadow-[0_8px_22px_rgba(29,53,87,0.12)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-[#1D3557]/20 dark:ring-[#88B4EB]/35'
-                    : 'border-[#E4DBCB] dark:border-[#302A24] hover:border-[#C97D20]/60 dark:hover:border-[#F4B972]/50'
-                }`}
-              >
+                return (
+                  <motion.button
+                    key={member.id}
+                    type="button"
+                    data-crew-role={member.id}
+                    onClick={() => setSelectedCrewId(member.id)}
+                    whileHover={{ y: -4 }}
+                    transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                    className={`text-left rounded-2xl border p-3.5 lg:p-4 transition-all cursor-pointer flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-[#1D3557] dark:focus-visible:outline-[#88B4EB] bg-gradient-to-b ${
+                      cardTint[member.id]
+                    } ${
+                      isSelected
+                        ? 'border-[#1D3557] dark:border-[#88B4EB] shadow-[0_8px_22px_rgba(29,53,87,0.12)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)] ring-1 ring-[#1D3557]/20 dark:ring-[#88B4EB]/35'
+                        : 'border-[#E4DBCB] dark:border-[#302A24] hover:border-[#C97D20]/60 dark:hover:border-[#F4B972]/50'
+                    }`}
+                  >
+                    <CaricatureAvatar
+                      role={member.id}
+                      size={104}
+                      animate
+                      variant="sticker"
+                      showCornerBadge
+                      tilt={isSelected ? 0 : stickerTilts[idx % stickerTilts.length]}
+                    />
+                    <h3 className="mt-4 font-display text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                      {t(member.name, lang)}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#665E54] dark:text-[#A89E90] leading-snug">
+                      {t(member.roleTitle, lang)}
+                    </p>
+                    <p className="mt-2 text-[11px] font-mono-num text-[#847A6D] dark:text-[#9A9083]">
+                      {t(member.seatLabel, lang)}
+                    </p>
+                  </motion.button>
+                );
+              })}
+            </div>
+
+            {/* Selected Caricature Detail Strip */}
+            <motion.div
+              key={selectedMember.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+              className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-6 mb-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-[0_6px_20px_rgba(29,26,23,0.04)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+            >
+              <div className="md:col-span-4 flex items-center gap-4">
                 <CaricatureAvatar
-                  role={member.id}
-                  size={104}
+                  role={selectedMember.id}
+                  size={96}
                   animate
                   variant="sticker"
                   showCornerBadge
-                  tilt={isSelected ? 0 : stickerTilts[idx % stickerTilts.length]}
+                  tilt={-2}
                 />
-                <h3 className="mt-4 font-display text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                  {t(member.name, lang)}
-                </h3>
-                <p className="mt-1 text-xs text-[#665E54] dark:text-[#A89E90] leading-snug">
-                  {t(member.roleTitle, lang)}
-                </p>
-                <p className="mt-2 text-[11px] font-mono-num text-[#847A6D] dark:text-[#9A9083]">
-                  {t(member.seatLabel, lang)}
-                </p>
-              </motion.button>
-            );
-          })}
-        </div>
+                <div>
+                  <p className="text-xs text-[#847A6D] dark:text-[#9A9083] font-mono-num">{t(selectedMember.seatLabel, lang)}</p>
+                  <h4 className="font-display text-xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                    {t(selectedMember.name, lang)}
+                  </h4>
+                  <p className="text-xs text-[#5E564C] dark:text-[#B5AA9B] mt-0.5 leading-snug">
+                    {t(selectedMember.tagline, lang)}
+                  </p>
+                </div>
+              </div>
 
-        {/* Selected Caricature Detail Strip */}
-        <motion.div
-          key={selectedMember.id}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18 }}
-          className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-6 mb-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-center shadow-[0_6px_20px_rgba(29,26,23,0.04)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
-        >
-          <div className="md:col-span-4 flex items-center gap-4">
-            <CaricatureAvatar
-              role={selectedMember.id}
-              size={96}
-              animate
-              variant="sticker"
-              showCornerBadge
-              tilt={-2}
-            />
-            <div>
-              <p className="text-xs text-[#847A6D] dark:text-[#9A9083] font-mono-num">{t(selectedMember.seatLabel, lang)}</p>
-              <h4 className="font-display text-xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                {t(selectedMember.name, lang)}
-              </h4>
-              <p className="text-xs text-[#5E564C] dark:text-[#B5AA9B] mt-0.5 leading-snug">
-                {t(selectedMember.tagline, lang)}
-              </p>
-            </div>
-          </div>
-
-          <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 md:pt-0 md:pl-6 border-t md:border-t-0 md:border-l border-[#EAE2D3] dark:border-[#302A24]">
-            <div>
-              <p className="text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB] mb-1">
-                {t(UI_COPY.crew.superpower, lang)}
-              </p>
-              <p className="text-sm text-[#3E3832] dark:text-[#D5CCC0] leading-relaxed">
-                {t(selectedMember.superpower, lang)}
-              </p>
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-[#C4452B] dark:text-[#F07C62] mb-1">
-                {t(UI_COPY.crew.comfortTip, lang)}
-              </p>
-              <p className="text-sm text-[#3E3832] dark:text-[#D5CCC0] leading-relaxed">
-                {t(selectedMember.roadTip, lang)}
-              </p>
-            </div>
-          </div>
-        </motion.div>
+              <div className="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 md:pt-0 md:pl-6 border-t md:border-t-0 md:border-l border-[#EAE2D3] dark:border-[#302A24]">
+                <div>
+                  <p className="text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB] mb-1">
+                    {t(UI_COPY.crew.superpower, lang)}
+                  </p>
+                  <p className="text-sm text-[#3E3832] dark:text-[#D5CCC0] leading-relaxed">
+                    {t(selectedMember.superpower, lang)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#C4452B] dark:text-[#F07C62] mb-1">
+                    {t(UI_COPY.crew.comfortTip, lang)}
+                  </p>
+                  <p className="text-sm text-[#3E3832] dark:text-[#D5CCC0] leading-relaxed">
+                    {t(selectedMember.roadTip, lang)}
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </>
+        )}
 
         {/* Journey Companions & Fuel Profile Setup */}
         <div className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-6 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-4 space-y-3">
             <div className="rounded-xl bg-[#FAF8F4] dark:bg-[#231F1B] border border-[#EAE2D3] dark:border-[#302A24] p-4">
               <p className="text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB]">
-                {tr(lang, '3-Night Bhuj Base', '૩ રાત ભુજ બેઝ', '3 रात भुज बेस')}
+                {isKutchTrip
+                  ? tr(lang, '3-Night Bhuj Base', '૩ રાત ભુજ બેઝ', '3 रात भुज बेस')
+                  : `${tripMeta?.origin || 'Home'} → ${tripMeta?.destination || 'Trip'}`}
               </p>
               <p className="mt-1 text-xs text-[#5E564C] dark:text-[#B5AA9B] leading-relaxed">
-                {tr(
-                  lang,
-                  'Unpack once from 19–22 Dec for relaxed day trips.',
-                  '૧૯–૨૨ ડિસે. એક જ વાર અનપેક કરી નિરાંતે ફરો.',
-                  '19–22 दिसंबर के लिए एक बार अनपैक करें और सुकून से घूमें।',
-                )}
+                {isKutchTrip
+                  ? tr(
+                      lang,
+                      'Unpack once from 19–22 Dec for relaxed day trips.',
+                      '૧૯–૨૨ ડિસે. એક જ વાર અનપેક કરી નિરાંતે ફરો.',
+                      '19–22 दिसंबर के लिए एक बार अनपैक करें और सुकून से घूमें।',
+                    )
+                  : `${tripMeta?.crewSummary || 'Travel Crew'}${tripMeta?.startDate ? ` · ${tripMeta.startDate}` : ''}`}
               </p>
             </div>
             <div className="rounded-xl bg-[#FAF8F4] dark:bg-[#231F1B] border border-[#EAE2D3] dark:border-[#302A24] p-4">
@@ -261,7 +284,9 @@ export function CrewAndCarSection({
               <div>
                 <p className="text-xs font-medium text-[#2E634D] dark:text-[#6EC29E] mb-1">
                   {t(FUEL_TYPE_LABELS[activeVehicle.fuelType], lang)} ·{' '}
-                  {tr(lang, '6-Day Kutch Loop', '૬-દિવસનો કચ્છ રૂટ', '6-दिवसीय कच्छ रूट')}
+                  {isKutchTrip
+                    ? tr(lang, '6-Day Kutch Loop', '૬-દિવસનો કચ્છ રૂટ', '6-दिवसीय कच्छ रूट')
+                    : `${dayCount}-${tr(lang, 'Day Route', 'દિવસીય રૂટ', 'दिवसीय रूट')}`}
                 </p>
                 <h3 className="font-display text-2xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
                   {t(UI_COPY.crew.carTitle, lang)}

@@ -131,12 +131,20 @@ export async function searchPlacesFree(
 
   try {
     const features = await fetchPhotonAutocompleteFeatures(trimmed, biasCenter, signal);
+    const isIndiaBias =
+      biasCenter.lat >= 6 && biasCenter.lat <= 38 && biasCenter.lng >= 67 && biasCenter.lng <= 98;
+    const sortedFeatures = isIndiaBias
+      ? [...features].sort((a, b) => {
+          const aIn = String(a.properties?.countrycode ?? '').toUpperCase() === 'IN' ? 0 : 1;
+          const bIn = String(b.properties?.countrycode ?? '').toUpperCase() === 'IN' ? 0 : 1;
+          return aIn - bIn;
+        })
+      : features;
     const remoteMatches: FreeAutocompleteItem[] = [];
-    for (const f of features) {
+    for (const f of sortedFeatures) {
       const coords = f.geometry?.coordinates;
       const props = f.properties ?? {};
       if (!Array.isArray(coords) || coords.length < 2) continue;
-      if (props.countrycode && String(props.countrycode).toUpperCase() !== 'IN') continue;
       const mainText = String(props.name || props.street || props.city || trimmed);
       const secondaryParts = [props.city, props.district, props.state, props.country]
         .filter(Boolean)

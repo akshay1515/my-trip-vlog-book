@@ -252,8 +252,8 @@ export function FamilyCheckInWidget({
 
   return (
     <>
-      {/* Compact Floating Trigger Button (bottom-left, symmetric to bottom-right Trip Fuel h-11 button) */}
-      <div className="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-40">
+      {/* Compact Floating Trigger Button (bottom-left, sits above mobile tab bar) */}
+      <div className="fixed bottom-[4.5rem] left-4 md:bottom-6 md:left-6 z-40">
         <button
           type="button"
           onClick={() => onToggleOpen(!isOpen)}
@@ -301,7 +301,7 @@ export function FamilyCheckInWidget({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed bottom-18 left-4 right-4 sm:bottom-20 sm:left-6 sm:right-auto sm:w-[460px] z-50 rounded-2xl bg-[#FAF8F4] dark:bg-[#161412] border border-[#DFD2BA] dark:border-[#3A332B] shadow-2xl overflow-hidden flex flex-col max-h-[84vh]"
+              className="fixed bottom-[7.75rem] left-4 right-4 md:bottom-20 md:left-6 md:right-auto md:w-[460px] z-50 rounded-2xl bg-[#FAF8F4] dark:bg-[#161412] border border-[#DFD2BA] dark:border-[#3A332B] shadow-2xl overflow-hidden flex flex-col max-h-[78vh]"
             >
               {/* Drawer Header */}
               <div className="px-5 py-4 border-b border-[#E4DBCB] dark:border-[#302A24] bg-white dark:bg-[#1B1815] flex items-center justify-between gap-3">

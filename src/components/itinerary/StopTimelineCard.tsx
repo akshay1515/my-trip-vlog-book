@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
   Baby,
@@ -32,6 +33,7 @@ import type {
   TripDay,
   TripStop,
 } from '../../types/trip';
+import { useIntersectionReveal } from '../../hooks/useIntersectionReveal';
 import type { StopRoutineCue } from '../../utils/toddlerRoutineSync';
 import { CaricatureAvatar } from '../Caricatures';
 import { ParallaxStopCard } from '../ParallaxLayer';
@@ -87,6 +89,12 @@ export function StopTimelineCard({
   const [stopDurationDraft, setStopDurationDraft] = useState('');
   const [stopKindDraft, setStopKindDraft] = useState<StopKind>('sightseeing');
 
+  const { ref: revealRef, isVisible } = useIntersectionReveal<HTMLDivElement>({
+    threshold: 0.06,
+    rootMargin: '0px 0px -24px 0px',
+    resetKey: activeDay.dayNumber,
+  });
+
   const isBreak = stop.kind === 'break';
   const isCustom = Boolean(stop.isCustom);
   const isCrossed = Boolean(crossedRecord);
@@ -113,14 +121,14 @@ export function StopTimelineCard({
   };
 
   const cardSurfaceClass = isCrossed
-    ? 'bg-[#F3F8F5] border-[#9EC5B2] dark:bg-[#14221C] dark:border-[#29493B]'
+    ? 'bg-[#F3F8F5]/92 backdrop-blur-md border-[#9EC5B2] hover:border-[#6BA588] hover:shadow-[0_12px_28px_-8px_rgba(46,99,77,0.22)] dark:bg-[#14221C]/88 dark:border-[#29493B] dark:hover:border-[#3D6F59] dark:hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.56)]'
     : isCustom
       ? isBreak
-        ? 'bg-[#FFFBF4] border-[#E5C996] dark:bg-[#231D13] dark:border-[#4D3B1D]'
-        : 'bg-[#FFF9F6] border-[#E4C2B5] dark:bg-[#241815] dark:border-[#532B24]'
+        ? 'bg-[#FFFBF4]/92 backdrop-blur-md border-[#E5C996] hover:border-[#D39E4D] hover:shadow-[0_12px_28px_-8px_rgba(201,125,32,0.22)] dark:bg-[#231D13]/88 dark:border-[#4D3B1D] dark:hover:border-[#7B5F2E] dark:hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.56)]'
+        : 'bg-[#FFF9F6]/92 backdrop-blur-md border-[#E4C2B5] hover:border-[#D9947A] hover:shadow-[0_12px_28px_-8px_rgba(196,69,43,0.20)] dark:bg-[#241815]/88 dark:border-[#532B24] dark:hover:border-[#7C4035] dark:hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.56)]'
       : isBreak
-        ? 'bg-[#FCF8EE] border-[#E5D3B3] dark:bg-[#211C13] dark:border-[#4D3B1D]'
-        : 'bg-white border-[#E4DBCB] dark:bg-[#1B1815] dark:border-[#302A24]';
+        ? 'bg-[#FCF8EE]/92 backdrop-blur-md border-[#E5D3B3] hover:border-[#D5B582] hover:shadow-[0_12px_28px_-8px_rgba(201,125,32,0.20)] dark:bg-[#211C13]/88 dark:border-[#4D3B1D] dark:hover:border-[#73592C] dark:hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.56)]'
+        : 'bg-white/90 backdrop-blur-md border-white/50 hover:border-white/80 hover:shadow-[0_12px_28px_-8px_rgba(29,26,23,0.18)] dark:bg-[#1B1815]/88 dark:border-white/15 dark:hover:border-white/30 dark:hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.56)]';
 
   const highlightRingClass = isNewlyAdded
     ? isBreak
@@ -154,9 +162,24 @@ export function StopTimelineCard({
         isBreak={isBreak}
         isCustom={isCustom}
       >
+        <div
+          ref={revealRef}
+          style={
+            !prefersReducedMotion && !isVisible
+              ? { transitionDelay: `${Math.min((idx % 4) * 55, 165)}ms` }
+              : !prefersReducedMotion
+                ? { transitionDelay: `${Math.min((idx % 4) * 55, 165)}ms` }
+                : undefined
+          }
+          className={`transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
+            isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
         <article
           id={`stop-${stop.id}`}
-          className={`rounded-2xl border p-5 sm:p-6 transition-all duration-300 ${cardSurfaceClass} ${highlightRingClass}`}
+          className={`rounded-2xl border p-5 sm:p-6 transition-[transform,box-shadow,border-color,background-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+            prefersReducedMotion ? '' : 'hover:-translate-y-[3px]'
+          } ${cardSurfaceClass} ${highlightRingClass}`}
         >
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
             {/* Left Content Block */}
@@ -213,17 +236,21 @@ export function StopTimelineCard({
                 )}
                 {stopCues.map((cue) => (
                   <span
-                    key={cue.kind}
+                    key={`${cue.kind}-${cue.label.en}`}
                     className={`inline-flex items-center gap-1 font-semibold ${
-                      cue.kind === 'nap'
-                        ? 'text-[#1D3557] dark:text-[#88B4EB]'
-                        : cue.kind === 'lunch' || cue.kind === 'dinner'
-                          ? 'text-[#A23620] dark:text-[#F07C62]'
-                          : 'text-[#9A5810] dark:text-[#F4B972]'
+                      cue.kind === 'nap_conflict'
+                        ? 'text-[#A23620] dark:text-[#F39B87]'
+                        : cue.kind === 'nap'
+                          ? 'text-[#1D3557] dark:text-[#88B4EB]'
+                          : cue.kind === 'lunch' || cue.kind === 'dinner'
+                            ? 'text-[#A23620] dark:text-[#F07C62]'
+                            : 'text-[#9A5810] dark:text-[#F4B972]'
                     }`}
                   >
                     <span aria-hidden="true" className="text-[#BDB3A1] dark:text-[#6A6054] font-normal">·</span>
-                    {cue.kind === 'nap' ? (
+                    {cue.kind === 'nap_conflict' ? (
+                      <AlertTriangle className="w-3 h-3" />
+                    ) : cue.kind === 'nap' ? (
                       <Moon className="w-3 h-3" />
                     ) : cue.kind === 'lunch' || cue.kind === 'dinner' ? (
                       <Utensils className="w-3 h-3" />
@@ -531,10 +558,16 @@ export function StopTimelineCard({
                 <button
                   type="button"
                   onClick={() => onToggleHideStop(stop.id)}
-                  title={tr(lang, 'Skip / hide stop from schedule', 'સ્થળ છુપાવો', 'स्थान छिपाएँ')}
-                  className="p-1.5 rounded-md border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[#847A6D] dark:text-[#9A9083] hover:text-[#C4452B] dark:hover:text-[#F07C62] transition-colors cursor-pointer"
+                  title={tr(
+                    lang,
+                    'Skip or remove this unvisited place from itinerary',
+                    'આ સ્થળ પ્રવાસમાંથી હટાવો',
+                    'इस स्थान को यात्रा कार्यक्रम से हटाएँ',
+                  )}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[#E4DBCB] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-[11px] font-medium text-[#665E54] dark:text-[#A89E90] hover:border-[#C4452B]/45 hover:text-[#C4452B] dark:hover:text-[#F07C62] transition-colors cursor-pointer"
                 >
-                  <EyeOff className="w-3.5 h-3.5" />
+                  <EyeOff className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tr(lang, 'Skip', 'હટાવો', 'हटाएँ')}</span>
                 </button>
               </div>
 
@@ -551,6 +584,7 @@ export function StopTimelineCard({
             </div>
           </div>
         </article>
+        </div>
       </ParallaxStopCard>
     </motion.div>
   );

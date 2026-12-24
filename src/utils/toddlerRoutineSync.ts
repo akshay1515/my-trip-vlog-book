@@ -14,11 +14,22 @@ export const DEFAULT_TODDLER_ROUTINE: ToddlerRoutineConfig = {
   dinnerTime: '19:45',
 };
 
-export type RoutineCueKind = 'milk' | 'lunch' | 'nap' | 'snack' | 'dinner';
+export type RoutineCueKind = 'milk' | 'lunch' | 'nap' | 'snack' | 'dinner' | 'nap_conflict';
+
+export type RoadSurfaceKind = 'smooth' | 'winding' | 'bumpy';
 
 export interface StopRoutineCue {
   kind: RoutineCueKind;
   label: LocalizedText;
+}
+
+export interface NapRoadConflict {
+  stopId: string;
+  stopTitle: LocalizedText;
+  stopTime: string;
+  kind: 'bumpy_road' | 'winding_hill' | 'wake_transfer';
+  surfaceLabel: LocalizedText;
+  advice: LocalizedText;
 }
 
 export interface DayRoutineSyncSummary {
@@ -30,6 +41,57 @@ export interface DayRoutineSyncSummary {
   lunchAlignedStopTitle?: string;
   status: 'great' | 'good' | 'adjust';
   cuesByStopId: Record<string, StopRoutineCue[]>;
+  conflicts: NapRoadConflict[];
+  roadSurfaceByStopId: Record<string, { surface: RoadSurfaceKind; label: LocalizedText }>;
+}
+
+const BUMPY_STOP_IDS = new Set(['d2-s6b', 'd5-s2', 'd4-s4']);
+const WINDING_OR_CAUSEWAY_STOP_IDS = new Set(['d4-s2', 'd5-s1', 'd5-s1b', 'd2-s5']);
+
+export function classifyStopRoadSurface(stop: TripStop): {
+  surface: RoadSurfaceKind;
+  label: LocalizedText;
+} {
+  const haystack = `${stop.title.en} ${stop.subtitle.en} ${stop.description.en} ${stop.mapsQuery}`.toLowerCase();
+
+  if (
+    BUMPY_STOP_IDS.has(stop.id) ||
+    /\b(bumpy|rough|unpaved|rocky|canyon|gorge|kacha|dirt|offroad|pothole|vauva|shuttle|kadiya|dholavira)\b/.test(
+      haystack,
+    )
+  ) {
+    return {
+      surface: 'bumpy',
+      label: {
+        en: 'Bumpy / Rocky Stretch',
+        gu: 'ખરાબ / પથરાળ રસ્તો',
+        hi: 'उबड़-खाबड़ / पथरीला रास्ता',
+      },
+    };
+  }
+
+  if (
+    WINDING_OR_CAUSEWAY_STOP_IDS.has(stop.id) ||
+    /\b(kalo dungar|hilltop|ghat|winding|uphill|causeway|road to heaven|salt)\b/.test(haystack)
+  ) {
+    return {
+      surface: 'winding',
+      label: {
+        en: 'Winding / Causeway Stretch',
+        gu: 'વળાંકવાળો / કોઝવે રસ્તો',
+        hi: 'घुमावदार / कॉज़वे रास्ता',
+      },
+    };
+  }
+
+  return {
+    surface: 'smooth',
+    label: {
+      en: 'Smooth Tarmac',
+      gu: 'સરળ પાકો રોડ',
+      hi: 'समतल पक्की सड़क',
+    },
+  };
 }
 
 // Time helpers live in src/domain/shared/time.ts and are re-exported above.
@@ -108,6 +170,8 @@ export function analyzeDayToddlerSync(
 
   const napWindowLabel = `${formatMinutes12h(napStart)} – ${formatMinutes12h(napEnd)}`;
   const cuesByStopId: Record<string, StopRoutineCue[]> = {};
+  const conflicts: NapRoadConflict[] = [];
+  const roadSurfaceByStopId: Record<string, { surface: RoadSurfaceKind; label: LocalizedText }> = {};
 
   let milkStop: TripStop | undefined;
   let lunchStop: TripStop | undefined;
@@ -117,6 +181,8 @@ export function analyzeDayToddlerSync(
   for (const stop of day.stops) {
     const parsed = parseStopTimeRange(stop.time);
     const cues: StopRoutineCue[] = [];
+    const roadInfo = classifyStopRoadSurface(stop);
+    roadSurfaceByStopId[stop.id] = roadInfo;
 
     if (parsed) {
       const { startMin, endMin } = parsed;
@@ -145,9 +211,12 @@ export function analyzeDayToddlerSync(
         });
       }
 
-      if (rangesOverlap(startMin, endMin, napStart, napEnd)) {
+      const overlapsNap = rangesOverlap(startMin, endMin, napStart, napEnd);
+      const nearNapBuffer = rangesOverlap(startMin, endMin, napStart - 20, napEnd + 15);
+
+      if (overlapsNap) {
         const isDriveLeg = (stop.driveMinutes ?? 0) >= 35 && stop.kind !== 'stay';
-        if (isDriveLeg && !napDriveLegStop) {
+        if (isDriveLeg && roadInfo.surface === 'smooth' && !napDriveLegStop) {
           napDriveLegStop = stop;
         } else if (!napStop) {
           napStop = stop;
@@ -175,6 +244,69 @@ export function analyzeDayToddlerSync(
                   : `झपकी का समय · ${napWindowLabel}`,
           },
         });
+      }
+
+      if (nearNapBuffer && stop.kind !== 'stay' && stop.kind !== 'arrival') {
+        if (roadInfo.surface === 'bumpy' || roadInfo.surface === 'winding') {
+          const isBumpy = roadInfo.surface === 'bumpy';
+          cues.push({
+            kind: 'nap_conflict',
+            label: isBumpy
+              ? {
+                  en: 'Nap + Bumpy Road Alert',
+                  gu: 'ઊંઘ + ખરાબ રસ્તો ચેતવણી',
+                  hi: 'झपकी + उबड़-खाबड़ रास्ता अलर्ट',
+                }
+              : {
+                  en: 'Nap + Winding Road Alert',
+                  gu: 'ઊંઘ + વળાંકવાળો રસ્તો ચેતવણી',
+                  hi: 'झपकी + घुमावदार रास्ता अलर्ट',
+                },
+          });
+          conflicts.push({
+            stopId: stop.id,
+            stopTitle: stop.title,
+            stopTime: stop.time,
+            kind: isBumpy ? 'bumpy_road' : 'winding_hill',
+            surfaceLabel: roadInfo.label,
+            advice: isBumpy
+              ? {
+                  en: `Rocky/uneven stretch near ${t(stop.title, 'en')} sits close to the ${napWindowLabel} nap. Slow down gently, support neck cushion, or finish nap on smooth tarmac first.`,
+                  gu: `${t(stop.title, 'gu')} પાસેનો રસ્તો ખરાબ/પથરાળ છે અને ${napWindowLabel} ઊંઘના સમયમાં આવે છે—ધીમે ચલાવો અથવા સરળ રસ્તા પર ઊંઘ પૂરી કરાવો.`,
+                  hi: `${t(stop.title, 'hi')} के पास रास्ता पथरीला/उबड़-खाबड़ है और ${napWindowLabel} झपकी के करीब है—धीमी गति से चलें या समतल सड़क पर झपकी पूरी कराएँ।`,
+                }
+              : {
+                  en: `Winding hill/causeway leg at ${t(stop.title, 'en')} overlaps ${napWindowLabel}. Keep speed steady and recline car seat before curves.`,
+                  gu: `${t(stop.title, 'gu')} નો વળાંકવાળો રસ્તો ${napWindowLabel} ઊંઘના સમયમાં આવે છે—કાર ધીમી રાખો અને સીટ રિક્લાઇન રાખો.`,
+                  hi: `${t(stop.title, 'hi')} का घुमावदार/कॉज़वे मार्ग ${napWindowLabel} झपकी से टकराता है—गति धीमी रखें और सीट झुकाकर रखें।`,
+                },
+          });
+        } else if (overlapsNap && (stop.kind === 'sightseeing' || stop.kind === 'temple') && (stop.driveMinutes ?? 0) < 35) {
+          cues.push({
+            kind: 'nap_conflict',
+            label: {
+              en: 'Nap Interruption Risk',
+              gu: 'ઊંઘ ખલેલ શક્યતા',
+              hi: 'झपकी में रुकावट संभव',
+            },
+          });
+          conflicts.push({
+            stopId: stop.id,
+            stopTitle: stop.title,
+            stopTime: stop.time,
+            kind: 'wake_transfer',
+            surfaceLabel: {
+              en: 'Out-of-Car Stop During Nap',
+              gu: 'ઊંઘ સમયે બહારનું સ્થળ',
+              hi: 'झपकी के समय बाहर रुकना',
+            },
+            advice: {
+              en: `${t(stop.title, 'en')} (${stop.time}) overlaps the ${napWindowLabel} nap—depart 20–30 min earlier or let Little Star finish sleeping in the parked AC car/stroller.`,
+              gu: `${t(stop.title, 'gu')} (${stop.time}) બપોરની ઊંઘ ${napWindowLabel} સાથે આવે છે—૨૦–૩૦ મિનિટ વહેલા નીકળો અથવા સ્ટ્રોલર/AC કારમાં ઊંઘ પૂરી થવા દો.`,
+              hi: `${t(stop.title, 'hi')} (${stop.time}) का समय ${napWindowLabel} झपकी से टकराता है—20–30 मिनट पहले निकलें या एसी कार/स्ट्रोलर में झपकी पूरी होने दें।`,
+            },
+          });
+        }
       }
 
       if (isNearPoint(startMin, endMin, snackMin, 30)) {
@@ -224,7 +356,20 @@ export function analyzeDayToddlerSync(
   let idealDepartureTitle: LocalizedText;
   let idealDepartureDetail: LocalizedText;
 
-  if (napStop && napStop.kind === 'stay') {
+  const severeRoadConflict = conflicts.find(
+    (c) => c.kind === 'bumpy_road' || c.kind === 'winding_hill',
+  );
+
+  if (severeRoadConflict) {
+    status = 'adjust';
+    const stopName = t(severeRoadConflict.stopTitle, lang);
+    idealDepartureTitle = {
+      en: `Bumpy/Winding Road Near Nap (${stopName})`,
+      gu: `ઊંઘ સમયે ખરાબ/વળાંકવાળો રસ્તો (${stopName})`,
+      hi: `झपकी के पास उबड़-खाबड़/घुमावदार रास्ता (${stopName})`,
+    };
+    idealDepartureDetail = severeRoadConflict.advice;
+  } else if (napStop && napStop.kind === 'stay') {
     status = 'great';
     const stayName = t(napStop.title, lang);
     idealDepartureTitle = {
@@ -246,9 +391,9 @@ export function analyzeDayToddlerSync(
       hi: `${idealNapDepartStr} तक निकलें — कार में झपकी सेट`,
     };
     idealDepartureDetail = {
-      en: `Starting this ~${driveDur}-min leg around ${idealNapDepartStr} lets Little Star nap smoothly through ${napWindowLabel} on the road to ${legName}.`,
-      gu: `${idealNapDepartStr} આસપાસ આ ~${driveDur} મિનિટની ડ્રાઇવ શરૂ કરવાથી નાનો સિતારો ${napWindowLabel} દરમિયાન કારમાં શાંતિથી સૂઈ જશે (${legName}).`,
-      hi: `${idealNapDepartStr} के आसपास यह ~${driveDur} मिनट की ड्राइव शुरू करने से नन्ही सितारा ${napWindowLabel} के दौरान कार में आराम से सो जाएगी (${legName})।`,
+      en: `Starting this ~${driveDur}-min smooth-tarmac leg around ${idealNapDepartStr} lets Little Star nap peacefully through ${napWindowLabel} on the road to ${legName}.`,
+      gu: `${idealNapDepartStr} આસપાસ સરળ રસ્તા પર ~${driveDur} મિનિટની ડ્રાઇવ શરૂ કરવાથી નાનો સિતારો ${napWindowLabel} દરમિયાન કારમાં શાંતિથી સૂઈ જશે (${legName}).`,
+      hi: `${idealNapDepartStr} के आसपास समतल सड़क पर ~${driveDur} मिनट की ड्राइव शुरू करने से नन्ही सितारा ${napWindowLabel} के दौरान कार में आराम से सो जाएगी (${legName})।`,
     };
   } else if (napStop) {
     status = 'adjust';
@@ -289,6 +434,8 @@ export function analyzeDayToddlerSync(
     lunchAlignedStopTitle: lunchStop ? t(lunchStop.title, lang) : undefined,
     status,
     cuesByStopId,
+    conflicts,
+    roadSurfaceByStopId,
   };
 }
 

@@ -20,15 +20,20 @@ import {
   WEATHER_ROUTE_STOPS,
   type RouteWeatherResponse,
   type WeatherIconKind,
+  type WeatherRouteStop,
 } from '../data/weatherStopsData';
 import { fetchRouteWeatherWithFallback } from '../infrastructure/api/weatherGateway';
+import { geocodePlaceFree } from '../services/freeNavigationService';
 import { t, tr } from '../data/tripData';
 import { readWeatherCache, writeWeatherCache } from '../utils/weatherCache';
 import { WeatherDesignCockpit } from './WeatherDesignsPreview';
-import type { JourneyStatus, JourneyWeatherSnapshot, Lang } from '../types/trip';
+import type { JourneyStatus, JourneyWeatherSnapshot, Lang, TripDay, TripMeta } from '../types/trip';
 
 interface RouteWeatherWidgetProps {
   lang: Lang;
+  tripDays?: TripDay[];
+  tripMeta?: TripMeta;
+  isKutchTrip?: boolean;
   selectedDay?: number;
   onJumpToDay: (dayNumber: number) => void;
   journeyStatus?: JourneyStatus;
@@ -433,6 +438,9 @@ function formatUpdatedTime(
 
 export function RouteWeatherWidget({
   lang,
+  tripDays = [],
+  tripMeta,
+  isKutchTrip = true,
   selectedDay,
   onJumpToDay,
   journeyStatus,
@@ -448,9 +456,13 @@ export function RouteWeatherWidget({
   const activeTimeZone = tzMode === 'place' ? PLACE_TIMEZONE : userTz.timeZone;
   const activeTzShort = tzMode === 'place' ? 'IST' : userTz.shortLabel;
 
+  const cacheScope = tripMeta?.id || 'kutch-yatra-2026';
+  const [resolvedStops, setResolvedStops] = useState<WeatherRouteStop[]>(() =>
+    isKutchTrip ? WEATHER_ROUTE_STOPS : [],
+  );
   const [activeStopId, setActiveStopId] = useState<string>('bhuj');
   const [unit, setUnit] = useState<TempUnit>('C');
-  const [initialCache] = useState(() => readWeatherCache());
+  const [initialCache] = useState(() => readWeatherCache(cacheScope));
   const [data, setData] = useState<RouteWeatherResponse | null>(() => initialCache?.payload ?? null);
   const [loading, setLoading] = useState<boolean>(() => !initialCache);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -465,6 +477,123 @@ export function RouteWeatherWidget({
     () => initialCache?.savedAt ?? null,
   );
 
+  // Resolve weather checkpoints for the active trip (Kutch uses static curated coords; custom trips geocode destination + key day stops)
+  useEffect(() => {
+    if (isKutchTrip) {
+      setResolvedStops(WEATHER_ROUTE_STOPS);
+      return;
+    }
+
+    let cancelled = false;
+    const candidates: Array<{
+      id: string;
+      dayNumber: number;
+      query: string;
+      label: string;
+    }> = [];
+    const seen = new Set<string>();
+
+    const addCandidate = (dayNumber: number, query: string, label: string) => {
+      const cleaned = query.trim();
+      if (!cleaned) return;
+      const key = cleaned.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      candidates.push({
+        id: `trip-stop-${dayNumber}-${candidates.length}`,
+        dayNumber,
+        query: cleaned,
+        label: label.trim() || cleaned,
+      });
+    };
+
+    if (tripMeta?.destination) {
+      addCandidate(1, tripMeta.destination, tripMeta.destination);
+    }
+    for (const day of tripDays) {
+      const firstStop = day.stops[0];
+      if (firstStop) {
+        addCandidate(day.dayNumber, firstStop.mapsQuery || firstStop.title.en, firstStop.title.en);
+      } else if (day.stayBase.en) {
+        addCandidate(day.dayNumber, day.stayBase.en, day.stayBase.en);
+      }
+      if (candidates.length >= 6) break;
+    }
+
+    void (async () => {
+      const resolved: WeatherRouteStop[] = [];
+      const baseStart = tripMeta?.startDate ? new Date(`${tripMeta.startDate}T09:00:00`) : new Date();
+      for (const item of candidates) {
+        const pt = await geocodePlaceFree(item.query);
+        if (!pt) continue;
+        const dt = new Date(baseStart.getTime() + (item.dayNumber - 1) * 86400000);
+        const plannedDateIso = !Number.isNaN(dt.getTime())
+          ? dt.toISOString().slice(0, 10)
+          : new Date().toISOString().slice(0, 10);
+        resolved.push({
+          id: item.id,
+          dayNumber: item.dayNumber,
+          plannedDateIso,
+          lat: pt.lat,
+          lon: pt.lng,
+          name: { en: item.label, gu: item.label, hi: item.label },
+          regionTag: {
+            en: `Day ${item.dayNumber}`,
+            gu: `દિવસ ${item.dayNumber}`,
+            hi: `दिन ${item.dayNumber}`,
+          },
+          microclimateNote: {
+            en: `Live Open-Meteo 7-day forecast for ${item.label}.`,
+            gu: `${item.label} માટે ૭-દિવસનું લાઇવ હવામાન.`,
+            hi: `${item.label} के लिए 7-दिन का लाइव मौसम पूर्वानुमान।`,
+          },
+        });
+      }
+
+      if (cancelled) return;
+      if (resolved.length > 0) {
+        setResolvedStops(resolved);
+      } else {
+        // Fallback single anchor if offline geocoding found nothing
+        setResolvedStops([
+          {
+            ...WEATHER_ROUTE_STOPS[1],
+            id: 'custom-fallback',
+            name: {
+              en: tripMeta?.destination || 'Trip Route',
+              gu: tripMeta?.destination || 'પ્રવાસ રૂટ',
+              hi: tripMeta?.destination || 'यात्रा रूट',
+            },
+          },
+        ]);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isKutchTrip, tripDays, tripMeta?.destination, tripMeta?.id, tripMeta?.startDate]);
+
+  useEffect(() => {
+    if (resolvedStops.length === 0) return;
+    if (!resolvedStops.some((s) => s.id === activeStopId)) {
+      setActiveStopId(resolvedStops[0].id);
+    }
+  }, [resolvedStops, activeStopId]);
+
+  useEffect(() => {
+    const cached = readWeatherCache(cacheScope);
+    if (cached) {
+      setData(cached.payload);
+      setCacheSavedAt(cached.savedAt);
+      setLoading(false);
+    } else {
+      setData(null);
+      setCacheSavedAt(null);
+      setLoading(true);
+    }
+  }, [cacheScope]);
+
   useEffect(() => {
     if (data && onWeatherDataUpdate) {
       onWeatherDataUpdate(data);
@@ -472,7 +601,7 @@ export function RouteWeatherWidget({
   }, [data, onWeatherDataUpdate]);
 
   const restoreCachedForecast = useCallback((): boolean => {
-    const cached = readWeatherCache();
+    const cached = readWeatherCache(cacheScope);
     if (cached) {
       setData(cached.payload);
       setCacheSavedAt(cached.savedAt);
@@ -481,14 +610,16 @@ export function RouteWeatherWidget({
       return true;
     }
     return false;
-  }, []);
+  }, [cacheScope]);
 
   const loadWeather = useCallback(
     async (forceRefresh = false) => {
+      if (!isKutchTrip && resolvedStops.length === 0) return;
+
       if (forceRefresh) {
         setRefreshing(true);
       } else {
-        setLoading((prev) => prev && !readWeatherCache());
+        setLoading((prev) => prev && !readWeatherCache(cacheScope));
       }
       setErrorMsg(null);
 
@@ -514,8 +645,10 @@ export function RouteWeatherWidget({
         const parsed = await fetchRouteWeatherWithFallback({
           forceRefresh,
           directDays: 7,
+          stops: resolvedStops,
+          isKutchTrip,
         });
-        const saved = writeWeatherCache(parsed);
+        const saved = writeWeatherCache(parsed, cacheScope);
         setData(parsed);
         setUsingOfflineCache(false);
         setCacheSavedAt(saved?.savedAt ?? parsed.fetchedAt);
@@ -532,7 +665,7 @@ export function RouteWeatherWidget({
         setRefreshing(false);
       }
     },
-    [lang, restoreCachedForecast],
+    [cacheScope, isKutchTrip, lang, resolvedStops, restoreCachedForecast],
   );
 
   useEffect(() => {
@@ -558,12 +691,12 @@ export function RouteWeatherWidget({
 
   // Gently sync the selected weather stop when the user switches days on the route map
   useEffect(() => {
-    if (!selectedDay) return;
-    const match = WEATHER_ROUTE_STOPS.find((s) => s.dayNumber === selectedDay && s.id !== 'ahmedabad');
+    if (!selectedDay || resolvedStops.length === 0) return;
+    const match = resolvedStops.find((s) => s.dayNumber === selectedDay && s.id !== 'ahmedabad');
     if (match) {
       setActiveStopId(match.id);
     }
-  }, [selectedDay]);
+  }, [resolvedStops, selectedDay]);
 
   return (
     <section
@@ -582,20 +715,34 @@ export function RouteWeatherWidget({
               id="weather-heading"
               className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6] text-balance"
             >
-              {tr(
-                lang,
-                'Kutch Route Climate & Sky',
-                'કચ્છ રૂટનું હવામાન અને આકાશ',
-                'कच्छ रूट मौसम और आकाश',
-              )}
+              {isKutchTrip
+                ? tr(
+                    lang,
+                    'Kutch Route Climate & Sky',
+                    'કચ્છ રૂટનું હવામાન અને આકાશ',
+                    'कच्छ रूट मौसम और आकाश',
+                  )
+                : tr(
+                    lang,
+                    `${tripMeta?.destination || 'Route'} Climate & Sky`,
+                    `${tripMeta?.destination || 'રૂટ'} હવામાન અને આકાશ`,
+                    `${tripMeta?.destination || 'रूट'} मौसम और आकाश`,
+                  )}
             </h2>
             <p className="mt-1 text-sm text-[#5E564C] dark:text-[#B5AA9B]">
-              {tr(
-                lang,
-                '7-day forecast, golden hours, and White Rann moon illumination.',
-                '૭-દિવસનું હવામાન, ગોલ્ડન અવર અને સફેદ રણનો ચંદ્રપ્રકાશ.',
-                '7-दिन का मौसम, गोल्डन आवर और सफ़ेद रण की चाँदनी।',
-              )}
+              {isKutchTrip
+                ? tr(
+                    lang,
+                    '7-day forecast, golden hours, and White Rann moon illumination.',
+                    '૭-દિવસનું હવામાન, ગોલ્ડન અવર અને સફેદ રણનો ચંદ્રપ્રકાશ.',
+                    '7-दिन का मौसम, गोल्डन आवर और सफ़ेद रण की चाँदनी।',
+                  )
+                : tr(
+                    lang,
+                    '7-day Open-Meteo forecast and golden hours along your planned stops.',
+                    'તમારા પ્લાન કરેલ સ્થળો માટે ૭-દિવસનું લાઇવ હવામાન અને ગોલ્ડન અવર.',
+                    'आपकी यात्रा के पड़ावों के लिए 7-दिन का लाइव मौसम और गोल्डन आवर।',
+                  )}
             </p>
           </div>
 
@@ -715,6 +862,8 @@ export function RouteWeatherWidget({
               WeatherGlyph={WeatherGlyph}
               formatTemp={formatTemp}
               formatDayShort={formatDayShort}
+              routeStops={resolvedStops}
+              isKutchTrip={isKutchTrip}
             />
           ) : null}
 
@@ -790,12 +939,19 @@ export function RouteWeatherWidget({
           {data?.fetchedAt && (
             <div className="px-5 sm:px-8 py-2.5 border-t border-white/10 bg-[#0E0E10] flex flex-wrap items-center justify-between gap-3 text-[11px] text-white/60">
               <span>
-                {tr(
-                  lang,
-                  '8 Kutch & highway checkpoints',
-                  '૮ કચ્છ અને હાઇવે પડાવ',
-                  '8 कच्छ व हाईवे पड़ाव',
-                )}
+                {isKutchTrip
+                  ? tr(
+                      lang,
+                      '8 Kutch & highway checkpoints',
+                      '૮ કચ્છ અને હાઇવે પડાવ',
+                      '8 कच्छ व हाईवे पड़ाव',
+                    )
+                  : tr(
+                      lang,
+                      `${resolvedStops.length} route checkpoints`,
+                      `${resolvedStops.length} રૂટ પડાવ`,
+                      `${resolvedStops.length} रूट पड़ाव`,
+                    )}
               </span>
               <span className="font-mono-num tabular-nums text-white/75">
                 {usingOfflineCache

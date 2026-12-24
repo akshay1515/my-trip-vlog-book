@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   Baby,
   BedDouble,
@@ -8,12 +9,18 @@ import {
   CheckCircle2,
   CloudSun,
   Coffee,
+  Compass,
   Copy,
   Download,
+  Droplets,
+  Gauge,
+  HeartHandshake,
   MapPin,
   Moon,
   Navigation,
   RefreshCw,
+  Send,
+  Smile,
   Sun,
   UserCheck,
   Utensils,
@@ -29,12 +36,24 @@ import type { ThemeMode } from '../hooks/useTheme';
 import type {
   CrossedStopRecord,
   DriverId,
+  DriverShiftState,
+  ElderComfortNudge,
+  ElderComfortState,
+  ElderNudgeKind,
+  JourneyStatus,
   Lang,
+  LiveTripPulseState,
   ToddlerRoutineConfig,
   TripDay,
+  TripStop,
   VehicleProfile,
 } from '../types/trip';
 import type { SyncStatus } from '../hooks/useTripStorage';
+import {
+  formatNudgeClock,
+  getElderNudgeTitle,
+  getElderSenderLabel,
+} from '../utils/elderComfortHelpers';
 import { analyzeDayToddlerSync, formatMinutes12h, parse24hMinutes } from '../utils/toddlerRoutineSync';
 
 interface GrandparentsViewProps {
@@ -50,6 +69,20 @@ interface GrandparentsViewProps {
   dayNotes: Record<number, string>;
   activeVehicle: VehicleProfile;
   toddlerRoutine: ToddlerRoutineConfig;
+  journeyStatus: JourneyStatus;
+  driverShift: DriverShiftState;
+  liveStatus?: LiveTripPulseState;
+  elderComfort: ElderComfortState;
+  onSendElderNudge: (
+    kind: ElderNudgeKind,
+    options?: {
+      senderRole?: ElderComfortNudge['senderRole'];
+      note?: string;
+      dayNumber?: number;
+      stopId?: string;
+      stopTitle?: string;
+    },
+  ) => void;
   syncStatus: SyncStatus;
   lastSyncedAt: string | null;
   onRefreshSync: () => void;
@@ -110,6 +143,11 @@ export function GrandparentsView({
   dayNotes,
   activeVehicle,
   toddlerRoutine,
+  journeyStatus,
+  driverShift,
+  liveStatus,
+  elderComfort,
+  onSendElderNudge,
   syncStatus,
   lastSyncedAt,
   onRefreshSync,
@@ -117,6 +155,9 @@ export function GrandparentsView({
 }: GrandparentsViewProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [weatherByStop, setWeatherByStop] = useState<Record<string, DayWeatherBrief>>({});
+  const [nudgeSenderRole, setNudgeSenderRole] =
+    useState<ElderComfortNudge['senderRole']>('nana_nani');
+  const [nudgeNoteDraft, setNudgeNoteDraft] = useState('');
 
   // Default to today's trip day if landing during Dec 19-24
   useEffect(() => {
@@ -163,6 +204,71 @@ export function GrandparentsView({
     () => analyzeDayToddlerSync(activeDay, toddlerRoutine, lang),
     [activeDay, toddlerRoutine, lang],
   );
+
+  const liveProgress = useMemo(() => {
+    let totalStops = 0;
+    let completedStops = 0;
+    let lastCrossed: { dayNumber: number; stop: TripStop; crossedAt: string } | null = null;
+    let nextPending: { dayNumber: number; stop: TripStop; stayBase: TripDay['stayBase'] } | null = null;
+
+    for (const day of tripDays) {
+      for (const stop of day.stops) {
+        totalStops += 1;
+        const rec = crossedStops[stop.id];
+        if (rec) {
+          completedStops += 1;
+          if (!lastCrossed || rec.crossedAt >= lastCrossed.crossedAt) {
+            lastCrossed = { dayNumber: day.dayNumber, stop, crossedAt: rec.crossedAt };
+          }
+        } else if (!nextPending) {
+          nextPending = { dayNumber: day.dayNumber, stop, stayBase: day.stayBase };
+        }
+      }
+    }
+
+    const pct = totalStops > 0 ? Math.round((completedStops / totalStops) * 100) : 0;
+    const currentDriver: DriverId = driverShift.shiftStartedAt
+      ? driverShift.activeDriver
+      : nextPending
+        ? driverByStop[nextPending.stop.id] ?? nextPending.stop.defaultDriver ?? 'me'
+        : 'me';
+
+    const shiftMinutes = driverShift.shiftStartedAt
+      ? Math.max(0, Math.round((Date.now() - new Date(driverShift.shiftStartedAt).getTime()) / 60000))
+      : null;
+
+    return {
+      totalStops,
+      completedStops,
+      pct,
+      lastCrossed,
+      nextPending,
+      currentDriver,
+      shiftMinutes,
+    };
+  }, [tripDays, crossedStops, driverShift, driverByStop]);
+
+  const pulseLabel = useMemo(() => {
+    if (journeyStatus.isFinished) {
+      return tr(lang, 'Trip Completed · Back Home Safely', 'યાત્રા પૂર્ણ · સુરક્ષિત ઘરે પરત', 'यात्रा पूर्ण · सुरक्षित घर वापसी');
+    }
+    if (liveStatus?.mode === 'cruising') {
+      return tr(lang, 'On the Road · Cruising Smoothly', 'હાઇવે પર ડ્રાઇવિંગ ચાલુ', 'सड़क पर यात्रा जारी');
+    }
+    if (liveStatus?.mode === 'break') {
+      return tr(lang, 'Chai, Snack & Stretch Break', 'ચા-નાસ્તો અને આરામ બ્રેક', 'चाय-नाश्ता और आराम ब्रेक');
+    }
+    if (liveStatus?.mode === 'darshan') {
+      return tr(lang, 'Darshan / Exploring Stop', 'દર્શન / સ્થળ મુલાકાત ચાલુ', 'दर्शन / भ्रमण जारी');
+    }
+    if (liveStatus?.mode === 'settled') {
+      return tr(lang, 'Settled Comfortably at Hotel', 'હોટેલમાં આરામથી પહોંચી ગયા', 'होटल में आराम से पहुँच गए');
+    }
+    if (journeyStatus.isStarted || liveProgress.completedStops > 0) {
+      return tr(lang, 'Journey Underway', 'પ્રવાસ ચાલુ છે', 'यात्रा जारी है');
+    }
+    return tr(lang, 'Ready for Departure · 19 Dec', 'પ્રસ્થાન માટે તૈયાર · ૧૯ ડિસે.', 'प्रस्थान के लिए तैयार · 19 दिस.');
+  }, [journeyStatus.isFinished, journeyStatus.isStarted, lang, liveProgress.completedStops, liveStatus]);
 
   const crossedCount = activeDay.stops.filter((s) => Boolean(crossedStops[s.id])).length;
   const noteForDay = dayNotes[activeDay.dayNumber]?.trim();
@@ -295,11 +401,358 @@ export function GrandparentsView({
           </button>
         </div>
 
+        {/* Live Family Trip Progress Card (Auto-Synced from Road Cockpit) */}
+        <section
+          aria-label={tr(lang, 'Live Trip Progress', 'લાઇવ પ્રવાસ સ્થિતિ', 'लाइव यात्रा प्रगति')}
+          className="rounded-3xl border border-[#CBE0D4] dark:border-[#29493B] bg-white dark:bg-[#1B1815] p-5 sm:p-6 space-y-4 shadow-[0_8px_24px_rgba(46,99,77,0.06)] dark:shadow-none"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#EEF5F1] dark:bg-[#162921] text-[#2E634D] dark:text-[#6EC29E]">
+                <Compass className="w-5 h-5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#2E634D] dark:text-[#6EC29E]">
+                  {tr(lang, 'Live Family Trip Tracker', 'પરિવાર લાઇવ પ્રવાસ સ્થિતિ', 'परिवार लाइव यात्रा स्थिति')}
+                </p>
+                <p className="text-base sm:text-lg font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                  {pulseLabel}
+                  {liveStatus?.updatedAt && (
+                    <span className="ml-2 text-xs font-mono-num font-normal text-[#665E54] dark:text-[#A89E90]">
+                      ({formatSyncTime(liveStatus.updatedAt)})
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div className="text-right">
+              <p className="font-mono-num text-sm sm:text-base font-bold text-[#1D3557] dark:text-[#88B4EB]">
+                {liveProgress.completedStops} / {liveProgress.totalStops}{' '}
+                <span className="text-xs font-medium text-[#665E54] dark:text-[#A89E90]">
+                  ({liveProgress.pct}%)
+                </span>
+              </p>
+              <div className="mt-1 w-36 sm:w-44 h-2 rounded-full bg-[#EFE8DA] dark:bg-[#302A24] overflow-hidden">
+                <div
+                  className="h-full bg-[#2E634D] dark:bg-[#6EC29E] transition-all duration-300"
+                  style={{ width: `${liveProgress.pct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {liveStatus?.note && (
+            <div className="rounded-xl border border-[#E4DBCB] dark:border-[#302A24] bg-[#FAF8F4] dark:bg-[#231F1B] px-3.5 py-2 text-sm text-[#3F3A34] dark:text-[#D5CCC0]">
+              <strong className="text-[#1D3557] dark:text-[#88B4EB]">
+                {tr(lang, 'Road Update:', 'તાજો સંદેશ:', 'ताज़ा संदेश:')}{' '}
+              </strong>
+              {liveStatus.note}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Last Crossed Stop */}
+            <div className="rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] bg-[#FAF8F4] dark:bg-[#231F1B] p-3.5">
+              <p className="text-xs font-semibold text-[#2E634D] dark:text-[#6EC29E]">
+                {tr(lang, 'Last Crossed Stop', 'છેલ્લે પાર કરેલ સ્થળ', 'अंतिम पूर्ण पड़ाव')}
+              </p>
+              {liveProgress.lastCrossed ? (
+                <>
+                  <p className="mt-1 text-sm sm:text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6] leading-snug">
+                    {t(liveProgress.lastCrossed.stop.title, lang)}
+                  </p>
+                  <p className="mt-1 text-xs font-mono-num text-[#665E54] dark:text-[#A89E90]">
+                    {tr(lang, `Day ${liveProgress.lastCrossed.dayNumber}`, `દિવસ ${liveProgress.lastCrossed.dayNumber}`, `दिन ${liveProgress.lastCrossed.dayNumber}`)} ·{' '}
+                    {formatSyncTime(liveProgress.lastCrossed.crossedAt)}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-sm text-[#665E54] dark:text-[#A89E90]">
+                  {tr(lang, 'No stops crossed yet', 'હજી મુસાફરી શરૂ થવાની છે', 'अभी कोई पड़ाव पार नहीं हुआ')}
+                </p>
+              )}
+            </div>
+
+            {/* Next Stop Ahead */}
+            <div className="rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] bg-[#FAF8F4] dark:bg-[#231F1B] p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#C4452B] dark:text-[#F07C62]">
+                  {tr(lang, 'Next Stop Ahead', 'હવે પછીનું સ્થળ', 'अगला पड़ाव')}
+                </p>
+                {liveProgress.nextPending && liveProgress.nextPending.dayNumber !== activeDay.dayNumber && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectDay(liveProgress.nextPending!.dayNumber)}
+                    className="text-[11px] font-semibold text-[#1D3557] dark:text-[#88B4EB] hover:underline cursor-pointer"
+                  >
+                    {tr(lang, `View Day ${liveProgress.nextPending.dayNumber} →`, `દિવસ ${liveProgress.nextPending.dayNumber} જુઓ →`, `दिन ${liveProgress.nextPending.dayNumber} देखें →`)}
+                  </button>
+                )}
+              </div>
+              {liveProgress.nextPending ? (
+                <>
+                  <p className="mt-1 text-sm sm:text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6] leading-snug">
+                    {t(liveProgress.nextPending.stop.title, lang)}
+                  </p>
+                  <p className="mt-1 text-xs font-mono-num text-[#665E54] dark:text-[#A89E90]">
+                    {tr(lang, `Day ${liveProgress.nextPending.dayNumber}`, `દિવસ ${liveProgress.nextPending.dayNumber}`, `दिन ${liveProgress.nextPending.dayNumber}`)} ·{' '}
+                    {liveProgress.nextPending.stop.time}
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-sm font-semibold text-[#2E634D] dark:text-[#8CD4B5]">
+                  {tr(lang, 'All 6 Days Completed!', 'બધા ૬ દિવસ પૂર્ણ!', 'सभी 6 दिन पूर्ण!')}
+                </p>
+              )}
+            </div>
+
+            {/* Active Driver & Tonight's Base */}
+            <div className="rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] bg-[#FAF8F4] dark:bg-[#231F1B] p-3.5">
+              <p className="text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB]">
+                {tr(lang, 'At the Wheel Now', 'અત્યારે ડ્રાઇવિંગ', 'अभी ड्राइविंग')}
+              </p>
+              <p className="mt-1 text-sm sm:text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                {liveProgress.currentDriver === 'me'
+                  ? tr(lang, 'Son-in-law (Primary)', 'જમાઈ (મુખ્ય)', 'दामाद (मुख्य)')
+                  : tr(lang, 'Papa (FIL)', 'પપ્પા (સસરાજી)', 'पापाजी')}
+                {liveProgress.shiftMinutes !== null && (
+                  <span className="ml-1.5 font-mono-num text-xs text-[#2E634D] dark:text-[#6EC29E]">
+                    · {liveProgress.shiftMinutes}m
+                  </span>
+                )}
+              </p>
+              <p className="mt-1 text-xs text-[#665E54] dark:text-[#A89E90] truncate">
+                {activeVehicle.name}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Two-Way Comfort & Chai Nudge Card (One-Tap Request to Driver) */}
+        {(() => {
+          const curNudge = elderComfort.currentNudge;
+          const isPending = curNudge?.status === 'active';
+          const isAck = curNudge?.status === 'acknowledged';
+
+          const triggerNudge = (kind: ElderNudgeKind) => {
+            onSendElderNudge(kind, {
+              senderRole: nudgeSenderRole,
+              note: nudgeNoteDraft.trim() || undefined,
+              dayNumber: liveProgress.nextPending?.dayNumber ?? activeDay.dayNumber,
+              stopId: liveProgress.nextPending?.stop.id,
+              stopTitle: liveProgress.nextPending
+                ? t(liveProgress.nextPending.stop.title, lang)
+                : undefined,
+            });
+            setNudgeNoteDraft('');
+          };
+
+          return (
+            <section
+              aria-label={tr(lang, 'Comfort & Chai Request', 'આરામ અને ચા વિનંતી', 'आराम और चाय अनुरोध')}
+              className="rounded-3xl border border-[#E5D3B3] dark:border-[#4D3B1D] bg-white dark:bg-[#1B1815] p-5 sm:p-6 space-y-4 shadow-[0_8px_24px_rgba(201,125,32,0.06)] dark:shadow-none"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#FDF5E7] dark:bg-[#2B2112] text-[#9A5810] dark:text-[#F4B972]">
+                    <HeartHandshake className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#9A5810] dark:text-[#F4B972]">
+                      {tr(lang, 'Direct Line to Driver', 'ડ્રાઇવરને સીધો સંદેશ', 'ड्राइवर को सीधा संदेश')}
+                    </p>
+                    <h2 className="text-base sm:text-lg font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                      {tr(
+                        lang,
+                        'Need Tea, Washroom or a Quick Halt?',
+                        'ચા, વોશરૂમ કે આરામ માટે બ્રેક જોઈએ છે?',
+                        'चाय, वॉशरूम या आराम के लिए रुकना है?',
+                      )}
+                    </h2>
+                  </div>
+                </div>
+
+                {/* Who is tapping selector */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      {
+                        role: 'nana_nani' as const,
+                        label: tr(lang, 'Nana / Nani', 'નાના / નાની', 'नाना / नानी'),
+                      },
+                      {
+                        role: 'dada_dadi' as const,
+                        label: tr(lang, 'Mummy / Papa', 'મમ્મી / પપ્પા', 'मम्मी / पापा'),
+                      },
+                    ] as const
+                  ).map((who) => (
+                    <button
+                      key={who.role}
+                      type="button"
+                      onClick={() => setNudgeSenderRole(who.role)}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
+                        nudgeSenderRole === who.role
+                          ? 'bg-[#1D3557] dark:bg-[#2A4D7D] border-[#1D3557] text-white'
+                          : 'bg-[#FAF8F4] dark:bg-[#231F1B] border-[#DFD2BA] dark:border-[#3A332B] text-[#5E564C] dark:text-[#B5AA9B]'
+                      }`}
+                    >
+                      {who.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Live Two-Way Feedback Banner */}
+              {curNudge && (
+                <div
+                  role="status"
+                  className={`rounded-2xl border px-4 py-3.5 text-sm sm:text-base flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    isPending
+                      ? 'bg-[#FDF5E7] dark:bg-[#2B2112] border-[#ECD5AC] dark:border-[#5E451F] text-[#7D470C] dark:text-[#F4C983]'
+                      : isAck
+                        ? 'bg-[#EEF5F1] dark:bg-[#162921] border-[#9EC5B2] dark:border-[#2F5A46] text-[#204938] dark:text-[#8CD4B5]'
+                        : 'bg-[#FAF8F4] dark:bg-[#231F1B] border-[#E4DBCB] dark:border-[#302A24] text-[#3F3A34] dark:text-[#D5CCC0]'
+                  }`}
+                >
+                  <div className="space-y-0.5">
+                    <p className="font-semibold flex flex-wrap items-center gap-2">
+                      <span>
+                        {isPending
+                          ? tr(
+                              lang,
+                              'Sent to Driver · Waiting for reply',
+                              'ડ્રાઇવરને મોકલ્યું · જવાબની રાહ છે',
+                              'ड्राइवर को भेजा · जवाब की प्रतीक्षा',
+                            )
+                          : isAck
+                            ? tr(
+                                lang,
+                                `Driver Confirmed${typeof curNudge.etaMinutes === 'number' ? ` · Stopping in ~${curNudge.etaMinutes} min` : ''}`,
+                                `ડ્રાઇવરે વાંચ્યું${typeof curNudge.etaMinutes === 'number' ? ` · ~${curNudge.etaMinutes} મિનિટમાં રોકાશે` : ''}`,
+                                `ड्राइवर ने देखा${typeof curNudge.etaMinutes === 'number' ? ` · ~${curNudge.etaMinutes} मिनट में रुकेंगे` : ''}`,
+                              )
+                            : tr(lang, 'Completed / Comfortable', 'પૂર્ણ / આરામદાયક', 'पूर्ण / आरामदायक')}
+                      </span>
+                      <span className="font-mono-num text-xs opacity-75">
+                        ({getElderSenderLabel(curNudge.senderRole, curNudge.senderLabel, lang)} ·{' '}
+                        {formatNudgeClock(curNudge.createdAt)})
+                      </span>
+                    </p>
+                    <p className="text-sm opacity-90">
+                      {getElderNudgeTitle(curNudge.kind, lang)}
+                      {curNudge.note ? ` — “${curNudge.note}”` : ''}
+                    </p>
+                    {curNudge.driverReply && (
+                      <p className="text-sm font-medium pt-0.5">
+                        <strong>{tr(lang, 'Driver Reply:', 'ડ્રાઇવર જવાબ:', 'ड्राइवर का जवाब:')}</strong>{' '}
+                        {curNudge.driverReply}
+                      </p>
+                    )}
+                  </div>
+
+                  {(isPending || isAck) && (
+                    <button
+                      type="button"
+                      onClick={() => triggerNudge('all_good')}
+                      className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-[#1B1815] border border-current/25 text-xs sm:text-sm font-semibold hover:bg-black/5 cursor-pointer shrink-0"
+                    >
+                      <Smile className="w-4 h-4" />
+                      <span>{tr(lang, 'All Good Now ✓', 'હવે બરાબર ✓', 'अब ठीक है ✓')}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Large One-Tap Comfort Request Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => triggerNudge('tea_rest')}
+                  className="min-h-[58px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#E5C996] dark:border-[#5E451F] bg-[#FDF5E7] dark:bg-[#2B2112] text-[#7D470C] dark:text-[#F4C983] text-sm sm:text-base font-semibold hover:bg-[#F9EBD0] dark:hover:bg-[#382B16] transition-colors cursor-pointer"
+                >
+                  <Coffee className="w-5 h-5 shrink-0" />
+                  <span>{tr(lang, 'Tea / Rest', 'ચા / આરામ', 'चाय / आराम')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => triggerNudge('washroom')}
+                  className="min-h-[58px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#E8B7A9] dark:border-[#532B24] bg-[#FDF3EF] dark:bg-[#2E1814] text-[#8F2F1B] dark:text-[#F39B87] text-sm sm:text-base font-semibold hover:bg-[#F9E3DC] dark:hover:bg-[#3C201A] transition-colors cursor-pointer"
+                >
+                  <MapPin className="w-5 h-5 shrink-0" />
+                  <span>{tr(lang, 'Washroom Soon', 'વોશરૂમ', 'वॉशरूम')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => triggerNudge('water_stretch')}
+                  className="min-h-[58px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#BFD2E6] dark:border-[#2C4563] bg-[#F1F6FB] dark:bg-[#162333] text-[#1D3557] dark:text-[#9BC0EE] text-sm sm:text-base font-semibold hover:bg-[#E4EEF8] dark:hover:bg-[#1E3046] transition-colors cursor-pointer"
+                >
+                  <Droplets className="w-5 h-5 shrink-0" />
+                  <span>{tr(lang, 'Water & Stretch', 'પાણી / સ્ટ્રેચ', 'पानी / स्ट्रेच')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => triggerNudge('slow_down')}
+                  className="min-h-[58px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#DFD2BA] dark:border-[#3D352B] bg-[#FAF8F4] dark:bg-[#231F1B] text-[#4F473E] dark:text-[#D5CCC0] text-sm sm:text-base font-semibold hover:bg-[#EFE8DA] dark:hover:bg-[#2E2923] transition-colors cursor-pointer"
+                >
+                  <Gauge className="w-5 h-5 shrink-0" />
+                  <span>{tr(lang, 'Go Gentle', 'ધીમે ચલાવો', 'धीमे चलाएँ')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => triggerNudge('all_good')}
+                  className="min-h-[58px] inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-[#9EC5B2] dark:border-[#2F5A46] bg-[#EEF5F1] dark:bg-[#162921] text-[#2E634D] dark:text-[#8CD4B5] text-sm sm:text-base font-semibold hover:bg-[#E0EFE7] dark:hover:bg-[#1E382D] transition-colors cursor-pointer"
+                >
+                  <Smile className="w-5 h-5 shrink-0" />
+                  <span>{tr(lang, 'All Good ✓', 'બધું બરાબર ✓', 'सब ठीक ✓')}</span>
+                </button>
+              </div>
+
+              {/* Optional Quick Note Input */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!nudgeNoteDraft.trim()) return;
+                  triggerNudge('tea_rest');
+                }}
+                className="flex flex-col sm:flex-row gap-2"
+              >
+                <input
+                  type="text"
+                  value={nudgeNoteDraft}
+                  onChange={(e) => setNudgeNoteDraft(e.target.value)}
+                  maxLength={160}
+                  placeholder={tr(
+                    lang,
+                    'Optional note for driver (e.g. "Warm masala chai at next stall")',
+                    'ડ્રાઇવર માટે ટૂંકો સંદેશ (દા.ત. "આગળ ગરમ ચા માટે રોકો")',
+                    'ड्राइवर के लिए छोटा संदेश (जैसे "अगले स्टॉल पर गरम चाय पीनी है")',
+                  )}
+                  className="flex-1 min-h-[46px] rounded-xl border border-[#DFD2BA] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-3.5 py-2 text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB]"
+                />
+                <button
+                  type="submit"
+                  disabled={!nudgeNoteDraft.trim()}
+                  className="min-h-[46px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1D3557] dark:bg-[#2A4D7D] text-white text-sm font-semibold hover:bg-[#162944] disabled:opacity-45 transition-colors cursor-pointer shrink-0"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{tr(lang, 'Send Note', 'સંદેશ મોકલો', 'संदेश भेजें')}</span>
+                </button>
+              </form>
+            </section>
+          );
+        })()}
+
         {/* Big Tap 6-Day Selector */}
         <section aria-label={tr(lang, 'Select Trip Day', 'દિવસ પસંદ કરો', 'दिन चुनें')}>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">
             {tripDays.map((day) => {
               const isSelected = day.dayNumber === activeDay.dayNumber;
+              const doneForDay = day.stops.filter((s) => Boolean(crossedStops[s.id])).length;
               return (
                 <button
                   key={day.dayNumber}
@@ -311,13 +764,26 @@ export function GrandparentsView({
                       : 'bg-white dark:bg-[#1B1815] text-[#1D1A17] dark:text-[#F4EFE6] border-[#E4DBCB] dark:border-[#302A24] hover:bg-[#F5EFE4] dark:hover:bg-[#25201B]'
                   }`}
                 >
-                  <p
-                    className={`text-xs font-semibold uppercase tracking-wider ${
-                      isSelected ? 'text-[#F4B972]' : 'text-[#C4452B] dark:text-[#F07C62]'
-                    }`}
-                  >
-                    {tr(lang, `Day ${day.dayNumber}`, `દિવસ ${day.dayNumber}`, `दिन ${day.dayNumber}`)}
-                  </p>
+                  <div className="flex items-center justify-between gap-1">
+                    <p
+                      className={`text-xs font-semibold uppercase tracking-wider ${
+                        isSelected ? 'text-[#F4B972]' : 'text-[#C4452B] dark:text-[#F07C62]'
+                      }`}
+                    >
+                      {tr(lang, `Day ${day.dayNumber}`, `દિવસ ${day.dayNumber}`, `दिन ${day.dayNumber}`)}
+                    </p>
+                    <span
+                      className={`font-mono-num text-[11px] font-semibold ${
+                        isSelected
+                          ? 'text-[#8CD4B5]'
+                          : doneForDay === day.stops.length && day.stops.length > 0
+                            ? 'text-[#2E634D] dark:text-[#6EC29E]'
+                            : 'text-[#847A6D] dark:text-[#9A9083]'
+                      }`}
+                    >
+                      {doneForDay}/{day.stops.length}
+                    </span>
+                  </div>
                   <p className="mt-1 text-sm font-semibold leading-snug">
                     {t(day.dateShort, lang).replace(/^Day \d+\s*·\s*/i, '')}
                   </p>
@@ -523,10 +989,16 @@ export function GrandparentsView({
 
                         {cues.map((cue) => (
                           <span
-                            key={cue.kind}
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FDF4E2] dark:bg-[#2B2112] text-[#9A5810] dark:text-[#F4B972] text-xs font-semibold"
+                            key={`${cue.kind}-${cue.label.en}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                              cue.kind === 'nap_conflict'
+                                ? 'bg-[#FDF3EF] dark:bg-[#2E1814] text-[#8F2F1B] dark:text-[#F39B87] border border-[#E8B7A9] dark:border-[#532B24]'
+                                : 'bg-[#FDF4E2] dark:bg-[#2B2112] text-[#9A5810] dark:text-[#F4B972]'
+                            }`}
                           >
-                            {cue.kind === 'nap' ? (
+                            {cue.kind === 'nap_conflict' ? (
+                              <AlertTriangle className="w-3.5 h-3.5" />
+                            ) : cue.kind === 'nap' ? (
                               <Moon className="w-3.5 h-3.5" />
                             ) : cue.kind === 'lunch' || cue.kind === 'dinner' ? (
                               <Utensils className="w-3.5 h-3.5" />

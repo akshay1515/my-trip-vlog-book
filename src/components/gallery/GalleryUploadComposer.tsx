@@ -8,11 +8,13 @@ import {
   ImagePlus,
   Loader2,
   Plus,
+  Sparkles,
   Upload,
   X,
 } from 'lucide-react';
 import { UI_COPY, t, tr } from '../../data/tripData';
 import type { AddCustomStopInput, UploadGalleryFilesInput } from '../../hooks/useTripStorage';
+import { companionGateway } from '../../infrastructure/api/companionGateway';
 import type {
   CrossedStopRecord,
   CustomTripStop,
@@ -21,6 +23,7 @@ import type {
   StopKind,
   TripDay,
 } from '../../types/trip';
+import { encodePhotoSourceToJpegBase64 } from '../../utils/imageEncoding';
 
 export const ADD_NEW_PLACE_VALUE = '__ADD_NEW_PLACE__';
 
@@ -76,6 +79,7 @@ export function GalleryUploadComposer({
   const [markNewPlaceCrossed, setMarkNewPlaceCrossed] = useState(true);
 
   const [isUploading, setIsUploading] = useState(false);
+  const [isCaptioning, setIsCaptioning] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<{
@@ -158,6 +162,51 @@ export function GalleryUploadComposer({
       if (target) URL.revokeObjectURL(target.previewUrl);
       return prev.filter((f) => f.id !== id);
     });
+  };
+
+  const firstPendingPhoto = useMemo(
+    () => pendingFiles.find((pf) => !pf.isVideo) ?? null,
+    [pendingFiles],
+  );
+
+  const handleAutoWriteCaption = async () => {
+    if (!firstPendingPhoto || isCaptioning) return;
+    setUploadError(null);
+    setIsCaptioning(true);
+    try {
+      const { imageBase64, mimeType } = await encodePhotoSourceToJpegBase64(firstPendingPhoto.file);
+      const stopMatch = selectedUploadDayObj.stops.find((s) => s.id === uploadStopId);
+      const stopTitle =
+        uploadStopId === ADD_NEW_PLACE_VALUE
+          ? newPlaceName.trim() || `Day ${uploadDay} Kutch Stop`
+          : stopMatch
+            ? t(stopMatch.title, lang)
+            : `Day ${uploadDay} Kutch Stop`;
+
+      const res = await companionGateway.captionPhoto({
+        imageBase64,
+        mimeType,
+        lang,
+        dayNumber: uploadDay,
+        dayTitle: t(selectedUploadDayObj.title, lang),
+        stopTitle,
+        existingNote: caption.trim() || undefined,
+      });
+      setCaption(res.caption);
+    } catch (err) {
+      setUploadError(
+        err instanceof Error
+          ? err.message
+          : tr(
+              lang,
+              'Could not auto-write a caption right now.',
+              'અત્યારે AI કેપ્શન લખી શકાયું નથી.',
+              'अभी AI कैप्शन नहीं लिखा जा सका।',
+            ),
+      );
+    } finally {
+      setIsCaptioning(false);
+    }
   };
 
   const handleSubmitUpload = async (e: FormEvent) => {
@@ -525,17 +574,36 @@ export function GalleryUploadComposer({
 
                 {/* Memory Caption */}
                 <div>
-                  <label
-                    htmlFor="gallery-upload-caption"
-                    className="block text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB] mb-1.5"
-                  >
-                    {tr(
-                      lang,
-                      '4. Caption / Memory Note (Optional)',
-                      '૪. કેપ્શન / યાદગાર નોંધ (વૈકલ્પિક)',
-                      '4. कैप्शन / यादगार नोट (वैकल्पिक)',
-                    )}
-                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                    <label
+                      htmlFor="gallery-upload-caption"
+                      className="text-xs font-semibold text-[#1D3557] dark:text-[#88B4EB]"
+                    >
+                      {tr(
+                        lang,
+                        '4. Caption / Memory Note (Optional)',
+                        '૪. કેપ્શન / યાદગાર નોંધ (વૈકલ્પિક)',
+                        '4. कैप्शन / यादगार नोट (वैकल्पिक)',
+                      )}
+                    </label>
+                    <button
+                      type="button"
+                      disabled={!firstPendingPhoto || isCaptioning || isUploading}
+                      onClick={() => void handleAutoWriteCaption()}
+                      className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] text-[11px] font-semibold text-[#9A3412] dark:text-[#F07C62] hover:bg-[#EFEAE0] dark:hover:bg-[#2D2721] disabled:opacity-45 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {isCaptioning ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-3.5 h-3.5" />
+                      )}
+                      <span>
+                        {isCaptioning
+                          ? tr(lang, 'Writing story…', 'વાર્તા લખાઈ રહી છે…', 'कहानी लिख रहे हैं…')
+                          : tr(lang, 'AI Story Caption', 'AI સ્ટોરી કેપ્શન', 'AI स्टोरी कैप्शन')}
+                      </span>
+                    </button>
+                  </div>
                   <input
                     id="gallery-upload-caption"
                     type="text"

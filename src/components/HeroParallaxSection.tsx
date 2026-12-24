@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowDown, Calculator, Map as MapIcon } from 'lucide-react';
 import { IMAGES, UI_COPY, t, tr } from '../data/tripData';
 import { formatINR } from '../hooks/useFuelCalculator';
-import type { Lang, VehicleProfile } from '../types/trip';
+import type { Lang, TripMeta, VehicleProfile } from '../types/trip';
 import { useHeroParallax } from './ParallaxLayer';
 
 export interface HeroParallaxSectionProps {
@@ -11,9 +11,14 @@ export interface HeroParallaxSectionProps {
   heroImgFailed: boolean;
   onHeroImgError: () => void;
   onOpenFuelWidget: () => void;
+  onOpenChapters?: () => void;
+  onOpenRouteMap?: () => void;
   totalKm: number;
   activeVehicle: VehicleProfile;
   estimatedFuelCost: number;
+  tripMeta?: TripMeta;
+  dayCount?: number;
+  isKutchTrip?: boolean;
 }
 
 export function HeroParallaxSection({
@@ -21,8 +26,13 @@ export function HeroParallaxSection({
   heroImgFailed,
   onHeroImgError,
   onOpenFuelWidget,
+  onOpenChapters,
+  onOpenRouteMap,
   totalKm,
   estimatedFuelCost,
+  tripMeta,
+  dayCount = 6,
+  isKutchTrip = true,
 }: HeroParallaxSectionProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const {
@@ -38,16 +48,42 @@ export function HeroParallaxSection({
     statsY,
   } = useHeroParallax(heroRef);
 
+  const kickerText = isKutchTrip
+    ? t(UI_COPY.hero.kicker, lang)
+    : `${tripMeta?.origin || 'Home'} → ${tripMeta?.destination || 'Destination'}${
+        tripMeta?.startDate ? ` · ${tripMeta.startDate}` : ''
+      }`;
+  const headlineText = isKutchTrip
+    ? t(UI_COPY.hero.headline, lang)
+    : tripMeta?.title || 'Custom Trip Plan';
+  const leadText = isKutchTrip
+    ? t(UI_COPY.hero.lead, lang)
+    : tripMeta?.notesSummary ||
+      tr(
+        lang,
+        `Explore your ${dayCount}-day itinerary for ${tripMeta?.destination || 'this route'}, manage pace & offline briefs, and share updates.`,
+        `${tripMeta?.destination || 'આ રૂટ'} માટે ${dayCount}-દિવસનો પ્રવાસ પ્લાન, ગતિ અને ઓફલાઇન બ્રીફ મેનેજ કરો.`,
+        `${tripMeta?.destination || 'इस रूट'} के लिए ${dayCount}-दिन की यात्रा योजना, गति और ऑफ़लाइन ब्रीफ़ देखें।`,
+      );
+  const dateStatsValue = isKutchTrip
+    ? t(UI_COPY.stats.days.value, lang)
+    : tripMeta?.startDate
+      ? `${dayCount} ${tr(lang, dayCount === 1 ? 'Day' : 'Days', 'દિવસ', 'दिन')} · ${tripMeta.startDate}`
+      : `${dayCount} ${tr(lang, dayCount === 1 ? 'Day' : 'Days', 'દિવસ', 'दिन')}`;
+  const crewStatsValue = isKutchTrip
+    ? t(UI_COPY.stats.crew.value, lang)
+    : tripMeta?.crewSummary || tr(lang, 'Travel Crew', 'મુસાફરો', 'यात्री दल');
+
   return (
     <section ref={heroRef} className="relative overflow-x-clip">
       {/* Full-Bleed Cinematic Curtain Parallax Stage */}
-      <div className="relative min-h-[74vh] lg:min-h-[80vh] w-full overflow-hidden bg-[#12100E] flex flex-col justify-between">
-        {/* Oversized Background Road-to-Heaven Photograph */}
+      <div className="relative min-h-[62vh] lg:min-h-[68vh] w-full overflow-hidden bg-[#12100E] flex flex-col justify-between">
+        {/* Oversized Background Photograph (Flagship Kutch uses Road-to-Heaven photo; custom trips use rich atmospheric canvas) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -inset-x-[10%] -inset-y-[26%] overflow-hidden"
         >
-          {!heroImgFailed ? (
+          {isKutchTrip && !heroImgFailed ? (
             <motion.img
               src={IMAGES.heroRoadToHeaven}
               alt={t(UI_COPY.hero.photoCredit, lang)}
@@ -61,10 +97,10 @@ export function HeroParallaxSection({
               className="w-full h-full object-cover will-change-transform"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[#1D3557] via-[#1C232B] to-[#12100E]" />
+            <div className="w-full h-full bg-gradient-to-br from-[#1D3557] via-[#26201B] to-[#12100E]" />
           )}
 
-          {/* Shifting warm Rann desert sun glow */}
+          {/* Shifting warm desert sun glow */}
           {!prefersReducedMotion && (
             <motion.div
               style={{ x: bgSunX, y: bgSunY }}
@@ -73,7 +109,7 @@ export function HeroParallaxSection({
           )}
         </div>
 
-        {/* Measured Contrast Scrims for Razor-Sharp WCAG AA Legibility */}
+        {/* Measured Contrast Scrims */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#12100E]/74 via-[#12100E]/42 to-[#12100E]/88"
@@ -83,20 +119,22 @@ export function HeroParallaxSection({
           className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#12100E]/78 via-[#12100E]/34 to-transparent"
         />
 
-        {/* Top Route Line Metadata (clean unboxed text) */}
+        {/* Top Route Line Metadata */}
         <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-[13px] text-[#FAF8F4]/82">
-          <span className="font-medium text-[#F4B972]">{t(UI_COPY.hero.kicker, lang)}</span>
+          <span className="font-medium text-[#F4B972]">{kickerText}</span>
           <span className="font-mono-num tabular-nums text-[#FAF8F4]/78">
-            {tr(
-              lang,
-              `NH-27 · Road to Heaven · ~${totalKm.toLocaleString('en-IN')} km`,
-              `NH-27 · રોડ ટુ હેવન · ~${totalKm.toLocaleString('en-IN')} કિ.મી.`,
-              `NH-27 · रोड टू हेवन · ~${totalKm.toLocaleString('en-IN')} किमी`,
-            )}
+            {isKutchTrip
+              ? tr(
+                  lang,
+                  `NH-27 · Road to Heaven · ~${totalKm.toLocaleString('en-IN')} km`,
+                  `NH-27 · રોડ ટુ હેવન · ~${totalKm.toLocaleString('en-IN')} કિ.મી.`,
+                  `NH-27 · रोड टू हेवन · ~${totalKm.toLocaleString('en-IN')} किमी`,
+                )
+              : `${tripMeta?.destination || 'Route'} · ~${totalKm.toLocaleString('en-IN')} km`}
           </span>
         </div>
 
-        {/* Center Foreground Editorial Typography & Actions (Lifts faster than background photo) */}
+        {/* Center Foreground Editorial Typography & Actions */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -110,41 +148,50 @@ export function HeroParallaxSection({
         >
           <div className="max-w-3xl">
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[62px] font-semibold tracking-tight text-[#FAF8F4] leading-[1.06]">
-              {t(UI_COPY.hero.headline, lang)}
+              {headlineText}
             </h1>
             <p className="mt-5 text-[15px] sm:text-lg leading-relaxed text-[#FAF8F4]/86 max-w-2xl">
-              {t(UI_COPY.hero.lead, lang)}
+              {leadText}
             </p>
 
             {/* Primary & Secondary Actions */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <a
-                href="#chapters"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C4452B] text-[#FAF8F4] text-sm font-semibold hover:bg-[#AA3720] transition-colors whitespace-nowrap shrink-0"
+              <button
+                type="button"
+                onClick={onOpenChapters}
+                className="min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C4452B] text-[#FAF8F4] text-sm font-semibold hover:bg-[#AA3720] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>
-                  {tr(lang, 'Scroll 6-Day Chapters', '૬-દિવસની ઝલક સ્ક્રોલ કરો', '6-दिनों की झलक स्क्रॉल करें')}
+                  {tr(
+                    lang,
+                    `Scroll ${dayCount}-Day Chapters`,
+                    `${dayCount}-દિવસની ઝલક સ્ક્રોલ કરો`,
+                    `${dayCount}-दिनों की झलक स्क्रॉल करें`,
+                  )}
                 </span>
                 <ArrowDown className="w-4 h-4" />
-              </a>
-              <a
-                href="#route"
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-white/25 bg-black/35 backdrop-blur-xs text-[#FAF8F4] text-sm font-medium hover:bg-white/15 transition-colors whitespace-nowrap shrink-0"
+              </button>
+              <button
+                type="button"
+                onClick={onOpenRouteMap}
+                className="min-h-[44px] inline-flex items-center gap-2 px-4 py-3 rounded-lg border border-white/25 bg-black/35 backdrop-blur-xs text-[#FAF8F4] text-sm font-medium hover:bg-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <MapIcon className="w-4 h-4 text-[#F4B972]" />
                 <span>{t(UI_COPY.hero.ctaSecondary, lang)}</span>
-              </a>
+              </button>
             </div>
           </div>
         </motion.div>
 
-        {/* Bottom Foreground Photo Credit */}
+        {/* Bottom Foreground Photo Credit / Trip Status */}
         <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-8">
           <motion.p
             style={prefersReducedMotion ? undefined : { y: captionY }}
             className="pt-4 border-t border-white/15 text-xs sm:text-sm text-[#FAF8F4]/78 font-medium max-w-md will-change-transform"
           >
-            {t(UI_COPY.hero.photoCredit, lang)}
+            {isKutchTrip
+              ? t(UI_COPY.hero.photoCredit, lang)
+              : `${tripMeta?.crewSummary || 'Travel Crew'} · ${tripMeta?.status ? tripMeta.status.toUpperCase() : 'PLANNING'}`}
           </motion.p>
         </div>
       </div>
@@ -159,7 +206,7 @@ export function HeroParallaxSection({
             <div>
               <dt className="text-xs text-[#847A6D] dark:text-[#9A9083]">{t(UI_COPY.stats.days.label, lang)}</dt>
               <dd className="mt-1 font-display text-xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                {t(UI_COPY.stats.days.value, lang)}
+                {dateStatsValue}
               </dd>
             </div>
             <div>
@@ -187,7 +234,7 @@ export function HeroParallaxSection({
             <div>
               <dt className="text-xs text-[#847A6D] dark:text-[#9A9083]">{t(UI_COPY.stats.crew.label, lang)}</dt>
               <dd className="mt-1 font-display text-xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                {t(UI_COPY.stats.crew.value, lang)}
+                {crewStatsValue}
               </dd>
             </div>
           </motion.dl>

@@ -17,25 +17,22 @@ import {
   type KutchiEatery,
 } from '../data/kutchiCuisineData';
 import { t, tr } from '../data/tripData';
-import { usePersistedState } from '../infrastructure/storage/usePersistedState';
 import type { InAppNavTarget } from '../types/navigation';
 import type { Lang } from '../types/trip';
 
 interface KutchiCuisineSectionProps {
   lang: Lang;
+  tastedDishIds: string[];
+  onToggleDishTasted: (dishId: string) => void;
+  onResetTastedDishes: () => void;
+  onSeedTastedDishes?: (legacyIds: string[]) => void;
   onJumpToDay: (dayNumber: number) => void;
   onNavigateInApp: (target: InAppNavTarget) => void;
 }
 
 type CulinaryViewMode = 'dishes' | 'schedule';
 
-const TASTED_STORAGE_KEY = 'kutch_yatra_tasted_v1';
-
-function normalizeStringArray(stored: string[]): string[] {
-  return Array.isArray(stored)
-    ? stored.filter((item): item is string => typeof item === 'string')
-    : [];
-}
+const LEGACY_TASTED_STORAGE_KEY = 'kutch_yatra_tasted_v1';
 
 interface DishPhotoProps {
   dish: KutchiDelicacy;
@@ -203,23 +200,38 @@ function getDaySubtitle(dayNumber: number, lang: Lang): string {
 
 export function KutchiCuisineSection({
   lang,
+  tastedDishIds,
+  onToggleDishTasted,
+  onResetTastedDishes,
+  onSeedTastedDishes,
   onJumpToDay,
   onNavigateInApp,
 }: KutchiCuisineSectionProps) {
   const [activeZone, setActiveZone] = useState<CuisineRouteZone>('all');
   const [viewMode, setViewMode] = useState<CulinaryViewMode>('dishes');
   const [selectedDishId, setSelectedDishId] = useState<string>(KUTCHI_DELICACIES[0].id);
-  const [tastedIds, setTastedIds] = usePersistedState<string[]>(
-    TASTED_STORAGE_KEY,
-    [],
-    normalizeStringArray,
-  );
 
-  const toggleTasted = (id: string) => {
-    setTastedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
+  // Migrate pre-existing browser tasted dishes once into synced TripConfig if empty
+  useEffect(() => {
+    if (tastedDishIds.length > 0 || !onSeedTastedDishes) return;
+    try {
+      const raw = window.localStorage.getItem(LEGACY_TASTED_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed)) {
+        const clean = parsed.filter((id): id is string => typeof id === 'string');
+        if (clean.length > 0) {
+          onSeedTastedDishes(clean);
+        }
+      }
+      window.localStorage.removeItem(LEGACY_TASTED_STORAGE_KEY);
+    } catch {
+      // Ignore storage read errors
+    }
+  }, [onSeedTastedDishes, tastedDishIds.length]);
+
+  const tastedIds = tastedDishIds;
+  const toggleTasted = onToggleDishTasted;
 
   const filteredDelicacies = useMemo(() => {
     if (activeZone === 'all') return KUTCHI_DELICACIES;
@@ -345,7 +357,7 @@ export function KutchiCuisineSection({
                   </span>
                   <button
                     type="button"
-                    onClick={() => setTastedIds([])}
+                    onClick={onResetTastedDishes}
                     className="inline-flex items-center gap-1 text-xs font-medium text-[#6B6257] dark:text-[#A89E90] hover:text-[#C4452B] dark:hover:text-[#F07C62] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3" aria-hidden="true" />

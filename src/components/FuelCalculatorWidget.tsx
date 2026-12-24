@@ -62,8 +62,8 @@ export function FuelCalculatorWidget({
 
   return (
     <>
-      {/* Compact Floating Trigger Button (bottom-right, <= 44px height) */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+      {/* Compact Floating Trigger Button (bottom-right, sits above mobile tab bar) */}
+      <div className="fixed bottom-[4.5rem] right-4 md:bottom-6 md:right-6 z-40">
         <button
           type="button"
           onClick={() => onToggleOpen(!isOpen)}
@@ -111,7 +111,7 @@ export function FuelCalculatorWidget({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed bottom-16 right-4 sm:bottom-20 sm:right-6 z-50 w-[calc(100vw-2rem)] max-w-md max-h-[calc(100vh-6rem)] overflow-y-auto bg-white dark:bg-[#1B1815] rounded-2xl border border-[#D8CDB9] dark:border-[#3A332B] shadow-2xl"
+              className="fixed bottom-[7.75rem] right-4 md:bottom-20 md:right-6 z-50 w-[calc(100vw-2rem)] max-w-md max-h-[calc(100vh-10rem)] overflow-y-auto bg-white dark:bg-[#1B1815] rounded-2xl border border-[#D8CDB9] dark:border-[#3A332B] shadow-2xl"
             >
               {/* Widget Header */}
               <div className="sticky top-0 z-10 bg-white/95 dark:bg-[#1B1815]/95 backdrop-blur-xs px-5 py-4 border-b border-[#EFE8DA] dark:border-[#302A24] flex items-center justify-between gap-3">

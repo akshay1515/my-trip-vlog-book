@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useFirebaseAuth } from '../../context/FirebaseContext';
 import { TRIP_DAYS } from '../../data/tripData';
+import { createBlankTripDay } from '../../data/tripPresets';
 import { DEFAULT_VEHICLE_PROFILE } from '../../data/vehiclePresets';
 import {
   computeCustomStopMapCoord,
@@ -10,6 +12,7 @@ import {
   tripSyncGateway,
   type ServerMemoriesPayload,
 } from '../../infrastructure/api/tripSyncGateway';
+import { tripFirestoreRepo } from '../../infrastructure/firebase/tripFirestoreRepository';
 import { usePersistedState } from '../../infrastructure/storage/usePersistedState';
 import type {
   CrossedStopRecord,
@@ -27,26 +30,29 @@ import type {
 import { DEFAULT_TODDLER_ROUTINE } from '../../utils/toddlerRoutineSync';
 import {
   EMPTY_TRIP_CONFIG,
-  TRIP_STORAGE_KEYS,
+  getTripStorageKeys,
   type AddCustomStopInput,
   type SyncController,
 } from '../tripStorageTypes';
 
 /**
- * Manages the customized 6-day itinerary, custom stops, crossed checkpoints,
- * toddler routine presets, custom break/activity lists, and vehicle profile.
+ * Manages the customized multi-day itinerary, adding/removing days & custom stops,
+ * crossed checkpoints, comfort routines, and vehicle profile for the active trip.
  */
 export function useItinerarySchedule(sync: SyncController) {
+  const { activeTripMeta, isKutchTrip } = useFirebaseAuth();
+  const keys = useMemo(() => getTripStorageKeys(sync.storageScopeKey), [sync.storageScopeKey]);
+
   const [crossedStops, setCrossedStops] = usePersistedState<Record<string, CrossedStopRecord>>(
-    TRIP_STORAGE_KEYS.crossedStops,
+    keys.crossedStops,
     {},
   );
   const [customStops, setCustomStops] = usePersistedState<CustomTripStop[]>(
-    TRIP_STORAGE_KEYS.customStops,
+    keys.customStops,
     [],
   );
   const [tripConfig, setTripConfig] = usePersistedState<TripConfig>(
-    TRIP_STORAGE_KEYS.tripConfig,
+    keys.tripConfig,
     EMPTY_TRIP_CONFIG,
     (stored, base) => ({ ...base, ...stored }),
   );
@@ -56,13 +62,22 @@ export function useItinerarySchedule(sync: SyncController) {
     tripConfigRef.current = tripConfig;
   }, [tripConfig]);
 
-  const { runSync, bumpRevision } = sync;
+  const crossedStopsRef = useRef<Record<string, CrossedStopRecord>>(crossedStops);
+  useEffect(() => {
+    crossedStopsRef.current = crossedStops;
+  }, [crossedStops]);
+
+  const { activeTripId, runSync, bumpRevision, setSyncStatus } = sync;
 
   const persistTripConfig = useCallback(
     (nextConfig: TripConfig) => {
-      void runSync(() => tripSyncGateway.saveTripConfig(nextConfig));
+      void runSync(() =>
+        activeTripId
+          ? tripFirestoreRepo.saveTripConfig(activeTripId, nextConfig)
+          : tripSyncGateway.saveTripConfig(nextConfig),
+      );
     },
-    [runSync],
+    [activeTripId, runSync],
   );
 
   const updateTripConfig = useCallback(
@@ -81,9 +96,22 @@ export function useItinerarySchedule(sync: SyncController) {
   const customBreaks: CustomBreakPreset[] = tripConfig.customBreaks ?? [];
   const customActivities: CustomRoadTripActivity[] = tripConfig.customActivities ?? [];
 
+  const fallbackBaseDays = useMemo(() => {
+    if (isKutchTrip) return TRIP_DAYS;
+    return [
+      createBlankTripDay(
+        1,
+        activeTripMeta.startDate,
+        activeTripMeta.destination,
+        activeTripMeta.origin,
+        1,
+      ),
+    ];
+  }, [activeTripMeta.destination, activeTripMeta.origin, activeTripMeta.startDate, isKutchTrip]);
+
   const { tripDays, hiddenStopsByDay } = useMemo(
-    () => mergeTripItinerary(TRIP_DAYS, customStops, tripConfig),
-    [customStops, tripConfig],
+    () => mergeTripItinerary(fallbackBaseDays, customStops, tripConfig),
+    [customStops, fallbackBaseDays, tripConfig],
   );
 
   const updateToddlerRoutine = useCallback(
@@ -225,6 +253,44 @@ export function useItinerarySchedule(sync: SyncController) {
     [updateTripConfig],
   );
 
+  const hideStops = useCallback(
+    (stopIds: string[]) => {
+      const cleanIds = stopIds.filter((id) => typeof id === 'string' && id.trim().length > 0);
+      if (cleanIds.length === 0) return;
+      updateTripConfig((prev) => {
+        const existing = new Set(prev.hiddenStopIds);
+        for (const id of cleanIds) {
+          existing.add(id);
+        }
+        return {
+          ...prev,
+          hiddenStopIds: Array.from(existing),
+        };
+      });
+    },
+    [updateTripConfig],
+  );
+
+  const restoreHiddenStops = useCallback(
+    (stopIds?: string[]) => {
+      updateTripConfig((prev) => {
+        if (!stopIds) {
+          if (prev.hiddenStopIds.length === 0) return prev;
+          return {
+            ...prev,
+            hiddenStopIds: [],
+          };
+        }
+        const toRestore = new Set(stopIds);
+        return {
+          ...prev,
+          hiddenStopIds: prev.hiddenStopIds.filter((id) => !toRestore.has(id)),
+        };
+      });
+    },
+    [updateTripConfig],
+  );
+
   const moveStopOrder = useCallback(
     (dayNumber: number, stopId: string, direction: 'up' | 'down') => {
       const day = tripDays.find((d) => d.dayNumber === dayNumber);
@@ -240,7 +306,11 @@ export function useItinerarySchedule(sync: SyncController) {
 
   const resetDaySchedule = useCallback(
     (dayNumber: number) => {
-      const baseDay = TRIP_DAYS.find((d) => d.dayNumber === dayNumber);
+      const baseList =
+        tripConfigRef.current.customBaseDays && tripConfigRef.current.customBaseDays.length > 0
+          ? tripConfigRef.current.customBaseDays
+          : fallbackBaseDays;
+      const baseDay = baseList.find((d) => d.dayNumber === dayNumber);
       const dayStopIds = new Set([
         ...(baseDay?.stops.map((s) => s.id) ?? []),
         ...customStops.filter((s) => s.dayNumber === dayNumber).map((s) => s.id),
@@ -267,65 +337,359 @@ export function useItinerarySchedule(sync: SyncController) {
         };
       });
     },
-    [customStops, updateTripConfig],
+    [customStops, fallbackBaseDays, updateTripConfig],
+  );
+
+  const addTripDay = useCallback(
+    (options?: { title?: string; stayBase?: string; totalKm?: number }) => {
+      updateTripConfig((prev) => {
+        const removedSet = new Set(prev.removedDayNumbers ?? []);
+        const currentList = (
+          prev.customBaseDays && prev.customBaseDays.length > 0
+            ? prev.customBaseDays
+            : fallbackBaseDays
+        ).filter((d) => !removedSet.has(d.dayNumber));
+
+        if (currentList.length >= 14) return prev;
+
+        const maxDay = currentList.reduce((m, d) => Math.max(m, d.dayNumber), 0);
+        const nextDayNum = Math.min(30, maxDay + 1);
+        const generated = createBlankTripDay(
+          nextDayNum,
+          activeTripMeta.startDate,
+          options?.stayBase?.trim() || activeTripMeta.destination,
+          activeTripMeta.origin,
+        );
+        if (options?.title?.trim()) {
+          generated.title = {
+            en: options.title.trim(),
+            gu: options.title.trim(),
+            hi: options.title.trim(),
+          };
+        }
+        if (options?.stayBase?.trim()) {
+          generated.stayBase = {
+            en: options.stayBase.trim(),
+            gu: options.stayBase.trim(),
+            hi: options.stayBase.trim(),
+          };
+        }
+        if (typeof options?.totalKm === 'number' && options.totalKm > 0) {
+          generated.totalKm = Math.round(options.totalKm);
+        }
+
+        return {
+          ...prev,
+          customBaseDays: [...currentList, generated],
+          removedDayNumbers: (prev.removedDayNumbers ?? []).filter((n) => n !== nextDayNum),
+        };
+      });
+    },
+    [activeTripMeta.destination, activeTripMeta.origin, activeTripMeta.startDate, fallbackBaseDays, updateTripConfig],
+  );
+
+  const removeTripDay = useCallback(
+    (dayNumber: number) => {
+      updateTripConfig((prev) => {
+        const removedSet = new Set(prev.removedDayNumbers ?? []);
+        const currentList = (
+          prev.customBaseDays && prev.customBaseDays.length > 0
+            ? prev.customBaseDays
+            : fallbackBaseDays
+        ).filter((d) => !removedSet.has(d.dayNumber));
+
+        if (currentList.length <= 1) return prev;
+
+        if (prev.customBaseDays && prev.customBaseDays.length > 0) {
+          return {
+            ...prev,
+            customBaseDays: prev.customBaseDays.filter((d) => d.dayNumber !== dayNumber),
+          };
+        }
+
+        return {
+          ...prev,
+          removedDayNumbers: Array.from(new Set([...(prev.removedDayNumbers ?? []), dayNumber])),
+        };
+      });
+    },
+    [fallbackBaseDays, updateTripConfig],
   );
 
   const addCustomStop = useCallback(
     async (input: AddCustomStopInput): Promise<CustomTripStop> => {
-      const dayObj = TRIP_DAYS.find((d) => d.dayNumber === input.dayNumber) ?? TRIP_DAYS[0];
+      const baseList =
+        tripConfigRef.current.customBaseDays && tripConfigRef.current.customBaseDays.length > 0
+          ? tripConfigRef.current.customBaseDays
+          : fallbackBaseDays;
+      const dayObj = baseList.find((d) => d.dayNumber === input.dayNumber) ?? baseList[0];
       const existingCustomCount = customStops.filter((s) => s.dayNumber === input.dayNumber).length;
       const mapCoord = computeCustomStopMapCoord(dayObj, existingCustomCount);
+      const destContext = activeTripMeta.destination?.trim();
+      const resolvedMapsQuery =
+        input.mapsQuery?.trim() ||
+        (destContext ? `${input.title}, ${destContext}` : input.title);
 
-      const data = await tripSyncGateway.createCustomStop({
+      const nowIso = new Date().toISOString();
+      const stopId = `custom-d${input.dayNumber}-${crypto.randomUUID().slice(0, 8)}`;
+      const localDraft: CustomTripStop = {
+        id: stopId,
         dayNumber: input.dayNumber,
-        title: input.title,
         time: input.time || 'Flexible',
+        durationLabel: { en: 'Added Stop', gu: 'ઉમેરેલું સ્થળ', hi: 'जोड़ा गया स्टॉप' },
+        title: { en: input.title, gu: input.title, hi: input.title },
+        subtitle: {
+          en: input.note || 'Custom stop added to itinerary',
+          gu: input.note || 'પ્રવાસ ટાઇમલાઇનમાં ઉમેરેલું સ્થળ',
+          hi: input.note || 'यात्रा कार्यक्रम में जोड़ा गया स्टॉप',
+        },
+        description: {
+          en: input.note || `Custom stop added for Day ${input.dayNumber} in ${destContext || 'your trip'}.`,
+          gu: input.note || `દિવસ ${input.dayNumber} દરમિયાન ઉમેરેલું ખાસ સ્થળ.`,
+          hi: input.note || `दिन ${input.dayNumber} के लिए जोड़ा गया कस्टम स्टॉप।`,
+        },
         kind: input.kind || 'sightseeing',
-        note: input.note || '',
-        mapsQuery: `${input.title}, Kutch, Gujarat`,
+        distanceFromPrevKm: 0,
+        toddlerTip: {
+          en: 'Keep water, light snacks & camera handy while exploring this stop.',
+          gu: 'આ સ્થળે ફરતી વખતે પાણી, હળવો નાસ્તો અને કેમેરા સાથે રાખો.',
+          hi: 'इस स्टॉप पर घूमते समय पानी, हल्का नाश्ता और कैमरा साथ रखें।',
+        },
+        mapsQuery: resolvedMapsQuery,
         mapCoord,
-        markCrossed: Boolean(input.markCrossed),
-      });
+        isCustom: true,
+        addedAt: nowIso,
+      };
+      const crossedRecord: CrossedStopRecord | null = input.markCrossed ? { crossedAt: nowIso } : null;
+      const nextCrossedMap: Record<string, CrossedStopRecord> | undefined = crossedRecord
+        ? { ...crossedStopsRef.current, [stopId]: crossedRecord }
+        : undefined;
 
-      setCustomStops((prev) => [...prev, data.stop]);
-      if (data.crossedRecord) {
-        setCrossedStops((prev) => ({
-          ...prev,
-          [data.stop.id]: data.crossedRecord as CrossedStopRecord,
-        }));
+      if (activeTripId) {
+        if (nextCrossedMap) {
+          crossedStopsRef.current = nextCrossedMap;
+          setCrossedStops(nextCrossedMap);
+        }
+        setCustomStops((prev) => [...prev, localDraft]);
+        await tripFirestoreRepo.createCustomStop(activeTripId, localDraft, crossedRecord, nextCrossedMap);
+        bumpRevision();
+        return localDraft;
       }
-      bumpRevision();
-      return data.stop;
+
+      setCustomStops((prev) => [...prev, localDraft]);
+      if (nextCrossedMap) {
+        crossedStopsRef.current = nextCrossedMap;
+        setCrossedStops(nextCrossedMap);
+      }
+
+      if (sync.storageScopeKey !== 'kutch-yatra-2026') {
+        bumpRevision();
+        return localDraft;
+      }
+
+      try {
+        const data = await tripSyncGateway.createCustomStop({
+          dayNumber: input.dayNumber,
+          title: input.title,
+          time: input.time || 'Flexible',
+          kind: input.kind || 'sightseeing',
+          note: input.note || '',
+          mapsQuery: resolvedMapsQuery,
+          mapCoord,
+          markCrossed: Boolean(input.markCrossed),
+        });
+        setCustomStops((prev) => [...prev.filter((s) => s.id !== localDraft.id), data.stop]);
+        if (data.crossedRecord) {
+          setCrossedStops((prev) => {
+            const updated = { ...prev };
+            delete updated[localDraft.id];
+            updated[data.stop.id] = data.crossedRecord as CrossedStopRecord;
+            crossedStopsRef.current = updated;
+            return updated;
+          });
+        }
+        bumpRevision();
+        return data.stop;
+      } catch {
+        setSyncStatus('offline');
+        return localDraft;
+      }
     },
-    [bumpRevision, customStops, setCrossedStops, setCustomStops],
+    [
+      activeTripId,
+      activeTripMeta.destination,
+      bumpRevision,
+      customStops,
+      fallbackBaseDays,
+      setCrossedStops,
+      setCustomStops,
+      setSyncStatus,
+      sync.storageScopeKey,
+    ],
   );
 
   const removeCustomStop = useCallback(
     async (stopId: string) => {
       setCustomStops((prev) => prev.filter((s) => s.id !== stopId));
-      setCrossedStops((prev) => {
-        const next = { ...prev };
-        delete next[stopId];
-        return next;
-      });
+      const nextCrossedMap = { ...crossedStopsRef.current };
+      delete nextCrossedMap[stopId];
+      crossedStopsRef.current = nextCrossedMap;
+      setCrossedStops(nextCrossedMap);
+      if (activeTripId) {
+        await tripFirestoreRepo.deleteCustomStop(activeTripId, stopId, nextCrossedMap).catch(() => {});
+        return;
+      }
       await tripSyncGateway.deleteCustomStop(stopId).catch(() => {
         // Ignore network errors after optimistic removal
       });
     },
-    [setCrossedStops, setCustomStops],
+    [activeTripId, setCrossedStops, setCustomStops],
   );
 
+  const tastedDishIds = tripConfig.tastedDishIds ?? [];
+  const dailyHighlights = tripConfig.dailyHighlights ?? {};
+  const preflightChecks = tripConfig.preflightChecks ?? {};
+
+  const toggleDishTasted = useCallback(
+    (dishId: string) => {
+      updateTripConfig((prev) => {
+        const current = Array.isArray(prev.tastedDishIds) ? prev.tastedDishIds : [];
+        const exists = current.includes(dishId);
+        return {
+          ...prev,
+          tastedDishIds: exists
+            ? current.filter((id) => id !== dishId)
+            : [...current, dishId].slice(0, 40),
+        };
+      });
+    },
+    [updateTripConfig],
+  );
+
+  const resetTastedDishes = useCallback(() => {
+    updateTripConfig((prev) => ({
+      ...prev,
+      tastedDishIds: [],
+    }));
+  }, [updateTripConfig]);
+
+  const seedTastedDishesIfEmpty = useCallback(
+    (legacyIds: string[]) => {
+      if (!Array.isArray(legacyIds) || legacyIds.length === 0) return;
+      updateTripConfig((prev) => {
+        const current = Array.isArray(prev.tastedDishIds) ? prev.tastedDishIds : [];
+        if (current.length > 0) return prev;
+        return {
+          ...prev,
+          tastedDishIds: Array.from(new Set(legacyIds)).slice(0, 40),
+        };
+      });
+    },
+    [updateTripConfig],
+  );
+
+  const updateDailyHighlight = useCallback(
+    (dayNumber: number, highlight: string) => {
+      updateTripConfig((prev) => {
+        const nextHighlights = { ...(prev.dailyHighlights ?? {}) };
+        const cleaned = highlight.trim().slice(0, 480);
+        if (cleaned) {
+          nextHighlights[dayNumber] = cleaned;
+        } else {
+          delete nextHighlights[dayNumber];
+        }
+        return {
+          ...prev,
+          dailyHighlights: nextHighlights,
+        };
+      });
+    },
+    [updateTripConfig],
+  );
+
+  const togglePreflightCheck = useCallback(
+    (checkId: string) => {
+      updateTripConfig((prev) => {
+        const current = { ...(prev.preflightChecks ?? {}) };
+        if (current[checkId]) {
+          delete current[checkId];
+        } else {
+          current[checkId] = true;
+        }
+        return {
+          ...prev,
+          preflightChecks: current,
+        };
+      });
+    },
+    [updateTripConfig],
+  );
+
+  const resetPreflightChecks = useCallback(() => {
+    updateTripConfig((prev) => ({
+      ...prev,
+      preflightChecks: {},
+    }));
+  }, [updateTripConfig]);
+
   const hydrateItinerarySchedule = useCallback(
-    (data: ServerMemoriesPayload) => {
+    (data: ServerMemoriesPayload, isAuthoritativeCloud = false) => {
       if (Array.isArray(data.customStops)) {
-        setCustomStops(data.customStops);
+        setCustomStops((prev) =>
+          isAuthoritativeCloud || data.customStops!.length > 0 || prev.length === 0
+            ? data.customStops!
+            : prev,
+        );
       }
       if (data.crossedStops && typeof data.crossedStops === 'object') {
-        setCrossedStops(data.crossedStops);
+        setCrossedStops((prev) =>
+          isAuthoritativeCloud ||
+          Object.keys(data.crossedStops || {}).length > 0 ||
+          Object.keys(prev).length === 0
+            ? (data.crossedStops as Record<string, CrossedStopRecord>)
+            : prev,
+        );
       }
       if (data.tripConfig && typeof data.tripConfig === 'object') {
+        const cleanHighlights: Record<number, string> = {};
+        if (data.tripConfig.dailyHighlights && typeof data.tripConfig.dailyHighlights === 'object') {
+          for (const [k, v] of Object.entries(data.tripConfig.dailyHighlights)) {
+            const num = Number.parseInt(k, 10);
+            if (Number.isInteger(num) && num >= 1 && num <= 30 && typeof v === 'string' && v.trim()) {
+              cleanHighlights[num] = v;
+            }
+          }
+        }
+        const cleanShifts: Record<number, number> = {};
+        if (
+          data.tripConfig.paceSettings?.departureShiftByDay &&
+          typeof data.tripConfig.paceSettings.departureShiftByDay === 'object'
+        ) {
+          for (const [k, v] of Object.entries(data.tripConfig.paceSettings.departureShiftByDay)) {
+            const num = Number.parseInt(k, 10);
+            if (Number.isInteger(num) && num >= 1 && num <= 30 && typeof v === 'number' && Number.isFinite(v)) {
+              cleanShifts[num] = v;
+            }
+          }
+        }
+        const cleanBriefs: NonNullable<TripConfig['cachedDayBriefs']> = {};
+        if (data.tripConfig.cachedDayBriefs && typeof data.tripConfig.cachedDayBriefs === 'object') {
+          for (const [k, v] of Object.entries(data.tripConfig.cachedDayBriefs)) {
+            const num = Number.parseInt(k, 10);
+            if (Number.isInteger(num) && num >= 1 && num <= 30 && v && typeof v === 'object') {
+              cleanBriefs[num] = v;
+            }
+          }
+        }
         setTripConfig({
-          vehicle: data.tripConfig.vehicle,
+          ...(data.tripConfig.meta ? { meta: data.tripConfig.meta } : {}),
+          ...(Array.isArray(data.tripConfig.customBaseDays)
+            ? { customBaseDays: data.tripConfig.customBaseDays }
+            : {}),
+          ...(Array.isArray(data.tripConfig.removedDayNumbers)
+            ? { removedDayNumbers: data.tripConfig.removedDayNumbers }
+            : {}),
+          ...(data.tripConfig.vehicle ? { vehicle: data.tripConfig.vehicle } : {}),
           dayOverrides: data.tripConfig.dayOverrides ?? {},
           stopOverrides: data.tripConfig.stopOverrides ?? {},
           hiddenStopIds: Array.isArray(data.tripConfig.hiddenStopIds)
@@ -339,6 +703,30 @@ export function useItinerarySchedule(sync: SyncController) {
           customActivities: Array.isArray(data.tripConfig.customActivities)
             ? data.tripConfig.customActivities
             : [],
+          ...(data.tripConfig.driverShift ? { driverShift: data.tripConfig.driverShift } : {}),
+          ...(data.tripConfig.cngRefill ? { cngRefill: data.tripConfig.cngRefill } : {}),
+          ...(data.tripConfig.liveStatus ? { liveStatus: data.tripConfig.liveStatus } : {}),
+          ...(data.tripConfig.elderComfort ? { elderComfort: data.tripConfig.elderComfort } : {}),
+          ...(data.tripConfig.paceSettings
+            ? {
+                paceSettings: {
+                  departureShiftByDay: cleanShifts,
+                  sunsetAlertThresholdMin:
+                    typeof data.tripConfig.paceSettings.sunsetAlertThresholdMin === 'number'
+                      ? data.tripConfig.paceSettings.sunsetAlertThresholdMin
+                      : 35,
+                },
+              }
+            : {}),
+          ...(Object.keys(cleanBriefs).length > 0 ? { cachedDayBriefs: cleanBriefs } : {}),
+          tastedDishIds: Array.isArray(data.tripConfig.tastedDishIds)
+            ? data.tripConfig.tastedDishIds
+            : [],
+          dailyHighlights: cleanHighlights,
+          preflightChecks:
+            data.tripConfig.preflightChecks && typeof data.tripConfig.preflightChecks === 'object'
+              ? data.tripConfig.preflightChecks
+              : {},
         });
       }
     },
@@ -361,14 +749,28 @@ export function useItinerarySchedule(sync: SyncController) {
     customActivities,
     addCustomActivity,
     removeCustomActivity,
+    tastedDishIds,
+    toggleDishTasted,
+    resetTastedDishes,
+    seedTastedDishesIfEmpty,
+    dailyHighlights,
+    updateDailyHighlight,
+    preflightChecks,
+    togglePreflightCheck,
+    resetPreflightChecks,
     setVehicleProfile,
     resetVehicleProfile,
     updateDayOverride,
     updateStopOverride,
     toggleHideStop,
+    hideStops,
+    restoreHiddenStops,
     moveStopOrder,
     resetDaySchedule,
+    addTripDay,
+    removeTripDay,
     crossedStops,
+    crossedStopsRef,
     setCrossedStops,
     customStops,
     addCustomStop,

@@ -97,12 +97,16 @@ export function createNearbyPinIcon(index: number, isActive: boolean): L.DivIcon
 export function createGpsPuckIcon(headingDeg: number): L.DivIcon {
   return L.divIcon({
     className: 'kutch-free-gps',
-    html: `<div style="width:32px;height:32px;border-radius:9999px;background:rgba(29,53,87,0.18);display:flex;align-items:center;justify-content:center;">
-      <div style="width:20px;height:20px;border-radius:9999px;background:#1D3557;border:2.5px solid #FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.35);transform:rotate(${Math.round(headingDeg)}deg);">
+    html: `<div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+      <span class="gps-radar-halo" style="position:absolute;width:26px;height:26px;border-radius:9999px;background:rgba(29,53,87,0.22);"></span>
+      <span class="gps-radar-ping" style="position:absolute;width:22px;height:22px;border-radius:9999px;border:1.5px solid rgba(29,53,87,0.58);background:rgba(29,53,87,0.14);"></span>
+      <span class="gps-radar-ping-delayed" style="position:absolute;width:22px;height:22px;border-radius:9999px;border:1.5px solid rgba(29,53,87,0.45);background:rgba(29,53,87,0.08);"></span>
+      <span class="gps-radar-ping-tertiary" style="position:absolute;width:22px;height:22px;border-radius:9999px;border:1px solid rgba(29,53,87,0.34);"></span>
+      <div style="position:relative;z-index:2;width:20px;height:20px;border-radius:9999px;background:#1D3557;border:2.5px solid #FFFFFF;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,0.35);transform:rotate(${Math.round(headingDeg)}deg);">
         <svg width="10" height="10" viewBox="0 0 24 24" fill="#FAF8F4"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
       </div>
     </div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
   });
 }

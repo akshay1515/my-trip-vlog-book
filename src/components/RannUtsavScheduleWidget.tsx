@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, Clock, MapPin, Music, Navigation, Sparkles } from 'lucide-react';
 import { t, tr } from '../data/tripData';
+import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { usePersistedState } from '../infrastructure/storage/usePersistedState';
 import type { InAppNavTarget } from '../types/navigation';
 import type { Lang, LocalizedText } from '../types/trip';
@@ -271,6 +272,11 @@ export function RannUtsavScheduleWidget({
   onSelectDay,
   onNavigateInApp,
 }: RannUtsavScheduleWidgetProps) {
+  const { ref: sectionRevealRef, isVisible: isSectionVisible } =
+    useIntersectionReveal<HTMLElement>({
+      threshold: 0.05,
+      rootMargin: '0px 0px -24px 0px',
+    });
   const [activeShowDay, setActiveShowDay] = useState<RannShowDay>(
     selectedDay === 5 ? 5 : 4,
   );
@@ -315,9 +321,12 @@ export function RannUtsavScheduleWidget({
 
   return (
     <section
+      ref={sectionRevealRef}
       id="rann-utsav-shows"
       aria-labelledby="rann-utsav-heading"
-      className="mt-8 bg-white dark:bg-[#1B1815] border border-[#E4DBCB] dark:border-[#302A24] rounded-2xl p-5 sm:p-7"
+      className={`mt-8 bg-white dark:bg-[#1B1815] border border-[#E4DBCB] dark:border-[#302A24] rounded-2xl p-5 sm:p-7 transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
+        isSectionVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+      }`}
     >
       {/* Clean Editorial Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[#E4DBCB] dark:border-[#302A24]">

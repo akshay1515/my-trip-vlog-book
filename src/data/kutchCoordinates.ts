@@ -90,6 +90,20 @@ export const KUTCH_PLACE_COORDS: Record<string, LatLngPoint> = {
   'Shroff Bazaar, Bhuj, Gujarat': { lat: 23.2537, lng: 69.6665 },
   'Mandvi Beach Road, Mandvi, Kutch, Gujarat': { lat: 22.8251, lng: 69.3452 },
   'Mehsana Bypass Highway Restaurant, Gujarat': { lat: 23.5879, lng: 72.3693 },
+
+  // Medical Emergency Hubs & Highway CHCs
+  'GK General Hospital Bhuj, Kutch, Gujarat': { lat: 23.2498, lng: 69.6716 },
+  'Khavda CHC Hospital, Kutch, Gujarat': { lat: 23.8414, lng: 69.7267 },
+  'Dholavira PHC, Kutch, Gujarat': { lat: 23.8861, lng: 70.2192 },
+  'Nakhatrana CHC Hospital, Kutch, Gujarat': { lat: 23.3518, lng: 69.2608 },
+  'Dayapar CHC Hospital, Kutch, Gujarat': { lat: 23.6215, lng: 68.8675 },
+  'Mandvi Government Hospital, Kutch, Gujarat': { lat: 22.8339, lng: 69.3518 },
+  'Samakhiali CHC, Kutch, Gujarat': { lat: 23.3016, lng: 70.5111 },
+  'Rapar Government Hospital, Kutch, Gujarat': { lat: 23.5718, lng: 70.6462 },
+  'Halvad Government Hospital, Morbi, Gujarat': { lat: 23.0185, lng: 71.1812 },
+  'Radhanpur Government Hospital, Patan, Gujarat': { lat: 23.8318, lng: 71.6022 },
+  'Mehsana Civil Hospital, Gujarat': { lat: 23.5912, lng: 72.3785 },
+  'Sola Civil Hospital SG Highway, Ahmedabad, Gujarat': { lat: 23.0764, lng: 72.5174 },
 };
 
 export function lookupLocalCoord(query?: string): LatLngPoint | null {

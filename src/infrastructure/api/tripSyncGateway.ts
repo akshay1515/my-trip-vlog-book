@@ -3,11 +3,14 @@ import type {
   CrossedStopRecord,
   CustomTripStop,
   DriverId,
+  ExpenseCategory,
+  ExpensePayer,
   GalleryMediaItem,
   ReviewCategory,
   ReviewVerdict,
   StopKind,
   TripConfig,
+  TripExpenseItem,
   TripReviewItem,
 } from '../../types/trip';
 import { requestJson } from './httpClient';
@@ -23,6 +26,7 @@ export interface ServerMemoriesPayload extends SyncRevisionResult {
   crossedStops?: Record<string, CrossedStopRecord>;
   tripConfig?: Partial<TripConfig>;
   reviews?: TripReviewItem[];
+  expenses?: TripExpenseItem[];
   driverByStop?: Record<string, DriverId>;
   checkedIds?: Record<string, boolean>;
   customItems?: ChecklistItem[];
@@ -49,6 +53,17 @@ export interface CreateReviewRequest {
   verdict: ReviewVerdict;
   dayNumber?: number;
   stopId?: string;
+}
+
+export interface CreateExpenseRequest {
+  category: ExpenseCategory;
+  amount: number;
+  title: string;
+  dayNumber: number;
+  paidBy: ExpensePayer;
+  stopLabel?: string;
+  cngKg?: number;
+  odometerKm?: number;
 }
 
 function putJsonSync(url: string, body: unknown): Promise<SyncRevisionResult> {
@@ -110,6 +125,22 @@ export const tripSyncGateway = {
 
   deleteReview: (id: string) =>
     requestJson<{ ok: boolean; id: string }>(`/api/trip-reviews/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  createExpense: (payload: CreateExpenseRequest) =>
+    requestJson<TripExpenseItem>(
+      '/api/trip-expenses',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      'Could not log expense.',
+    ),
+
+  deleteExpense: (id: string) =>
+    requestJson<{ ok: boolean; id: string }>(`/api/trip-expenses/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     }),
 

@@ -3,7 +3,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
-  Download,
+  EyeOff,
   Flag,
   RotateCcw,
   Star,
@@ -53,6 +53,9 @@ interface JourneyReviewsSectionProps {
   reviews: TripReviewItem[];
   onAddReview: (input: AddTripReviewInput) => Promise<TripReviewItem>;
   onDeleteReview: (id: string) => Promise<void>;
+  hiddenCount?: number;
+  onOpenEndTripEarly?: () => void;
+  onRestoreAllHidden?: () => void;
 }
 
 export function JourneyReviewsSection({
@@ -70,6 +73,9 @@ export function JourneyReviewsSection({
   reviews,
   onAddReview,
   onDeleteReview,
+  hiddenCount = 0,
+  onOpenEndTripEarly,
+  onRestoreAllHidden,
 }: JourneyReviewsSectionProps) {
   const [categoryFilter, setCategoryFilter] = useState<'all' | ReviewCategory>('all');
   const [category, setCategory] = useState<ReviewCategory>('place');
@@ -109,7 +115,13 @@ export function JourneyReviewsSection({
         if (crossedStops[stop.id]) crossed += 1;
       }
     }
-    return { total, crossed, pct: total > 0 ? Math.round((crossed / total) * 100) : 0 };
+    const unvisited = Math.max(0, total - crossed);
+    return {
+      total,
+      crossed,
+      unvisited,
+      pct: total > 0 ? Math.round((crossed / total) * 100) : 0,
+    };
   }, [tripDays, crossedStops]);
 
   const stopLookup = useMemo(() => {
@@ -292,6 +304,35 @@ export function JourneyReviewsSection({
 
           {journeyStatus.isFinished && (
             <div className="flex flex-wrap items-center gap-3 shrink-0">
+              {onOpenEndTripEarly && journeyProgress.unvisited > 0 && (
+                <button
+                  type="button"
+                  onClick={onOpenEndTripEarly}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E8B7A9] dark:border-[#5B2E26] bg-[#FDF3EF] dark:bg-[#2B1713] text-xs font-semibold text-[#A23620] dark:text-[#F39B87] hover:bg-[#F9E4DC] dark:hover:bg-[#381E19] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <EyeOff className="w-3.5 h-3.5" />
+                  <span>
+                    {tr(
+                      lang,
+                      `Remove Unvisited (${journeyProgress.unvisited})`,
+                      `બાકી સ્થળો હટાવો (${journeyProgress.unvisited})`,
+                      `शेष स्थान हटाएँ (${journeyProgress.unvisited})`,
+                    )}
+                  </span>
+                </button>
+              )}
+              {onRestoreAllHidden && hiddenCount > 0 && (
+                <button
+                  type="button"
+                  onClick={onRestoreAllHidden}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#1B1815] text-xs font-medium text-[#1D3557] dark:text-[#88B4EB] hover:bg-[#FAF8F4] dark:hover:bg-[#231F1B] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>
+                    {tr(lang, `Restore Skipped (${hiddenCount})`, `હટાવેલા ફરી લાવો (${hiddenCount})`, `हटाए वापस लाएँ (${hiddenCount})`)}
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleCopyPostTripGuide}
@@ -402,116 +443,38 @@ export function JourneyReviewsSection({
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{tr(lang, 'Mark Journey Finished Now', 'હવે પ્રવાસ પૂર્ણ માર્ક કરો', 'अभी यात्रा पूर्ण चिह्नित करें')}</span>
                 </button>
+
+                {onOpenEndTripEarly && journeyProgress.unvisited > 0 && (
+                  <button
+                    type="button"
+                    onClick={onOpenEndTripEarly}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#E8B7A9] dark:border-[#5B2E26] bg-[#FDF3EF] dark:bg-[#2B1713] text-[#A23620] dark:text-[#F39B87] text-xs font-semibold hover:bg-[#F9E4DC] dark:hover:bg-[#381E19] transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <EyeOff className="w-4 h-4" />
+                    <span>
+                      {tr(
+                        lang,
+                        `End Early & Remove Unvisited (${journeyProgress.unvisited})`,
+                        `વહેલો અંત અને બાકી સ્થળો હટાવો (${journeyProgress.unvisited})`,
+                        `जल्दी समाप्त करें व शेष हटाएँ (${journeyProgress.unvisited})`,
+                      )}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
 
             {weatherStats.snapshotCount > 0 && (
-              <div id="journey-weather-archive" className="bg-white dark:bg-[#1B1815] rounded-2xl border border-[#D8CDB9] dark:border-[#3A332B] p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EFE8DA] dark:border-[#302A24]">
-                  <div>
-                    <p className="text-xs font-semibold text-[#2E634D] dark:text-[#6EC29E] inline-flex items-center gap-1.5">
-                      <Thermometer className="w-4 h-4" />
-                      <span>
-                        {tr(
-                          lang,
-                          'Live Recorded Journey Temperatures',
-                          'પ્રવાસ દરમિયાન નોંધાયેલ તાપમાન',
-                          'यात्रा के दौरान दर्ज लाइव तापमान',
-                        )}
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs text-[#665E54] dark:text-[#A89E90]">
-                      {journeyStatus.startedAt
-                        ? `${tr(lang, 'Recording since', 'શરૂઆત:', 'रिकॉर्डिंग शुरू:')} ${formatDateTime(journeyStatus.startedAt)}`
-                        : ''}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="inline-flex items-center p-0.5 rounded-lg bg-[#EFE8DA] dark:bg-[#231F1B] text-xs font-mono-num font-semibold">
-                      {(['C', 'F'] as const).map((u) => (
-                        <button
-                          key={u}
-                          type="button"
-                          onClick={() => setWeatherUnit(u)}
-                          className={`px-2 py-1 rounded-md cursor-pointer ${
-                            weatherUnit === u
-                              ? 'bg-white dark:bg-[#352E28] text-[#1D3557] dark:text-[#F4EFE6] shadow-2xs'
-                              : 'text-[#5E564C] dark:text-[#B5AA9B]'
-                          }`}
-                        >
-                          °{u}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleCopyWeatherLog}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] text-xs font-medium text-[#1D3557] dark:text-[#9BC0EE] hover:bg-[#FAF8F4] dark:hover:bg-[#231F1B] cursor-pointer"
-                    >
-                      {copiedWeather ? <Check className="w-3.5 h-3.5 text-[#2E634D] dark:text-[#6EC29E]" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedWeather ? tr(lang, 'Copied!', 'કોપી થયું!', 'कॉपी हुआ!') : tr(lang, 'Copy', 'કોપી', 'कॉपी')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadWeatherCsv}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] text-xs font-medium text-[#1D3557] dark:text-[#9BC0EE] hover:bg-[#FAF8F4] dark:hover:bg-[#231F1B] cursor-pointer"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>CSV</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="rounded-xl bg-[#FAF8F4] dark:bg-[#231F1B] border border-[#E4DBCB] dark:border-[#302A24] p-3">
-                    <p className="text-[11px] text-[#847A6D] dark:text-[#9A9083]">{tr(lang, 'Checkpoints', 'નોંધાયેલ સમય', 'चेकपॉइंट्स')}</p>
-                    <p className="mt-1 font-mono-num text-xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">{weatherStats.snapshotCount}</p>
-                  </div>
-                  <div className="rounded-xl bg-[#EEF4FA] dark:bg-[#1E2E42] border border-[#C7D7E8] dark:border-[#2B405D] p-3">
-                    <p className="text-[11px] text-[#1D3557] dark:text-[#9BC0EE]">{tr(lang, 'Coldest Logged', 'સૌથી ઠંડું', 'सबसे ठंडा')}</p>
-                    <p className="mt-1 font-mono-num text-xl font-semibold text-[#1D3557] dark:text-[#9BC0EE]">
-                      {weatherStats.coldest ? formatLoggedTemp(weatherStats.coldest.tempCelsius, weatherUnit) : '—'}
-                    </p>
-                    {weatherStats.coldest && (
-                      <p className="text-[11px] text-[#5E564C] dark:text-[#B5AA9B] truncate">{weatherStats.coldest.stopName}</p>
-                    )}
-                  </div>
-                  <div className="rounded-xl bg-[#FDF2EC] dark:bg-[#2E1814] border border-[#E8C5B5] dark:border-[#532B24] p-3">
-                    <p className="text-[11px] text-[#9A3412] dark:text-[#F39B87]">{tr(lang, 'Warmest Logged', 'સૌથી ગરમ', 'सबसे गर्म')}</p>
-                    <p className="mt-1 font-mono-num text-xl font-semibold text-[#9A3412] dark:text-[#F39B87]">
-                      {weatherStats.warmest ? formatLoggedTemp(weatherStats.warmest.tempCelsius, weatherUnit) : '—'}
-                    </p>
-                    {weatherStats.warmest && (
-                      <p className="text-[11px] text-[#5E564C] dark:text-[#B5AA9B] truncate">{weatherStats.warmest.stopName}</p>
-                    )}
-                  </div>
-                  <div className="rounded-xl bg-[#F3F8F5] dark:bg-[#162921] border border-[#CBE0D4] dark:border-[#29493B] p-3">
-                    <p className="text-[11px] text-[#234E3C] dark:text-[#8CD4B5]">{tr(lang, 'Route Average', 'સરેરાશ તાપમાન', 'औसत तापमान')}</p>
-                    <p className="mt-1 font-mono-num text-xl font-semibold text-[#234E3C] dark:text-[#8CD4B5]">
-                      {weatherStats.overallAvgC !== null ? formatLoggedTemp(weatherStats.overallAvgC, weatherUnit) : '—'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {weatherStats.byStop.map((s) => (
-                    <div key={s.stopId} className="rounded-xl border border-[#EFE8DA] dark:border-[#302A24] bg-[#FAF8F4] dark:bg-[#231F1B] px-3 py-2.5">
-                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                        <span className="truncate">{s.stopName}</span>
-                        <span className="font-mono-num text-[#1D3557] dark:text-[#88B4EB] shrink-0">
-                          {formatLoggedTemp(s.latestC, weatherUnit)}
-                        </span>
-                      </div>
-                      <div className="mt-1 text-[11px] font-mono-num text-[#665E54] dark:text-[#A89E90] flex items-center justify-between">
-                        <span>
-                          {formatLoggedTemp(s.minC, weatherUnit)}–{formatLoggedTemp(s.maxC, weatherUnit)}
-                        </span>
-                        <span>{s.count}x</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <WeatherArchivePanel
+                lang={lang}
+                journeyStatus={journeyStatus}
+                weatherLog={weatherLog}
+                weatherStats={weatherStats}
+                weatherUnit={weatherUnit}
+                onChangeWeatherUnit={setWeatherUnit}
+                stopLookup={stopLookup}
+                onUseWeatherInReview={handleUseWeatherInReview}
+              />
             )}
           </div>
         ) : (

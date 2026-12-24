@@ -117,6 +117,121 @@ html[lang="hi"] .font-display {
   );
 }
 
+@keyframes gps-badge-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(46, 99, 77, 0.24), 0 1px 2px rgba(46, 99, 77, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(46, 99, 77, 0), 0 2px 10px rgba(46, 99, 77, 0.18);
+  }
+}
+
+@keyframes gps-badge-breathe-dark {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(110, 194, 158, 0.28), 0 1px 2px rgba(110, 194, 158, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(110, 194, 158, 0), 0 2px 12px rgba(110, 194, 158, 0.2);
+  }
+}
+
+@keyframes gps-beacon-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.gps-distance-pulse {
+  animation: gps-badge-breathe 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.dark .gps-distance-pulse {
+  animation: gps-badge-breathe-dark 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.gps-beacon-ring {
+  animation: gps-beacon-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes radar-ping-wave {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.68);
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.72;
+  }
+  55% {
+    transform: translate3d(0, 0, 0) scale(1.75);
+    opacity: 0.32;
+  }
+  88% {
+    transform: translate3d(0, 0, 0) scale(2.45);
+    opacity: 0.04;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(2.65);
+    opacity: 0;
+  }
+}
+
+@keyframes radar-core-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.34;
+  }
+  50% {
+    transform: translate3d(0, 0, 0) scale(1.24);
+    opacity: 0.62;
+  }
+}
+
+.gps-radar-ping {
+  animation: radar-ping-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.gps-radar-ping-delayed {
+  animation: radar-ping-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.86s infinite;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.gps-radar-ping-tertiary {
+  animation: radar-ping-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.72s infinite;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.gps-radar-halo {
+  animation: radar-core-breathe 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes chapter-loading-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.chapter-loading-shimmer {
+  animation: chapter-loading-slide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

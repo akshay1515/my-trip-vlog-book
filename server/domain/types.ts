@@ -143,6 +143,100 @@ export interface StoredTripConfig {
     bestForDay: string;
     createdAt: string;
   }>;
+  driverShift?: {
+    activeDriver: 'me' | 'fil';
+    shiftStartedAt?: string;
+    lastBreakAt?: string;
+    logs: Array<{
+      id: string;
+      driver: 'me' | 'fil';
+      startedAt: string;
+      endedAt: string;
+      durationMinutes: number;
+      stopLabel?: string;
+      note?: string;
+    }>;
+  };
+  cngRefill?: {
+    lastRefilledAt?: string;
+    lastStationName?: string;
+    crossedCountAtFill?: number;
+    manualRemainingKm?: number;
+  };
+  liveStatus?: {
+    mode: 'cruising' | 'break' | 'darshan' | 'settled';
+    dayNumber?: number;
+    stopId?: string;
+    stopTitle?: string;
+    note?: string;
+    updatedAt: string;
+    updatedBy?: string;
+  };
+  elderComfort?: {
+    currentNudge?: {
+      id: string;
+      kind: 'tea_rest' | 'washroom' | 'water_stretch' | 'slow_down' | 'all_good';
+      senderRole: 'nana_nani' | 'dada_dadi' | 'fil' | 'mil' | 'elders';
+      senderLabel?: string;
+      note?: string;
+      dayNumber?: number;
+      stopId?: string;
+      stopTitle?: string;
+      status: 'active' | 'acknowledged' | 'resolved';
+      createdAt: string;
+      acknowledgedAt?: string;
+      acknowledgedBy?: string;
+      driverReply?: string;
+      etaMinutes?: number;
+      resolvedAt?: string;
+    };
+    recentNudges: Array<{
+      id: string;
+      kind: 'tea_rest' | 'washroom' | 'water_stretch' | 'slow_down' | 'all_good';
+      senderRole: 'nana_nani' | 'dada_dadi' | 'fil' | 'mil' | 'elders';
+      senderLabel?: string;
+      note?: string;
+      dayNumber?: number;
+      stopId?: string;
+      stopTitle?: string;
+      status: 'active' | 'acknowledged' | 'resolved';
+      createdAt: string;
+      acknowledgedAt?: string;
+      acknowledgedBy?: string;
+      driverReply?: string;
+      etaMinutes?: number;
+      resolvedAt?: string;
+    }>;
+  };
+  paceSettings?: {
+    departureShiftByDay: Record<number, number>;
+    sunsetAlertThresholdMin: number;
+  };
+  cachedDayBriefs?: Record<
+    number,
+    {
+      dayNumber: number;
+      cachedAt: string;
+      totalStops: number;
+      totalKm: number;
+      stayBase: string;
+      sunsetTargetTime: string;
+      sunsetLocation: string;
+      cngAdvisory: string;
+      signalRisk: 'good' | 'patchy' | 'dead_zone';
+      offlineNote?: string;
+      stopsDigest: Array<{
+        id: string;
+        time: string;
+        title: string;
+        mapsQuery: string;
+        hasCng?: boolean;
+      }>;
+    }
+  >;
+  tastedDishIds?: string[];
+  dailyHighlights?: Record<number, string>;
+  preflightChecks?: Record<string, boolean>;
 }
 
 export interface StoredReviewItem {
@@ -158,12 +252,29 @@ export interface StoredReviewItem {
   createdAt: string;
 }
 
+export type ExpenseCategory = 'cng' | 'petrol' | 'toll' | 'food' | 'stay' | 'tickets' | 'other';
+export type ExpensePayer = 'me' | 'wife' | 'fil' | 'mil' | 'shared';
+
+export interface StoredExpenseItem {
+  id: string;
+  category: ExpenseCategory;
+  amount: number;
+  title: string;
+  dayNumber: number;
+  paidBy: ExpensePayer;
+  stopLabel?: string;
+  cngKg?: number;
+  odometerKm?: number;
+  createdAt: string;
+}
+
 export interface TripMemoriesStore {
   gallery: StoredGalleryItem[];
   customStops: StoredCustomStop[];
   crossedStops: Record<string, { crossedAt: string }>;
   tripConfig: StoredTripConfig;
   reviews: StoredReviewItem[];
+  expenses: StoredExpenseItem[];
   driverByStop: Record<string, 'me' | 'fil'>;
   checkedIds: Record<string, boolean>;
   customItems: StoredChecklistItem[];

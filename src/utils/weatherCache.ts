@@ -10,6 +10,7 @@ export interface CachedWeatherEntry {
 
 interface WeatherCacheStore {
   latest?: CachedWeatherEntry;
+  byScope?: Record<string, CachedWeatherEntry>;
 }
 
 function isValidWeatherPayload(value: unknown): value is RouteWeatherResponse {
@@ -23,9 +24,13 @@ function isValidWeatherPayload(value: unknown): value is RouteWeatherResponse {
   );
 }
 
-export function readWeatherCache(): CachedWeatherEntry | null {
+export function readWeatherCache(scopeKey = 'kutch-yatra-2026'): CachedWeatherEntry | null {
   const store = readLocalJson<WeatherCacheStore>(WEATHER_CACHE_STORAGE_KEY, {});
-  if (store.latest && isValidWeatherPayload(store.latest.payload)) {
+  const scoped = store.byScope?.[scopeKey];
+  if (scoped && isValidWeatherPayload(scoped.payload)) {
+    return scoped;
+  }
+  if (scopeKey === 'kutch-yatra-2026' && store.latest && isValidWeatherPayload(store.latest.payload)) {
     return store.latest;
   }
   return null;
@@ -33,14 +38,23 @@ export function readWeatherCache(): CachedWeatherEntry | null {
 
 export function writeWeatherCache(
   payload: RouteWeatherResponse,
+  scopeKey = 'kutch-yatra-2026',
 ): CachedWeatherEntry | null {
   if (typeof window === 'undefined' || !isValidWeatherPayload(payload)) {
     return null;
   }
+  const existing = readLocalJson<WeatherCacheStore>(WEATHER_CACHE_STORAGE_KEY, {});
   const entry: CachedWeatherEntry = {
     savedAt: new Date().toISOString(),
     payload,
   };
-  writeLocalJson(WEATHER_CACHE_STORAGE_KEY, { latest: entry } satisfies WeatherCacheStore);
+  const nextStore: WeatherCacheStore = {
+    latest: scopeKey === 'kutch-yatra-2026' ? entry : existing.latest,
+    byScope: {
+      ...(existing.byScope ?? {}),
+      [scopeKey]: entry,
+    },
+  };
+  writeLocalJson(WEATHER_CACHE_STORAGE_KEY, nextStore);
   return entry;
 }

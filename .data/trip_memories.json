@@ -1,0 +1,35 @@
+{
+  "gallery": [],
+  "customStops": [],
+  "crossedStops": {},
+  "tripConfig": {
+    "dayOverrides": {},
+    "stopOverrides": {},
+    "hiddenStopIds": [],
+    "stopOrderByDay": {},
+    "journeyStatus": {
+      "isStarted": false,
+      "isFinished": false
+    },
+    "weatherLog": [],
+    "toddlerRoutine": {
+      "enabled": true,
+      "morningMilkTime": "07:00",
+      "lunchTime": "12:00",
+      "napStartTime": "13:45",
+      "napDurationMin": 90,
+      "eveningSnackTime": "17:00",
+      "dinnerTime": "19:45"
+    },
+    "customBreaks": [],
+    "customActivities": []
+  },
+  "reviews": [],
+  "expenses": [],
+  "driverByStop": {},
+  "checkedIds": {},
+  "customItems": [],
+  "dayNotes": {},
+  "syncRevision": 3,
+  "updatedAt": "2026-12-18T11:09:20.127Z"
+}

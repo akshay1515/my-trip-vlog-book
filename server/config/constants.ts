@@ -73,6 +73,16 @@ export const SAFE_WEATHER_TRIGGERS = new Set([
   'journey_end',
 ]);
 export const SAFE_ACTIVITY_MODES = new Set(['tea_break', 'halt', 'in_car']);
+export const SAFE_EXPENSE_CATEGORIES = new Set([
+  'cng',
+  'petrol',
+  'toll',
+  'food',
+  'stay',
+  'tickets',
+  'other',
+]);
+export const SAFE_EXPENSE_PAYERS = new Set(['me', 'wife', 'fil', 'mil', 'shared']);
 
 export const WEATHER_STOPS = [
   { id: 'ahmedabad', lat: 23.0225, lon: 72.5714 },

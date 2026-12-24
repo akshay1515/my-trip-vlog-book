@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  AlertTriangle,
   Baby,
   Check,
   CheckCircle2,
   Clock,
   Expand,
+  EyeOff,
   Flag,
   Fuel,
-  MapPin,
   Navigation,
   Play,
   Plus,
   RotateCcw,
   SlidersHorizontal,
   Thermometer,
+  Trash2,
   X,
 } from 'lucide-react';
 import { UI_COPY, t, tr } from '../data/tripData';
@@ -33,11 +35,9 @@ import type {
   TripStop,
 } from '../types/trip';
 import type { AddCustomStopInput } from '../hooks/useTripStorage';
+import { useIntersectionReveal } from '../hooks/useIntersectionReveal';
 import { analyzeDayToddlerSync } from '../utils/toddlerRoutineSync';
-import {
-  ParallaxImage,
-  ParallaxTimelineTrack,
-} from './ParallaxLayer';
+import { ParallaxTimelineTrack } from './ParallaxLayer';
 import { RannUtsavScheduleWidget } from './RannUtsavScheduleWidget';
 import { ItineraryOverviewTable } from './itinerary/ItineraryOverviewTable';
 import { DayCustomizersPanel } from './itinerary/DayCustomizersPanel';
@@ -73,6 +73,11 @@ interface DayItinerarySectionProps {
   onUpdateToddlerRoutine: (patch: Partial<ToddlerRoutineConfig>) => void;
   onResetToddlerRoutine: () => void;
   onNavigateInApp: (target: InAppNavTarget) => void;
+  onOpenEndTripEarly?: () => void;
+  onRestoreHiddenStops?: (stopIds?: string[]) => void;
+  isKutchTrip?: boolean;
+  onAddTripDay?: () => void;
+  onRemoveTripDay?: (dayNumber: number) => void;
 }
 
 export function DayItinerarySection({
@@ -105,6 +110,11 @@ export function DayItinerarySection({
   onUpdateToddlerRoutine,
   onResetToddlerRoutine,
   onNavigateInApp,
+  onOpenEndTripEarly,
+  onRestoreHiddenStops,
+  isKutchTrip = true,
+  onAddTripDay,
+  onRemoveTripDay,
 }: DayItinerarySectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [lightboxDay, setLightboxDay] = useState<TripDay | null>(null);
@@ -124,6 +134,16 @@ export function DayItinerarySection({
 
   const activeDay = tripDays.find((d) => d.dayNumber === selectedDay) ?? tripDays[0];
   const hiddenStopsForActiveDay = hiddenStopsByDay[activeDay.dayNumber] ?? [];
+  const { ref: toolbarRevealRef, isVisible: isToolbarVisible } = useIntersectionReveal<HTMLDivElement>({
+    threshold: 0.06,
+    rootMargin: '0px 0px -20px 0px',
+    resetKey: activeDay.dayNumber,
+  });
+  const { ref: notesRevealRef, isVisible: isNotesVisible } = useIntersectionReveal<HTMLDivElement>({
+    threshold: 0.06,
+    rootMargin: '0px 0px -20px 0px',
+    resetKey: activeDay.dayNumber,
+  });
 
   const openDayEditor = () => {
     setDayDateDraft(t(activeDay.dateShort, lang));
@@ -214,12 +234,12 @@ export function DayItinerarySection({
     [activeDay, toddlerRoutine, lang],
   );
 
-  const cngTone =
+  const cngLabelTone =
     activeDay.cngStatus === 'reliable'
-      ? 'text-[#2E634D] bg-[#EEF5F1] border-[#CBE0D4] dark:text-[#8CD4B5] dark:bg-[#162921] dark:border-[#29493B]'
+      ? 'text-[#8CD4B5]'
       : activeDay.cngStatus === 'caution'
-        ? 'text-[#9A5810] bg-[#FDF5E7] border-[#ECD5AC] dark:text-[#F4C983] dark:bg-[#2B2112] dark:border-[#4D3B1D]'
-        : 'text-[#A23620] bg-[#FBECE8] border-[#EBC6BC] dark:text-[#F39B87] dark:bg-[#2E1814] dark:border-[#532B24]';
+        ? 'text-[#FDE68A]'
+        : 'text-[#FCA5A5]';
 
   const activeDayFilStats = useMemo(() => {
     let filMin = 0;
@@ -251,13 +271,27 @@ export function DayItinerarySection({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-6">
           <div className="max-w-2xl">
             <p className="text-xs font-medium tracking-wide text-[#847A6D] dark:text-[#9A9083] mb-1.5">
-              {tr(lang, '05. Six-Day Journal', '૦૫. ૬-દિવસનો પ્રવાસ', '05. छह दिन की यात्रा डायरी')}
+              {tr(
+                lang,
+                `05. ${tripDays.length}-Day Trip Journal`,
+                `૦૫. ${tripDays.length}-દિવસનો પ્રવાસ`,
+                `05. ${tripDays.length}-दिन की यात्रा डायरी`,
+              )}
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#1D1A17] dark:text-[#F4EFE6]">
-              {t(UI_COPY.itinerary.heading, lang)}
+              {isKutchTrip
+                ? t(UI_COPY.itinerary.heading, lang)
+                : tr(lang, 'Day-by-Day Plan & Route Stops', 'દિવસ મુજબનો પ્રવાસ અને સ્થળો', 'दिन-वार यात्रा और स्टॉप')}
             </h2>
             <p className="mt-1.5 text-sm text-[#5E564C] dark:text-[#B5AA9B]">
-              {t(UI_COPY.itinerary.subheading, lang)}
+              {isKutchTrip
+                ? t(UI_COPY.itinerary.subheading, lang)
+                : tr(
+                    lang,
+                    'Customize stops, times, overnight stays, and track progress across every day of your trip.',
+                    'તમારા પ્રવાસના દરેક દિવસના સ્થળો, સમય અને રોકાણ ગોઠવો અને ટ્રેક કરો.',
+                    'अपनी यात्रा के हर दिन के स्टॉप, समय और ठहरने की जगह को अपडेट और ट्रैक करें।',
+                  )}
             </p>
           </div>
 
@@ -332,7 +366,14 @@ export function DayItinerarySection({
                     : 'border-[#E4DBCB] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] text-[#1D3557] dark:text-[#9BC0EE] hover:bg-[#F2ECE1] dark:hover:bg-[#2E2924]'
                 }`}
               >
-                <span>{tr(lang, '6-Day Overview', '૬-દિવસ સારાંશ', '6-दिन सारांश')}</span>
+                <span>
+                  {tr(
+                    lang,
+                    `${tripDays.length}-Day Overview`,
+                    `${tripDays.length}-દિવસ સારાંશ`,
+                    `${tripDays.length}-दिन सारांश`,
+                  )}
+                </span>
               </button>
             </div>
           </div>
@@ -350,10 +391,10 @@ export function DayItinerarySection({
           />
         )}
 
-        {/* Clean Segmented Day Selector */}
+        {/* Clean Segmented Day Selector + Add Day Button */}
         <div className="flex items-center gap-1.5 p-1.5 bg-[#F2ECE1] dark:bg-[#231F1B] rounded-xl overflow-x-auto mb-6 border border-[#E4DBCB] dark:border-[#302A24]">
           {tripDays.map((day) => {
-            const isSelected = day.dayNumber === selectedDay;
+            const isSelected = day.dayNumber === activeDay.dayNumber;
             const crossedCount = day.stops.filter((s) => Boolean(crossedStops[s.id])).length;
             const allDone = day.stops.length > 0 && crossedCount === day.stops.length;
             return (
@@ -361,7 +402,7 @@ export function DayItinerarySection({
                 key={day.dayNumber}
                 type="button"
                 onClick={() => onSelectDay(day.dayNumber)}
-                className={`flex-1 min-w-[144px] px-4 py-2.5 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D3557] flex items-center justify-center gap-1.5 ${
+                className={`flex-1 min-w-[136px] px-4 py-2.5 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#1D3557] flex items-center justify-center gap-1.5 ${
                   isSelected
                     ? 'bg-white dark:bg-[#352E28] text-[#1D3557] dark:text-[#F4EFE6] shadow-xs'
                     : 'text-[#5E564C] dark:text-[#B5AA9B] hover:text-[#1D1A17] dark:hover:text-[#F4EFE6]'
@@ -380,6 +421,17 @@ export function DayItinerarySection({
               </button>
             );
           })}
+
+          {onAddTripDay && tripDays.length < 14 && (
+            <button
+              type="button"
+              onClick={onAddTripDay}
+              className="px-3.5 py-2.5 text-xs font-semibold rounded-lg bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] hover:bg-[#162944] transition-colors whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{tr(lang, 'Add Day', 'દિવસ ઉમેરો', 'दिन जोड़ें')}</span>
+            </button>
+          )}
         </div>
 
         <AnimatePresence mode="wait">
@@ -389,77 +441,93 @@ export function DayItinerarySection({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="relative overflow-clip rounded-3xl border border-[#E4DBCB] dark:border-[#302A24] shadow-[0_16px_42px_rgba(29,26,23,0.12)] dark:shadow-[0_18px_46px_rgba(0,0,0,0.52)]"
           >
-            {/* Editorial Split Day Feature Header with Opposing Multi-Layer Depth */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-8">
-              <div className="lg:col-span-5 relative rounded-2xl overflow-hidden border border-[#E4DBCB] dark:border-[#302A24] bg-[#EAE1D2] dark:bg-[#231F1B] h-[280px] sm:h-[340px] lg:h-auto lg:min-h-[420px]">
-                {!failedImages[activeDay.heroImage] ? (
-                  <ParallaxImage
+            {/* Day Image Background with Obscured Black Semi-Transparent Liquid-Glass Mask */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 overflow-clip"
+            >
+              <div className="sticky top-0 z-0 w-full h-screen min-h-[560px] overflow-hidden bg-[#1D1A17]">
+                {activeDay.heroImage && !failedImages[activeDay.heroImage] ? (
+                  <img
                     src={activeDay.heroImage}
-                    alt={t(activeDay.heroCaption, lang)}
-                    distance={64}
-                    scale={1.12}
-                    showDepthGlow
-                    cinematicSweep
+                    alt=""
+                    decoding="async"
+                    referrerPolicy="no-referrer"
                     onError={() =>
                       setFailedImages((prev) => ({ ...prev, [activeDay.heroImage]: true }))
                     }
-                    className="absolute inset-0"
+                    className="w-full h-full object-cover object-center"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#EFE6D5] to-[#E2D4BC] dark:from-[#231F1B] dark:to-[#181512]">
-                    <MapPin className="w-7 h-7 text-[#1D3557] dark:text-[#88B4EB] mb-2" />
-                    <span className="font-display text-lg text-[#1D1A17] dark:text-[#F4EFE6]">
-                      {t(activeDay.title, lang)}
+                  <div className="w-full h-full bg-gradient-to-br from-[#2C241E] via-[#1D2D42] to-[#13110F]" />
+                )}
+              </div>
+              {/* Semi-transparent black liquid-glass mask (1.5px subtle blur, 0.60 black opacity) + subtle top highlight */}
+              <div className="absolute inset-0 z-10 bg-black/60 backdrop-blur-[1.5px] backdrop-saturate-[1.15]" />
+              <div className="absolute inset-0 z-10 bg-[radial-gradient(120%_70%_at_18%_0%,rgba(255,255,255,0.08)_0%,transparent_48%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]" />
+            </div>
+
+            {/* Foreground Schedule Content sitting over the Liquid-Glass Black Mask */}
+            <div className="relative z-10 p-4 sm:p-6 lg:p-8">
+              {/* Day Feature Header directly over Masked Day Image */}
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.01 }
+                    : { duration: 0.32, ease: [0.16, 1, 0.3, 1] }
+                }
+                className="mb-7 pb-6 border-b border-white/25 text-[#FAF8F4] [text-shadow:0_1px_12px_rgba(0,0,0,0.6)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="inline-flex items-center rounded-lg bg-black/40 backdrop-blur-xs border border-white/20 px-3 py-1 text-[11px] font-mono-num font-semibold text-[#FAF8F4] tracking-wide">
+                      {tr(
+                        lang,
+                        `Day ${activeDay.dayNumber} · ${activeDay.totalKm} km`,
+                        `દિવસ ${activeDay.dayNumber} · ${activeDay.totalKm} કિ.મી.`,
+                        `दिन ${activeDay.dayNumber} · ${activeDay.totalKm} किमी`,
+                      )}
+                    </span>
+                    <span className="text-xs font-semibold text-[#FDE68A]">
+                      {t(activeDay.dateFull, lang)}
                     </span>
                   </div>
-                )}
 
-                {/* Clean Day & Distance Stamp */}
-                <div className="pointer-events-none absolute top-3.5 left-3.5 rounded-lg bg-[#1D1A17]/72 backdrop-blur-xs border border-white/15 px-3 py-1.5 text-[11px] font-mono-num font-medium text-[#FAF8F4] tracking-wide">
-                  {tr(
-                    lang,
-                    `Day ${activeDay.dayNumber} · ${activeDay.totalKm} km`,
-                    `દિવસ ${activeDay.dayNumber} · ${activeDay.totalKm} કિ.મી.`,
-                    `दिन ${activeDay.dayNumber} · ${activeDay.totalKm} किमी`,
-                  )}
-                </div>
-
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/82 via-black/45 to-transparent p-4 flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#FAF8F4]/95 leading-snug line-clamp-2">
+                  <div className="flex items-center gap-2.5 max-w-md">
+                    <p className="hidden sm:block text-xs text-[#FAF8F4]/88 truncate">
                       {t(activeDay.heroCaption, lang)}
                     </p>
+                    {activeDay.heroImage && (
+                      <button
+                        type="button"
+                        onClick={() => setLightboxDay(activeDay)}
+                        aria-label={t(UI_COPY.itinerary.expandPhoto, lang)}
+                        title={t(UI_COPY.itinerary.expandPhoto, lang)}
+                        className="p-2 rounded-lg bg-black/45 backdrop-blur-xs border border-white/20 text-white hover:bg-black/70 transition-colors shrink-0 cursor-pointer"
+                      >
+                        <Expand className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setLightboxDay(activeDay)}
-                    aria-label={t(UI_COPY.itinerary.expandPhoto, lang)}
-                    className="p-2 rounded-lg bg-black/50 text-white hover:bg-black/75 transition-colors shrink-0 cursor-pointer"
-                  >
-                    <Expand className="w-4 h-4" />
-                  </button>
                 </div>
-              </div>
 
-              <div className="lg:col-span-7 flex">
-                <div className="w-full bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-6 sm:p-7 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs font-medium text-[#C4452B] dark:text-[#F07C62] mb-2">
-                    {t(activeDay.dateFull, lang)}
-                  </p>
-                  <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#1D1A17] dark:text-[#F4EFE6] leading-tight">
-                    {t(activeDay.title, lang)}
-                  </h3>
-                  <p className="mt-2.5 text-sm sm:text-[15px] text-[#5E564C] dark:text-[#B5AA9B] leading-relaxed">
-                    {t(activeDay.tagline, lang)}
-                  </p>
+                <h3 className="font-display text-2xl sm:text-3xl lg:text-[2.15rem] font-semibold text-white leading-tight">
+                  {t(activeDay.title, lang)}
+                </h3>
+                <p className="mt-2.5 text-sm sm:text-[15px] text-[#FAF8F4]/92 leading-relaxed max-w-3xl">
+                  {t(activeDay.tagline, lang)}
+                </p>
 
-                  {/* Route Corridor Line + Single-Click Full-Day In-App Navigation Button */}
-                  <div className="mt-4 pt-4 border-t border-[#EFE8DA] dark:border-[#302A24] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <p className="text-xs sm:text-sm text-[#1D3557] dark:text-[#88B4EB] font-medium leading-relaxed">
-                      {t(activeDay.routeSummary, lang)}
-                    </p>
+                {/* Route Corridor Line + Single-Click Full-Day In-App Navigation Button */}
+                <div className="mt-5 pt-4 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs sm:text-sm text-[#DCEBFF] font-medium leading-relaxed">
+                    {t(activeDay.routeSummary, lang)}
+                  </p>
+                  {activeDay.stops.length > 0 && (
                     <button
                       type="button"
                       onClick={() =>
@@ -469,7 +537,7 @@ export function DayItinerarySection({
                           nonce: Date.now(),
                         })
                       }
-                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] text-xs font-semibold hover:bg-[#162944] dark:hover:bg-[#345C92] transition-colors whitespace-nowrap shrink-0 shadow-2xs cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1D3557] hover:bg-[#162944] border border-white/20 text-[#FAF8F4] text-xs font-semibold transition-colors whitespace-nowrap shrink-0 shadow-md cursor-pointer [text-shadow:none]"
                     >
                       <Navigation className="w-3.5 h-3.5" />
                       <span>
@@ -480,76 +548,82 @@ export function DayItinerarySection({
                           `दिन ${activeDay.dayNumber} का पूरा रूट ऐप में नेविगेट करें`,
                         )}
                       </span>
-                      <span className="font-mono-num text-[11px] opacity-80">
+                      <span className="font-mono-num text-[11px] opacity-85">
                         ({activeDay.stops.length})
                       </span>
                     </button>
-                  </div>
-
-                  {/* Unboxed 4-Column Operational Metrics */}
-                  <dl className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#EFE8DA] dark:border-[#302A24]">
-                    <div>
-                      <dt className="text-[11px] text-[#847A6D] dark:text-[#9A9083]">{t(UI_COPY.itinerary.distance, lang)}</dt>
-                      <dd className="mt-0.5 font-mono-num text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                        {activeDay.totalKm} km
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[11px] text-[#847A6D] dark:text-[#9A9083]">{t(UI_COPY.itinerary.pureDrive, lang)}</dt>
-                      <dd className="mt-0.5 font-mono-num text-base font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
-                        ~{activeDay.pureDriveHours} hrs
-                      </dd>
-                      {activeDayFilStats.totalMin > 0 && (
-                        <p
-                          className={`mt-0.5 text-[11px] font-mono-num font-medium ${
-                            activeDayFilStats.isOverCap ? 'text-[#C4452B] dark:text-[#F07C62]' : 'text-[#2E634D] dark:text-[#6EC29E]'
-                          }`}
-                        >
-                          {tr(
-                            lang,
-                            `FIL: ${activeDayFilStats.pct}% (${activeDayFilStats.filMin}m)${activeDayFilStats.isOverCap ? ' · ≥25%!' : ''}`,
-                            `પપ્પા: ${activeDayFilStats.pct}% (${activeDayFilStats.filMin}મિ)${activeDayFilStats.isOverCap ? ' · ≥૨૫%!' : ''}`,
-                            `पापा: ${activeDayFilStats.pct}% (${activeDayFilStats.filMin}मि)${activeDayFilStats.isOverCap ? ' · ≥25%!' : ''}`,
-                          )}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <dt className="text-[11px] text-[#847A6D] dark:text-[#9A9083]">{t(UI_COPY.itinerary.breaks, lang)}</dt>
-                      <dd className="mt-0.5 font-mono-num text-base font-semibold text-[#C97D20] dark:text-[#F4B972]">
-                        {formatBreakHours(activeDay.totalBreakMinutes)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-[11px] text-[#847A6D] dark:text-[#9A9083]">{t(UI_COPY.itinerary.stay, lang)}</dt>
-                      <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-[#1D1A17] dark:text-[#F4EFE6] leading-snug">
-                        {t(activeDay.stayBase, lang)}
-                      </dd>
-                    </div>
-                  </dl>
+                  )}
                 </div>
 
-                {/* CNG Alert Strip + Playful Day Crew & Tata Punch Strip */}
-                <div className="mt-6 space-y-3">
-                  <div className={`rounded-xl border px-4 py-3 text-xs sm:text-sm flex items-start gap-2.5 ${cngTone}`}>
-                    <Fuel className="w-4 h-4 shrink-0 mt-0.5" />
+                {/* Unboxed 4-Column Operational Metrics */}
+                <dl className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-white/20">
+                  <div>
+                    <dt className="text-[11px] text-[#FAF8F4]/78">{t(UI_COPY.itinerary.distance, lang)}</dt>
+                    <dd className="mt-0.5 font-mono-num text-base font-semibold text-white">
+                      {activeDay.totalKm} km
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#FAF8F4]/78">{t(UI_COPY.itinerary.pureDrive, lang)}</dt>
+                    <dd className="mt-0.5 font-mono-num text-base font-semibold text-white">
+                      ~{activeDay.pureDriveHours} hrs
+                    </dd>
+                    {activeDayFilStats.totalMin > 0 && (
+                      <p
+                        className={`mt-0.5 text-[11px] font-mono-num font-medium ${
+                          activeDayFilStats.isOverCap ? 'text-[#FCA5A5]' : 'text-[#8CD4B5]'
+                        }`}
+                      >
+                        {tr(
+                          lang,
+                          `FIL: ${activeDayFilStats.pct}% (${activeDayFilStats.filMin}m)${activeDayFilStats.isOverCap ? ' · ≥25%!' : ''}`,
+                          `પપ્પા: ${activeDayFilStats.pct}% (${activeDayFilStats.filMin}મિ)${activeDayFilStats.isOverCap ? ' · ≥૨૫%!' : ''}`,
+                          `पापा: ${activeDayFilStats.pct}% (${activeDayFilStats.filMin}मि)${activeDayFilStats.isOverCap ? ' · ≥25%!' : ''}`,
+                        )}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#FAF8F4]/78">{t(UI_COPY.itinerary.breaks, lang)}</dt>
+                    <dd className="mt-0.5 font-mono-num text-base font-semibold text-[#FDE68A]">
+                      {formatBreakHours(activeDay.totalBreakMinutes)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#FAF8F4]/78">{t(UI_COPY.itinerary.stay, lang)}</dt>
+                    <dd className="mt-0.5 text-xs sm:text-sm font-semibold text-white leading-snug">
+                      {t(activeDay.stayBase, lang)}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* CNG Alert Strip & Highlight Note */}
+                <div className="mt-5 space-y-2.5 [text-shadow:none]">
+                  <div className="rounded-xl border border-white/20 bg-black/38 backdrop-blur-xs px-4 py-3 text-xs sm:text-sm flex items-start gap-2.5 text-[#FAF8F4]">
+                    <Fuel className={`w-4 h-4 shrink-0 mt-0.5 ${cngLabelTone}`} />
                     <div>
-                      <span className="font-semibold">
+                      <span className={`font-semibold ${cngLabelTone}`}>
                         {t(UI_COPY.helpers.cngStatusLabels[activeDay.cngStatus], lang)}:{' '}
                       </span>
-                      <span>{t(activeDay.cngBannerText, lang)}</span>
+                      <span className="text-[#FAF8F4]/92">{t(activeDay.cngBannerText, lang)}</span>
                     </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#5E564C] dark:text-[#B5AA9B]">
+                  <p className="text-xs leading-relaxed text-[#FAF8F4]/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.65)]">
                     {t(activeDay.highlightNote, lang)}
                   </p>
                 </div>
-                </div>
-              </div>
-            </div>
+              </motion.div>
 
             {/* Unified Compact Day Utility & Toddler Sync Toolbar */}
-            <div className="mb-6 bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] px-4 py-3 sm:px-5 space-y-3">
+            <div
+              ref={toolbarRevealRef}
+              className={`transition-[opacity,transform] duration-[400ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isToolbarVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+              }`}
+            >
+            <div
+              className="mb-6 bg-white/90 dark:bg-[#1B1815]/88 backdrop-blur-md rounded-2xl border border-white/45 dark:border-white/15 hover:border-white/75 dark:hover:border-white/25 hover:shadow-[0_10px_24px_-8px_rgba(29,26,23,0.16)] dark:hover:shadow-[0_12px_26px_-8px_rgba(0,0,0,0.52)] transition-[box-shadow,border-color] duration-200 px-4 py-3 sm:px-5 space-y-3"
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {/* Toddler Sync Summary & Toggle */}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -647,6 +721,36 @@ export function DayItinerarySection({
                     <span>{tr(lang, 'Edit Day', 'દિવસ બદલો', 'दिन बदलें')}</span>
                   </button>
 
+                  {onOpenEndTripEarly && (
+                    <button
+                      type="button"
+                      onClick={onOpenEndTripEarly}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E8B7A9] dark:border-[#5B2E26] bg-[#FDF3EF] dark:bg-[#2B1713] text-xs font-semibold text-[#A23620] dark:text-[#F39B87] hover:bg-[#F9E4DC] dark:hover:bg-[#381E19] transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <EyeOff className="w-3.5 h-3.5" />
+                      <span>
+                        {tr(lang, 'Trim Unvisited / End Early', 'બાકી સ્થળો હટાવો / વહેલો અંત', 'शेष स्थान हटाएँ / जल्दी समाप्त')}
+                      </span>
+                    </button>
+                  )}
+
+                  {onRemoveTripDay && tripDays.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const fallbackDay =
+                          tripDays.find((d) => d.dayNumber !== activeDay.dayNumber)?.dayNumber ?? 1;
+                        onRemoveTripDay(activeDay.dayNumber);
+                        onSelectDay(fallbackDay);
+                        setEditingDayPanel(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E8B7A9] dark:border-[#5B2E26] text-xs font-medium text-[#A23620] dark:text-[#F39B87] hover:bg-[#FDF3EF] dark:hover:bg-[#2E1814] transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{tr(lang, 'Delete Day', 'દિવસ હટાવો', 'दिन हटाएँ')}</span>
+                    </button>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -660,6 +764,40 @@ export function DayItinerarySection({
                   </button>
                 </div>
               </div>
+
+              {toddlerRoutine.enabled && routineSync.conflicts.length > 0 && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#E8B7A9] dark:border-[#532B24] bg-[#FDF3EF] dark:bg-[#2E1814] px-3.5 py-2.5 text-xs text-[#8F2F1B] dark:text-[#F39B87] space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 font-semibold">
+                    <span className="inline-flex items-center gap-1.5">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {tr(
+                          lang,
+                          `Nap-Window & Road Conflict (${routineSync.conflicts.length})`,
+                          `ઊંઘ અને રસ્તાનો ટકરાવ (${routineSync.conflicts.length})`,
+                          `झपकी और सड़क टकराव अलर्ट (${routineSync.conflicts.length})`,
+                        )}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setEditingRoutinePanel(true)}
+                      className="underline font-semibold hover:opacity-80 cursor-pointer"
+                    >
+                      {tr(lang, 'Adjust Nap Window', 'ઊંઘ સમય બદલો', 'झपकी समय बदलें')}
+                    </button>
+                  </div>
+                  {routineSync.conflicts.map((conflict) => (
+                    <p key={`${conflict.stopId}-${conflict.kind}`} className="leading-snug opacity-95">
+                      <strong className="font-semibold">{t(conflict.surfaceLabel, lang)}:</strong>{' '}
+                      {t(conflict.advice, lang)}
+                    </p>
+                  ))}
+                </div>
+              )}
 
               <DayCustomizersPanel
                 lang={lang}
@@ -683,43 +821,93 @@ export function DayItinerarySection({
                 onStopAdded={handleStopAdded}
                 onCloseAddStopPanel={() => setAddingStopPanel(false)}
                 onToggleHideStop={onToggleHideStop}
+                onRestoreAllDayStops={
+                  onRestoreHiddenStops && hiddenStopsForActiveDay.length > 0
+                    ? () => onRestoreHiddenStops(hiddenStopsForActiveDay.map((s) => s.id))
+                    : undefined
+                }
                 onUpdateToddlerRoutine={onUpdateToddlerRoutine}
                 onResetToddlerRoutine={onResetToddlerRoutine}
               />
             </div>
+            </div>
 
             {/* Chronological Stop-by-Stop Timeline with Scroll-Linked Route Rail */}
-            <ParallaxTimelineTrack key={`track-day-${activeDay.dayNumber}`}>
-              <AnimatePresence initial={false}>
-                {activeDay.stops.map((stop, idx) => (
-                  <StopTimelineCard
-                    key={stop.id}
-                    lang={lang}
-                    activeDay={activeDay}
-                    stop={stop}
-                    idx={idx}
-                    prefersReducedMotion={prefersReducedMotion}
-                    isNewlyAdded={stop.id === recentlyAddedStopId}
-                    currentDriver={stop.defaultDriver ? driverByStop[stop.id] ?? stop.defaultDriver : null}
-                    crossedRecord={crossedStops[stop.id]}
-                    stopMedia={mediaByStopId[stop.id] ?? []}
-                    stopCues={toddlerRoutine.enabled ? routineSync.cuesByStopId[stop.id] ?? [] : []}
-                    onToggleStopCrossed={onToggleStopCrossed}
-                    onQuickAddMedia={onQuickAddMedia}
-                    onOpenGalleryMedia={onOpenGalleryMedia}
-                    onNavigateInApp={onNavigateInApp}
-                    onToggleDriver={onToggleDriver}
-                    onMoveStopOrder={onMoveStopOrder}
-                    onUpdateStopOverride={onUpdateStopOverride}
-                    onToggleHideStop={onToggleHideStop}
-                    onRemoveCustomStop={onRemoveCustomStop}
-                  />
-                ))}
-              </AnimatePresence>
-            </ParallaxTimelineTrack>
+            {activeDay.stops.length === 0 ? (
+              <div className="bg-white/92 dark:bg-[#1B1815]/92 backdrop-blur-md rounded-2xl border border-white/45 dark:border-white/15 p-6 text-center space-y-3">
+                <p className="text-sm font-semibold text-[#1D1A17] dark:text-[#F4EFE6]">
+                  {tr(
+                    lang,
+                    `All planned places on Day ${activeDay.dayNumber} have been skipped or removed.`,
+                    `દિવસ ${activeDay.dayNumber} ના બધા સ્થળો પ્રવાસમાંથી હટાવવામાં આવ્યા છે.`,
+                    `दिन ${activeDay.dayNumber} के सभी स्थान यात्रा से हटा दिए गए हैं।`,
+                  )}
+                </p>
+                {hiddenStopsForActiveDay.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onRestoreHiddenStops
+                        ? onRestoreHiddenStops(hiddenStopsForActiveDay.map((s) => s.id))
+                        : onResetDaySchedule(activeDay.dayNumber)
+                    }
+                    className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1D3557] dark:bg-[#2A4D7D] text-[#FAF8F4] text-xs font-semibold hover:bg-[#162944] transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>
+                      {tr(
+                        lang,
+                        `Restore Day ${activeDay.dayNumber} Places (${hiddenStopsForActiveDay.length})`,
+                        `દિવસ ${activeDay.dayNumber} ના સ્થળો ફરી લાવો (${hiddenStopsForActiveDay.length})`,
+                        `दिन ${activeDay.dayNumber} के स्थान वापस लाएँ (${hiddenStopsForActiveDay.length})`,
+                      )}
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <ParallaxTimelineTrack key={`track-day-${activeDay.dayNumber}`}>
+                <AnimatePresence initial={false}>
+                  {activeDay.stops.map((stop, idx) => (
+                    <StopTimelineCard
+                      key={stop.id}
+                      lang={lang}
+                      activeDay={activeDay}
+                      stop={stop}
+                      idx={idx}
+                      prefersReducedMotion={prefersReducedMotion}
+                      isNewlyAdded={stop.id === recentlyAddedStopId}
+                      currentDriver={stop.defaultDriver ? driverByStop[stop.id] ?? stop.defaultDriver : null}
+                      crossedRecord={crossedStops[stop.id]}
+                      stopMedia={mediaByStopId[stop.id] ?? []}
+                      stopCues={toddlerRoutine.enabled ? routineSync.cuesByStopId[stop.id] ?? [] : []}
+                      onToggleStopCrossed={onToggleStopCrossed}
+                      onQuickAddMedia={onQuickAddMedia}
+                      onOpenGalleryMedia={onOpenGalleryMedia}
+                      onNavigateInApp={onNavigateInApp}
+                      onToggleDriver={onToggleDriver}
+                      onMoveStopOrder={onMoveStopOrder}
+                      onUpdateStopOverride={onUpdateStopOverride}
+                      onToggleHideStop={onToggleHideStop}
+                      onRemoveCustomStop={onRemoveCustomStop}
+                    />
+                  ))}
+                </AnimatePresence>
+              </ParallaxTimelineTrack>
+            )}
 
             {/* Per-Day Local Family Notes */}
-            <div className="mt-6 bg-white dark:bg-[#1B1815] rounded-2xl border border-[#E4DBCB] dark:border-[#302A24] p-5 sm:p-6">
+            <div
+              ref={notesRevealRef}
+              className={`mt-6 transition-[opacity,transform] duration-[420ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isNotesVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+              }`}
+            >
+            <div
+              className={`bg-white/90 dark:bg-[#1B1815]/88 backdrop-blur-md rounded-2xl border border-white/45 dark:border-white/15 hover:border-white/75 dark:hover:border-white/25 hover:shadow-[0_10px_26px_-8px_rgba(29,26,23,0.16)] dark:hover:shadow-[0_12px_28px_-8px_rgba(0,0,0,0.52)] transition-[transform,box-shadow,border-color] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] p-5 sm:p-6 will-change-transform ${
+                prefersReducedMotion ? '' : 'hover:-translate-y-0.5'
+              }`}
+            >
               <div className="flex items-center justify-between gap-4 mb-2.5">
                 <label
                   htmlFor={`day-note-${activeDay.dayNumber}`}
@@ -738,19 +926,23 @@ export function DayItinerarySection({
                 value={dayNotes[activeDay.dayNumber] ?? ''}
                 onChange={(e) => onUpdateDayNote(activeDay.dayNumber, e.target.value)}
                 placeholder={t(UI_COPY.itinerary.dayNotesPlaceholder, lang)}
-                className="w-full rounded-xl border border-[#E4DBCB] dark:border-[#3A332B] bg-[#FAF8F4] dark:bg-[#231F1B] px-4 py-3 text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB] transition-colors resize-y"
+                className="w-full rounded-xl border border-[#E4DBCB] dark:border-[#3A332B] bg-[#FAF8F4]/90 dark:bg-[#231F1B]/90 px-4 py-3 text-sm text-[#1D1A17] dark:text-[#F4EFE6] placeholder:text-[#847A6D] dark:placeholder:text-[#9A9083] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB] transition-colors resize-y"
               />
+            </div>
+            </div>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Dedicated Rann Utsav Cultural Show & Folk Dance Timings Widget (Days 4 & 5) */}
-        <RannUtsavScheduleWidget
-          lang={lang}
-          selectedDay={selectedDay}
-          onSelectDay={onSelectDay}
-          onNavigateInApp={onNavigateInApp}
-        />
+        {/* Dedicated Rann Utsav Cultural Show & Folk Dance Timings Widget (Kutch flagship trip only) */}
+        {isKutchTrip && (
+          <RannUtsavScheduleWidget
+            lang={lang}
+            selectedDay={selectedDay}
+            onSelectDay={onSelectDay}
+            onNavigateInApp={onNavigateInApp}
+          />
+        )}
       </div>
 
       {/* Fullscreen Editorial Photo Lightbox */}

@@ -10,10 +10,16 @@ import {
   sanitizeCustomChecklist,
   sanitizeDayNotes,
   sanitizeDriverMap,
+  sanitizeExpenseInput,
   sanitizeReviewInput,
   sanitizeText,
 } from '../domain/validators.ts';
-import type { StoredCustomStop, StoredReviewItem, StoredTripConfig } from '../domain/types.ts';
+import type {
+  StoredCustomStop,
+  StoredExpenseItem,
+  StoredReviewItem,
+  StoredTripConfig,
+} from '../domain/types.ts';
 import { readMemoriesStore, writeMemoriesStore } from '../infrastructure/memoriesRepository.ts';
 
 export function createTripSyncRouter(): Router {
@@ -245,6 +251,45 @@ export function createTripSyncRouter(): Router {
       return;
     }
 
+    writeMemoriesStore(store);
+    res.status(200).json({ ok: true, id });
+  });
+
+  router.post('/api/trip-expenses', (req, res) => {
+    const sanitized = sanitizeExpenseInput((req.body ?? {}) as Record<string, unknown>);
+    if (!sanitized) {
+      res.status(400).json({ error: 'Please provide an expense label and a valid INR amount.' });
+      return;
+    }
+
+    const item: StoredExpenseItem = {
+      id: crypto.randomUUID(),
+      ...sanitized,
+      createdAt: new Date().toISOString(),
+    };
+
+    const store = readMemoriesStore();
+    store.expenses = [item, ...(store.expenses ?? [])].slice(0, 300);
+    writeMemoriesStore(store);
+    res.status(201).json(item);
+  });
+
+  router.delete('/api/trip-expenses/:id', (req, res) => {
+    const id = req.params.id;
+    if (!UUID_RE.test(id)) {
+      res.status(400).json({ error: 'Invalid expense identifier.' });
+      return;
+    }
+
+    const store = readMemoriesStore();
+    const current = store.expenses ?? [];
+    const next = current.filter((e) => e.id !== id);
+    if (next.length === current.length) {
+      res.status(404).json({ error: 'Expense entry not found.' });
+      return;
+    }
+
+    store.expenses = next;
     writeMemoriesStore(store);
     res.status(200).json({ ok: true, id });
   });

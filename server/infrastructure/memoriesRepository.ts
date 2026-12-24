@@ -21,6 +21,7 @@ function emptyMemoriesStore(): TripMemoriesStore {
     crossedStops: {},
     tripConfig: defaultTripConfig(),
     reviews: [],
+    expenses: [],
     driverByStop: {},
     checkedIds: {},
     customItems: [],
@@ -86,6 +87,15 @@ export function readMemoriesStore(): TripMemoriesStore {
       toddlerRoutine,
       customBreaks: Array.isArray(rawConfig?.customBreaks) ? rawConfig.customBreaks : [],
       customActivities: Array.isArray(rawConfig?.customActivities) ? rawConfig.customActivities : [],
+      ...(rawConfig?.driverShift ? { driverShift: rawConfig.driverShift } : {}),
+      ...(rawConfig?.cngRefill ? { cngRefill: rawConfig.cngRefill } : {}),
+      ...(rawConfig?.liveStatus ? { liveStatus: rawConfig.liveStatus } : {}),
+      ...(rawConfig?.elderComfort ? { elderComfort: rawConfig.elderComfort } : {}),
+      ...(rawConfig?.paceSettings ? { paceSettings: rawConfig.paceSettings } : {}),
+      ...(rawConfig?.cachedDayBriefs ? { cachedDayBriefs: rawConfig.cachedDayBriefs } : {}),
+      ...(Array.isArray(rawConfig?.tastedDishIds) ? { tastedDishIds: rawConfig.tastedDishIds } : {}),
+      ...(rawConfig?.dailyHighlights ? { dailyHighlights: rawConfig.dailyHighlights } : {}),
+      ...(rawConfig?.preflightChecks ? { preflightChecks: rawConfig.preflightChecks } : {}),
     };
 
     const driverByStop =
@@ -108,6 +118,7 @@ export function readMemoriesStore(): TripMemoriesStore {
         parsed.crossedStops && typeof parsed.crossedStops === 'object' ? parsed.crossedStops : {},
       tripConfig,
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+      expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
       driverByStop,
       checkedIds,
       customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
