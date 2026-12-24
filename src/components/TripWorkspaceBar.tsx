@@ -1,5 +1,17 @@
-import { BookOpen, CalendarDays, MapPin, Pencil, Plus, Send, Sparkles } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CalendarDays,
+  Cloud,
+  CloudOff,
+  Pencil,
+  Send,
+  Share2,
+} from 'lucide-react';
+import { LanguageDropdown } from './LanguageDropdown';
+import { ThemeToggle } from './ThemeToggle';
 import { tr } from '../data/tripData';
+import type { SyncStatus } from '../hooks/useTripStorage';
 import type { Lang, TripMeta, TripStatus } from '../types/trip';
 import { formatChapterIndex, partitionTripsForBook } from '../utils/tripChapters';
 
@@ -7,68 +19,87 @@ interface TripWorkspaceBarProps {
   lang: Lang;
   availableTrips: TripMeta[];
   activeTripMeta: TripMeta;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+  onSelectLang: (lang: Lang) => void;
+  isSignedIn: boolean;
+  syncStatus: SyncStatus;
+  syncError: string | null;
+  authError: string | null;
+  onBackToBookshelf: () => void;
   onSelectTrip: (tripId: string) => void;
-  onOpenCreateTrip: () => void;
   onOpenEditTrip: () => void;
   onQuickStatusChange: (status: TripStatus) => void;
+  onShareOrExport: () => void;
   onPublishToUpcoming: () => void;
+  onOpenCloudSync: () => void;
 }
 
 const STATUS_STYLES: Record<TripStatus, string> = {
   planning:
     'bg-[#EFF6FF] dark:bg-[#162336] text-[#1D4ED8] dark:text-[#93C5FD] border-[#BFDBFE] dark:border-[#2A4266]',
   active:
-    'bg-[#FEF3EC] dark:bg-[#2F1B15] text-[#C4452B] dark:text-[#F4937A] border-[#F6D3C3] dark:border-[#5D3327]',
+    'bg-[#FFF7ED] dark:bg-[#2F1B12] text-[#C2410C] dark:text-[#FB923C] border-[#FED7AA] dark:border-[#5D3320]',
   completed:
-    'bg-[#EEF5F1] dark:bg-[#152820] text-[#2E634D] dark:text-[#8CD4B5] border-[#C9E0D3] dark:border-[#2A4D3E]',
+    'bg-[#F0FDF4] dark:bg-[#14261B] text-[#15803D] dark:text-[#4ADE80] border-[#BBF7D0] dark:border-[#244932]',
 };
 
 export function TripWorkspaceBar({
   lang,
   availableTrips,
   activeTripMeta,
+  theme,
+  onToggleTheme,
+  onSelectLang,
+  isSignedIn,
+  syncStatus,
+  syncError,
+  authError,
+  onBackToBookshelf,
   onSelectTrip,
-  onOpenCreateTrip,
   onOpenEditTrip,
   onQuickStatusChange,
+  onShareOrExport,
   onPublishToUpcoming,
+  onOpenCloudSync,
 }: TripWorkspaceBarProps) {
   const { orderedTrips, chapterNumberByTripId } = partitionTripsForBook(availableTrips);
+  const currentCh = formatChapterIndex(chapterNumberByTripId[activeTripMeta.id] ?? 1);
 
   const statusLabel = (status: TripStatus) => {
-    if (status === 'planning') return tr(lang, 'Chapter Loading · Plan', 'ચેપ્ટર લોડિંગ · પ્લાન', 'चैप्टर लोडिंग · प्लान');
-    if (status === 'active') return tr(lang, 'Chapter Loading · Live', 'ચેપ્ટર લોડિંગ · ચાલુ', 'चैप्टर लोडिंग · लाइव');
-    return tr(lang, 'Completed Chapter', 'પૂર્ણ ચેપ્ટર', 'पूर्ण अध्याय');
+    if (status === 'planning') return tr(lang, 'Loading · Plan', 'લોડિંગ · પ્લાન', 'लोडिंग · प्लान');
+    if (status === 'active') return tr(lang, 'Loading · Live', 'લોડિંગ · ચાલુ', 'लोडिंग · लाइव');
+    return tr(lang, 'Completed', 'પૂર્ણ', 'पूर्ण');
   };
 
   return (
-    <section
-      aria-label={tr(lang, 'Trip Book Chapter Switcher', 'ચેપ્ટર પસંદગી', 'अध्याय चयन')}
-      className="bg-[#F5EFE5] dark:bg-[#171411] border-b border-[#E4DBCB] dark:border-[#2B251F]"
+    <header
+      aria-label={tr(lang, 'Chapter Header', 'ચેપ્ટર હેડર', 'अध्याय हेडर')}
+      className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#111315]/95 backdrop-blur-sm border-b border-[#E5DFD3] dark:border-[#2A2F37] print:hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        {/* Left: Chapter Selector + Destination & Dates */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        {/* Left: Back to Bookshelf + Chapter Selector / Title / Dates / Status */}
         <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5E564C] dark:text-[#B5AA9B]">
-            <BookOpen className="w-4 h-4 text-[#C4452B] shrink-0" />
-            <span className="hidden sm:inline">{tr(lang, 'Chapter:', 'ચેપ્ટર:', 'अध्याय:')}</span>
-          </div>
+          <button
+            type="button"
+            onClick={onBackToBookshelf}
+            className="min-h-[38px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5DFD3] dark:border-[#2A2F37] bg-white dark:bg-[#181B1F] text-xs font-semibold text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#F3EFE8] dark:hover:bg-[#20242A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{tr(lang, 'Bookshelf', 'બુકશેલ્ફ', 'बुकशेल्फ़')}</span>
+          </button>
 
           <select
             aria-label={tr(lang, 'Switch trip chapter', 'ચેપ્ટર બદલો', 'अध्याय बदलें')}
             value={activeTripMeta.id}
             onChange={(e) => onSelectTrip(e.target.value)}
-            className="min-h-[38px] max-w-[270px] sm:max-w-xs truncate rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[#1D1A17] dark:text-[#F4EFE6] focus:outline-none focus:border-[#1D3557] dark:focus:border-[#88B4EB] cursor-pointer"
+            className="min-h-[38px] max-w-[210px] sm:max-w-[290px] truncate rounded-xl border border-[#E5DFD3] dark:border-[#2A2F37] bg-white dark:bg-[#181B1F] px-2.5 py-1.5 font-display text-xs sm:text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#C2410C] cursor-pointer"
           >
             {orderedTrips.map((trip) => {
               const ch = formatChapterIndex(chapterNumberByTripId[trip.id] ?? 1);
-              const suffix =
-                trip.status === 'completed'
-                  ? tr(lang, 'Completed', 'પૂર્ણ', 'पूर्ण')
-                  : tr(lang, 'Loading…', 'લોડિંગ…', 'लोडिंग…');
               return (
                 <option key={trip.id} value={trip.id}>
-                  Ch. {ch} · {trip.title} ({suffix})
+                  Ch. {ch} · {trip.title}
                 </option>
               );
             })}
@@ -85,56 +116,73 @@ export function TripWorkspaceBar({
             <option value="completed">{statusLabel('completed')}</option>
           </select>
 
-          <span className="hidden md:inline-flex items-center gap-1 text-xs text-[#5E564C] dark:text-[#B5AA9B] truncate">
-            <MapPin className="w-3.5 h-3.5 text-[#847A6D] shrink-0" />
-            <span className="truncate">{activeTripMeta.destination}</span>
-          </span>
-
           {activeTripMeta.startDate && (
-            <span className="hidden lg:inline-flex items-center gap-1 text-xs font-mono-num text-[#6E655A] dark:text-[#9A9083]">
+            <span className="hidden xl:inline-flex items-center gap-1 text-xs font-mono-num text-[#71717A] dark:text-[#A1A1AA]">
               <CalendarDays className="w-3.5 h-3.5 shrink-0" />
               <span>
-                {activeTripMeta.startDate}
+                Ch. {currentCh} · {activeTripMeta.startDate}
                 {activeTripMeta.endDate && activeTripMeta.endDate !== activeTripMeta.startDate
-                  ? ` → ${activeTripMeta.endDate}`
+                  ? ` – ${activeTripMeta.endDate}`
                   : ''}
               </span>
             </span>
           )}
-        </div>
 
-        {/* Right: Edit / Post Upcoming / Plan New Trip */}
-        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenEditTrip}
             title={tr(lang, 'Edit chapter details', 'ચેપ્ટર વિગતો બદલો', 'अध्याय विवरण बदलें')}
-            className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#D8CDB9] dark:border-[#3A332B] bg-white dark:bg-[#231F1B] text-xs font-medium text-[#1D1A17] dark:text-[#F4EFE6] hover:bg-[#FAF8F4] dark:hover:bg-[#2E2924] transition-colors cursor-pointer"
+            className="min-h-[34px] min-w-[34px] inline-flex items-center justify-center rounded-lg text-[#52525B] dark:text-[#A1A1AA] hover:bg-[#F3EFE8] dark:hover:bg-[#20242A] transition-colors cursor-pointer"
           >
             <Pencil className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{tr(lang, 'Details', 'વિગતો', 'विवरण')}</span>
           </button>
+        </div>
 
+        {/* Right: Post / Share & Export / Cloud Sync / Theme / Lang */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onPublishToUpcoming}
-            className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-[#BBD0E6] dark:border-[#2C4666] bg-[#EFF5FB] dark:bg-[#162334] text-xs font-semibold text-[#1D3557] dark:text-[#9BC0EE] hover:bg-[#E2EDF8] dark:hover:bg-[#1E314A] transition-colors whitespace-nowrap cursor-pointer"
+            title={tr(lang, 'Post to Upcoming Board', 'આગામી બોર્ડ પર પોસ્ટ કરો', 'आगामी बोर्ड पर पोस्ट करें')}
+            className="hidden md:inline-flex min-h-[36px] items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5DFD3] dark:border-[#2A2F37] bg-white dark:bg-[#181B1F] text-xs font-medium text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#F3EFE8] dark:hover:bg-[#20242A] transition-colors whitespace-nowrap cursor-pointer"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>{tr(lang, 'Post Plan', 'પોસ્ટ કરો', 'प्लान पोस्ट करें')}</span>
+            <Send className="w-3.5 h-3.5 text-[#C2410C] dark:text-[#F97316]" />
+            <span>{tr(lang, 'Post', 'પોસ્ટ', 'पोस्ट')}</span>
           </button>
 
           <button
             type="button"
-            onClick={onOpenCreateTrip}
-            className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C4452B] hover:bg-[#AA3720] text-[#FAF8F4] text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
+            onClick={onShareOrExport}
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#18181B] dark:bg-[#F4F4F5] text-[#FAF8F5] dark:text-[#111315] text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{tr(lang, 'Plan New Trip', 'નવો પ્રવાસ પ્લાન', 'नई यात्रा प्लान')}</span>
-            <Sparkles className="w-3 h-3 hidden sm:inline opacity-80" />
+            <Share2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{tr(lang, 'Share / Export', 'શેર / એક્સપોર્ટ', 'शेयर / एक्सपोर्ट')}</span>
           </button>
+
+          <button
+            type="button"
+            onClick={onOpenCloudSync}
+            aria-label={tr(lang, 'Cloud sync', 'ક્લાઉડ સિંક', 'क्लाउड सिंक')}
+            className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5DFD3] dark:border-[#2A2F37] bg-white dark:bg-[#181B1F] text-xs font-medium text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] whitespace-nowrap cursor-pointer"
+          >
+            {syncError || authError ? (
+              <AlertCircle className="w-3.5 h-3.5 text-[#C2410C] dark:text-[#F97316]" />
+            ) : syncStatus === 'offline' || !isSignedIn ? (
+              <CloudOff className="w-3.5 h-3.5 text-[#D97706] dark:text-[#F59E0B]" />
+            ) : (
+              <Cloud className="w-3.5 h-3.5 text-[#15803D] dark:text-[#4ADE80]" />
+            )}
+            <span className="hidden xl:inline">
+              {isSignedIn
+                ? tr(lang, 'Synced', 'સિંક', 'सिंक')
+                : tr(lang, 'Sync', 'સિંક', 'सिंक')}
+            </span>
+          </button>
+
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} lang={lang} />
+          <LanguageDropdown lang={lang} onSelectLang={onSelectLang} size="sm" />
         </div>
       </div>
-    </section>
+    </header>
   );
 }

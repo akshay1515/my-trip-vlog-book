@@ -1,8 +1,22 @@
 import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { GoogleMapsProvider } from './components/maps/GoogleMapsProvider.tsx';
 import { FirebaseProvider } from './context/FirebaseContext.tsx';
 import './index.css';
+import { notifyGmpQuotaExceeded } from './utils/gmpQuota.ts';
+
+(window as unknown as { gm_authFailure?: () => void }).gm_authFailure = () => {
+  notifyGmpQuotaExceeded();
+};
+const origConsoleError = console.error;
+console.error = (...args: unknown[]) => {
+  origConsoleError.apply(console, args);
+  const msg = args.map((a) => String(a)).join(' ');
+  if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
+    notifyGmpQuotaExceeded();
+  }
+};
 
 interface ErrorBoundaryState {
   hasError: boolean;
@@ -43,8 +57,10 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryS
 
 createRoot(document.getElementById('root')!).render(
   <AppErrorBoundary>
-    <FirebaseProvider>
-      <App />
-    </FirebaseProvider>
+    <GoogleMapsProvider>
+      <FirebaseProvider>
+        <App />
+      </FirebaseProvider>
+    </GoogleMapsProvider>
   </AppErrorBoundary>,
 );

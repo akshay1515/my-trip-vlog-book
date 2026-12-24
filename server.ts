@@ -8,6 +8,8 @@ import { createGalleryRouter } from './server/routes/galleryRoutes.ts';
 import { createMediaRouter } from './server/routes/mediaRoutes.ts';
 import { createTripSyncRouter } from './server/routes/tripSyncRoutes.ts';
 import { createCompanionRouter } from './server/routes/companionRoutes.ts';
+import { createAiPlannerRouter } from './server/routes/aiPlannerRoutes.ts';
+import { createMapsRouter } from './server/routes/mapsRoutes.ts';
 
 async function startServer(): Promise<void> {
   const app = express();
@@ -22,6 +24,8 @@ async function startServer(): Promise<void> {
   app.use(createGalleryRouter());
   app.use(createTripSyncRouter());
   app.use(createCompanionRouter());
+  app.use(createAiPlannerRouter());
+  app.use(createMapsRouter());
 
   const httpServer = http.createServer(app);
 

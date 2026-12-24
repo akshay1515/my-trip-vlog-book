@@ -1,85 +1,49 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   color-scheme: light;
-  --bg-canvas: #FAF8F4;
+  --bg-canvas: #FAF7F2;
   --bg-paper: #FFFFFF;
-  --bg-surface: #F2ECE1;
-  --border-hairline: #E4DBCB;
-  --ink-primary: #1D1A17;
-  --ink-secondary: #5E564C;
-  --ink-muted: #847A6D;
-  --accent-indigo: #1D3557;
-  --accent-sindoor: #C4452B;
-  --accent-marigold: #C97D20;
-  --accent-sage: #2E634D;
+  --bg-surface: #F3EDE3;
+  --border-hairline: #E8E2D8;
+  --ink-primary: #1E2430;
+  --ink-secondary: #525B6B;
+  --ink-muted: #7B8290;
+  --accent-terracotta: #C2593F;
+  --accent-terracotta-hover: #A94830;
+  --accent-indigo: #1E2430;
+  --accent-sage: #2D6A4F;
+  --accent-ochre: #B4782B;
 }
 
 .dark {
   color-scheme: dark;
-  --bg-canvas: #12100E;
-  --bg-paper: #1B1815;
-  --bg-surface: #231F1B;
-  --border-hairline: #302A24;
-  --ink-primary: #F4EFE6;
-  --ink-secondary: #C5BBB0;
-  --ink-muted: #9A9083;
-  --accent-indigo: #88B4EB;
-  --accent-sindoor: #F07C62;
-  --accent-marigold: #F4B972;
-  --accent-sage: #6EC29E;
+  --bg-canvas: #141619;
+  --bg-paper: #1C1F24;
+  --bg-surface: #23272E;
+  --border-hairline: #2E343E;
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #B7BCC6;
+  --ink-muted: #848B98;
+  --accent-terracotta: #D97257;
+  --accent-terracotta-hover: #E5836A;
+  --accent-indigo: #A4BCE2;
+  --accent-sage: #52B788;
+  --accent-ochre: #E3A752;
 }
 
 html {
   scroll-behavior: smooth;
-  font-family: "Plus Jakarta Sans", "Noto Sans Gujarati", system-ui, -apple-system, sans-serif;
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
 }
 
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-html[lang="gu"] {
-  font-family: "Noto Sans Gujarati", "Plus Jakarta Sans", system-ui, sans-serif;
-}
-
-html[lang="hi"] {
-  font-family: "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif;
-}
-
 .font-display {
-  font-family: "Fraunces", "Noto Serif Gujarati", "Noto Serif Devanagari", Georgia, serif;
+  font-family: "Fraunces", "Playfair Display", Georgia, serif;
   text-wrap: balance;
-}
-
-html[lang="gu"] .font-display {
-  font-family: "Noto Serif Gujarati", "Fraunces", Georgia, serif;
-  line-height: 1.28;
-}
-
-html[lang="hi"] .font-display {
-  font-family: "Noto Serif Devanagari", "Fraunces", Georgia, serif;
-  line-height: 1.28;
 }
 
 .font-mono-num {
@@ -87,16 +51,25 @@ html[lang="hi"] .font-display {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Ajrakh geometric hairline pattern for editorial section dividers */
+.book-surface-card {
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+}
+
+.book-hairline-divider {
+  border-top: 1px solid var(--border-hairline);
+}
+
+/* Editorial hairline band */
 .ajrakh-divider {
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(29, 53, 87, 0.22) 0px,
-    rgba(29, 53, 87, 0.22) 6px,
+    rgba(30, 36, 48, 0.16) 0px,
+    rgba(30, 36, 48, 0.16) 6px,
     transparent 6px,
     transparent 10px,
-    rgba(196, 69, 43, 0.35) 10px,
-    rgba(196, 69, 43, 0.35) 12px,
+    rgba(194, 89, 63, 0.34) 10px,
+    rgba(194, 89, 63, 0.34) 12px,
     transparent 12px,
     transparent 18px
   );
@@ -106,130 +79,55 @@ html[lang="hi"] .font-display {
 .dark .ajrakh-divider {
   background-image: repeating-linear-gradient(
     90deg,
-    rgba(136, 180, 235, 0.28) 0px,
-    rgba(136, 180, 235, 0.28) 6px,
+    rgba(164, 188, 226, 0.22) 0px,
+    rgba(164, 188, 226, 0.22) 6px,
     transparent 6px,
     transparent 10px,
-    rgba(240, 124, 98, 0.38) 10px,
-    rgba(240, 124, 98, 0.38) 12px,
+    rgba(217, 114, 87, 0.36) 10px,
+    rgba(217, 114, 87, 0.36) 12px,
     transparent 12px,
     transparent 18px
   );
 }
 
-@keyframes gps-badge-breathe {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(46, 99, 77, 0.24), 0 1px 2px rgba(46, 99, 77, 0.08);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgba(46, 99, 77, 0), 0 2px 10px rgba(46, 99, 77, 0.18);
-  }
+/* Leaflet map layering inside editorial shell */
+.leaflet-container {
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  z-index: 1;
 }
 
-@keyframes gps-badge-breathe-dark {
-  0%, 100% {
-    box-shadow: 0 0 0 0 rgba(110, 194, 158, 0.28), 0 1px 2px rgba(110, 194, 158, 0.08);
-  }
-  50% {
-    box-shadow: 0 0 0 5px rgba(110, 194, 158, 0), 0 2px 12px rgba(110, 194, 158, 0.2);
-  }
+.dark .leaflet-tile-pane {
+  filter: brightness(0.88) contrast(1.04) saturate(0.9);
 }
 
-@keyframes gps-beacon-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.75;
-  }
-  70% {
-    transform: scale(2.15);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.15);
-    opacity: 0;
-  }
+.print-only-book {
+  display: none;
 }
 
-.gps-distance-pulse {
-  animation: gps-badge-breathe 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.dark .gps-distance-pulse {
-  animation: gps-badge-breathe-dark 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.gps-beacon-ring {
-  animation: gps-beacon-ring 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes radar-ping-wave {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.68);
-    opacity: 0;
+@media print {
+  @page {
+    margin: 14mm;
+    size: A4 portrait;
   }
-  16% {
-    opacity: 0.72;
-  }
-  55% {
-    transform: translate3d(0, 0, 0) scale(1.75);
-    opacity: 0.32;
-  }
-  88% {
-    transform: translate3d(0, 0, 0) scale(2.45);
-    opacity: 0.04;
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(2.65);
-    opacity: 0;
-  }
-}
 
-@keyframes radar-core-breathe {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(0.92);
-    opacity: 0.34;
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #1E2430 !important;
   }
-  50% {
-    transform: translate3d(0, 0, 0) scale(1.24);
-    opacity: 0.62;
+
+  .no-print {
+    display: none !important;
   }
-}
 
-.gps-radar-ping {
-  animation: radar-ping-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  animation-fill-mode: both;
-  will-change: transform, opacity;
-}
-
-.gps-radar-ping-delayed {
-  animation: radar-ping-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.86s infinite;
-  animation-fill-mode: both;
-  will-change: transform, opacity;
-}
-
-.gps-radar-ping-tertiary {
-  animation: radar-ping-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.72s infinite;
-  animation-fill-mode: both;
-  will-change: transform, opacity;
-}
-
-.gps-radar-halo {
-  animation: radar-core-breathe 2.6s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-@keyframes chapter-loading-slide {
-  0% {
-    transform: translateX(-100%);
+  .print-only-book {
+    display: block !important;
   }
-  100% {
-    transform: translateX(260%);
-  }
-}
 
-.chapter-loading-shimmer {
-  animation: chapter-loading-slide 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform;
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -37,6 +37,10 @@ service cloud.firestore {
       return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidShareToken(token) {
+      return token is string && token.size() >= 16 && token.size() <= 128 && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isTripMemberData(data) {
       return isSignedIn() && (
         data.ownerUid == request.auth.uid ||
@@ -226,6 +230,53 @@ service cloud.firestore {
         isValidNonEmptyString(data.updatedAt, 8, 64);
     }
 
+    function isValidOrganizerBookDoc(data, bookId) {
+      return data.keys().hasAll([
+          'id', 'title', 'ownerUid', 'ownerEmail', 'memberUids', 'memberEmails',
+          'bookData', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'region', 'startDate', 'endDate', 'status', 'shareToken',
+          'ownerUid', 'ownerEmail', 'memberUids', 'memberEmails',
+          'bookData', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id == bookId &&
+        isValidId(data.id) &&
+        isValidNonEmptyString(data.title, 1, 160) &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 140)) &&
+        (!('startDate' in data) || (data.startDate is string && data.startDate.size() <= 40)) &&
+        (!('endDate' in data) || (data.endDate is string && data.endDate.size() <= 40)) &&
+        (!('status' in data) || data.status in ['planning', 'active', 'completed']) &&
+        (!('shareToken' in data) || isValidShareToken(data.shareToken)) &&
+        isValidNonEmptyString(data.ownerUid, 4, 128) &&
+        isValidEmail(data.ownerEmail) &&
+        data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 25 &&
+        data.memberUids[0] is string &&
+        data.memberEmails is list && data.memberEmails.size() >= 1 && data.memberEmails.size() <= 25 &&
+        data.memberEmails[0] is string &&
+        data.bookData is map &&
+        isValidNonEmptyString(data.createdAt, 8, 64) &&
+        isValidNonEmptyString(data.updatedAt, 8, 64);
+    }
+
+    function isValidSharedBookDoc(data, shareToken) {
+      return data.keys().hasAll([
+          'shareToken', 'bookId', 'ownerUid', 'sharedByName', 'title', 'bookData', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shareToken', 'bookId', 'ownerUid', 'sharedByName', 'title', 'region', 'bookData', 'updatedAt'
+        ]) &&
+        data.shareToken == shareToken &&
+        isValidShareToken(data.shareToken) &&
+        isValidId(data.bookId) &&
+        isValidNonEmptyString(data.ownerUid, 4, 128) &&
+        isValidNonEmptyString(data.sharedByName, 1, 80) &&
+        isValidNonEmptyString(data.title, 1, 160) &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 140)) &&
+        data.bookData is map &&
+        isValidNonEmptyString(data.updatedAt, 8, 64);
+    }
+
     function canReadUpcomingPostData(data) {
       return isSignedIn() && (
         isAdmin() ||
@@ -406,6 +457,67 @@ service cloud.firestore {
           (upcomingPostExists(postId) && get(/databases/$(database)/documents/upcomingPosts/$(postId)).data.authorUid == request.auth.uid)
         );
       }
+    }
+
+    match /organizerBooks/{bookId} {
+      allow get: if isValidId(bookId) && (
+        isAdmin() ||
+        (isSignedIn() && (resource == null || isTripMemberData(resource.data)))
+      );
+      allow list: if isSignedIn() && (isAdmin() || isTripMemberData(resource.data));
+      allow create: if isValidId(bookId) &&
+        isSignedIn() &&
+        isValidOrganizerBookDoc(request.resource.data, bookId) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.ownerEmail.lower() == request.auth.token.email.lower() &&
+        (request.auth.uid in request.resource.data.memberUids) &&
+        (
+          (request.auth.token.email in request.resource.data.memberEmails) ||
+          (request.auth.token.email.lower() in request.resource.data.memberEmails)
+        );
+      allow update: if isValidId(bookId) &&
+        (isAdmin() || isTripMemberData(resource.data)) &&
+        isValidOrganizerBookDoc(request.resource.data, bookId) &&
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.ownerEmail == resource.data.ownerEmail &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'title', 'region', 'startDate', 'endDate', 'status', 'shareToken',
+          'bookData', 'updatedAt', 'memberUids', 'memberEmails'
+        ]) &&
+        (
+          isAdmin() ||
+          resource.data.ownerUid == request.auth.uid ||
+          (
+            request.resource.data.memberEmails == resource.data.memberEmails &&
+            request.resource.data.memberUids == resource.data.memberUids
+          )
+        );
+      allow delete: if isValidId(bookId) &&
+        (isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid));
+    }
+
+    match /sharedBooks/{shareToken} {
+      allow get: if isValidShareToken(shareToken);
+      allow list: if false;
+      allow create: if isValidShareToken(shareToken) &&
+        isSignedIn() &&
+        isValidSharedBookDoc(request.resource.data, shareToken) &&
+        request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isValidShareToken(shareToken) &&
+        isSignedIn() &&
+        isValidSharedBookDoc(request.resource.data, shareToken) &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin()) &&
+        request.resource.data.shareToken == resource.data.shareToken &&
+        request.resource.data.bookId == resource.data.bookId &&
+        request.resource.data.ownerUid == resource.data.ownerUid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'sharedByName', 'title', 'region', 'bookData', 'updatedAt'
+        ]);
+      allow delete: if isValidShareToken(shareToken) &&
+        isSignedIn() &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin());
     }
 
     match /test/connection {
